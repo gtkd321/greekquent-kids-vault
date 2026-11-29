@@ -6,17 +6,14 @@ For grown-ups. Two minutes, once. Back to [[Today]].
 > The first time you open the vault, Obsidian asks whether you trust it. Tap **Trust author and enable plugins**. If you missed it: Settings, Community plugins, **Turn on community plugins**.
 
 > [!tip]- 2. How a week works
-> Each week has one game, the same week as the grown-up class. **Today** shows it as a stack of cards. Swipe, or tap the arrows, for the next card.
-> 1. **Letters and sounds:** a few Greek letters at a time, until they are all done.
-> 2. **Listen first:** two small figures say today's part of the story. Just listen.
-> 3. **This week's words:** tap **Hear**, then pick a color.
-> 4. **Story puzzle:** put the words in order.
-> 5. **Say it together:** one new line a day. Say the earlier lines too. Sunday is the whole game.
-> 6. **Hello song:** sing it together.
-> 7. **This week's game:** what you need and how to play.
-> 8. **Now you are the teacher:** swap. The kid asks the questions, and the grown-up gets one wrong on purpose.
-> 9. **Do the moves:** a gesture for each phrase.
-> 10. **Dessert word:** one more word to say, act out and draw.
+> Each week has one game, the same week as the grown-up class. **Today** shows it as four cards. Swipe, or tap the arrow, for the next card.
+> 1. **Hello:** the hello song, then a few Greek letters at a time until they are all done.
+> 2. **Listen and say:** one line at a time. Tap **Hear it**, read what it means, do the move, say it together, then tap **Next**. Nothing plays on by itself. There is one new line a day, and Sunday is the whole game.
+> 3. **Today's words:** tap **Hear**, then pick a color. Then the story puzzle: put the words in order.
+> 4. **Play:** this week's game, then swap. The kid asks the questions, and the grown-up gets one wrong on purpose.
+>
+> The last card has a dessert word: one more word to say, act out and draw.
+> You do not need to know Greek. Every line shows how to say it under the Greek and what it means in English, and the phone says it for you.
 >
 > Weeks with no class keep last week's game.
 

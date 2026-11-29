@@ -914,6 +914,20 @@ body.gq-nonav .gq-corner[data-mode="friend"] { bottom: auto; }
 .gq-another-n { display: block; font-size: var(--font-ui-smaller); color: var(--text-faint); line-height: 1.2; }
 .gq-ksc-stage { display: flex; justify-content: center; gap: 28px; margin: 6px 0 8px; }
 .gq-ksc-fig { width: 48px; height: 72px; image-rendering: pixelated; }
+.gq-ksc-stage { align-items: flex-end; }
+.gq-ksc-fig.is-kid { width: 38px; height: 57px; }
+.gq-ksc-fig { transition: opacity .2s; }
+.gq-ksc-fig.is-off { opacity: .28; }
+.gq-ksc-body { min-height: 10.5em; }
+.gq-ksc-who { margin: 0; }
+.gq-ksc-line { font-size: 1.55em; line-height: 1.75; font-weight: 500; margin: 0 0 2px; padding: 0 4px; }
+.gq-ksc-en { font-size: 1.05em; margin: 2px 0 6px; padding: 0 4px; }
+.gq-ksc-move.is-none { display: none; }
+.gq-ksc-turn { visibility: hidden; margin-top: 6px; }
+.gq-ksc-turn.is-on { visibility: visible; }
+.gq-ksc-row { align-items: center; }
+.gq-ksc-row .is-hidden { display: none; }
+.gq-ksc-n { margin-left: auto; }
 .gq-ksc-fig.is-talk { animation: gq-ksc-talk .5s ease-in-out infinite alternate; }
 @keyframes gq-ksc-talk { from { transform: translateY(0); } to { transform: translateY(-5px); } }
 @media (prefers-reduced-motion: reduce) { .gq-ksc-fig.is-talk { animation: none; outline: 2px solid #1a9850; outline-offset: 2px; border-radius: 4px; } }

@@ -1,5 +1,5 @@
 {
-"release": "2026-11-27b",
+"release": "2026-11-29a",
 "files": {
 ".obsidian/app.json": {
 "sha256": "f99c0a40bb98a4cf0f067ab50a14dc1cbfe91f78ee44047941cf16595c885443",
@@ -50,11 +50,11 @@
 "size": 95503
 },
 ".obsidian/plugins/greekquent-student-layout/main.js": {
-"sha256": "209f70f0eec98d061fc2e9b87562899e52ac9ed87232021d79182f38156a0522",
-"size": 757107
+"sha256": "f89557b5861285bd71262907906593ae7ce1706dcca06418b70602cb4fa378b7",
+"size": 757533
 },
 ".obsidian/plugins/greekquent-student-layout/manifest.json": {
-"sha256": "735b851bf86e7ea7f262fd5e9f3ca7725f32039b14600b62829b579daa962f6d",
+"sha256": "e400c7f351ee3578d9185f2afb25d71e6577c9e9811eb1c26089caf695599b96",
 "size": 375
 },
 ".obsidian/plugins/greekquent-student-layout/pairs.json": {
@@ -62,8 +62,8 @@
 "size": 272119
 },
 ".obsidian/plugins/greekquent-student-layout/styles.css": {
-"sha256": "3f4b454bf251631c0e21e794327baf3743813d203ae4f8933c8f9baf4171ef8b",
-"size": 104666
+"sha256": "339f4e9cbeced7388fa6437366eb41baa94172d111b680818d671d00daf59c40",
+"size": 105324
 },
 ".obsidian/plugins/greekquent-student-layout/verbs.json": {
 "sha256": "00e00b6ade1bfc6dc9bdc85b7daef690e8a4a0e3cbb2b57ae0c9e0596c27767d",
@@ -210,16 +210,16 @@
 "size": 1528
 },
 "Setting up.md": {
-"sha256": "823699a8f6a82884f30165ac8e754176d6436299bd8401097eae4aac832b95f4",
-"size": 2452
+"sha256": "f5a4cb14ce543342a17917933e24af434650eb5638ee8f8010acedaa8f750479",
+"size": 2494
 },
 "Today.md": {
 "sha256": "61daf06c84adbde19b20ed20b7b634df9ab6dc1b3b205a9bc1cb610606525ceb",
 "size": 24
 },
 "What's New.md": {
-"sha256": "20f113c03241f26ee718a9b18aad09a9a0baec932991f12f2b1aeb7bd71c191c",
-"size": 31320
+"sha256": "c857ff4359217d783b887b93557eae0bc533fff5e0d14139d39b93fb23b92e58",
+"size": 31733
 },
 "Words/Αμερική.md": {
 "sha256": "8dedfc40d714360eff65b15a34cd9e9b0f6fb8224bbb4aad1b52293387ffeb28",

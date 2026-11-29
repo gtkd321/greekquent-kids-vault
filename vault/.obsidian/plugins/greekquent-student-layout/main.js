@@ -4904,13 +4904,13 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true; const g = ctx.createGain(); g.gain.value = 0.22; src.connect(g); g.connect(ctx.destination); src.start();
     this.noise = { ctx, src }; return true;
   }
-  sayP(t, lang) {
+  sayP(t, lang, rate) {
     return new Promise(res => {
       const ss = window.speechSynthesis; if (!ss || !t || gqQuiet()) return res();
       if (noSpeech() || (lang === 'el' && noGreekVoice())) { if (window.gqNoVoice) window.gqNoVoice(); return res(); }
-      const u = new SpeechSynthesisUtterance(lang === 'el' ? ttsFix(t) : t); u.lang = lang === 'el' ? 'el-GR' : 'en-US'; if (lang === 'el') { const v = greekVoice(); if (v) try { u.voice = v; } catch (e) {} }
+      const u = new SpeechSynthesisUtterance(lang === 'el' ? ttsFix(t) : t); u.lang = lang === 'el' ? 'el-GR' : 'en-US'; if (lang === 'el') { const v = greekVoice(); if (v) try { u.voice = v; } catch (e) {} } if (rate) u.rate = rate;
       // onend can go missing on Android, so a line never waits longer than it could take to say (plus the 2.5 s watchdog).
-      let done = false; const fin = () => { if (!done) { done = true; res(); } }; u.onend = fin; u.onerror = fin; setTimeout(fin, 4300 + String(t).length * 110);
+      let done = false; const fin = () => { if (!done) { done = true; res(); } }; u.onend = fin; u.onerror = fin; setTimeout(fin, (4300 + String(t).length * 110) / (rate || 1));
       speakU(u);
     });
   }
@@ -5062,32 +5062,47 @@ module.exports = class GreekquentStudentLayout extends Plugin {
   kidSection(txt, name) { const s = txt.split(/\n## /).find(x => x.startsWith(name)); return s ? s.slice(name.length) : ''; }
   kidLines(sec) { return [...sec.matchAll(/^- ([^:*]+):\s*\*\*(.+?)\*\*\s*(?:—\s*(.+))?$/gm)].map(m => ({ who: m[1].trim(), gr: m[2].trim(), en: (m[3] || '').trim() })); }
   // ---------- Kids: the hello song ----------
-  // Kids: listen first. Two small figures say the week's lines so far, one after the other; the line being said lights up.
-  kidScene(box, ls, sun) {
+  // Kids: listen and say, one line at a time. Nothing plays on by itself: a line is on screen with what it means and its move,
+  // the voice says it once (a little slower), and the next line waits for a tap. The speaker's figure is the one in color.
+  // One step replaces three lists of the same lines (listen first, say it together, the moves).
+  kidScene(box, ls, o) {
     if (!ls.length) return;
     const c = box.createDiv('gq-tcard gq-kid gq-kscene'); c.dataset.tour = 'scene';
-    c.createDiv({ cls: 'gq-thead' }).createEl('strong', { text: 'Listen first' });
-    c.createDiv({ cls: 'gq-hint', text: sun ? 'Sunday: the whole week as one story. Just listen.' : 'Today\'s part of the story. Just listen.' });
+    c.createDiv({ cls: 'gq-thead' }).createEl('strong', { text: 'Listen and say' });
     const stage = c.createDiv({ cls: 'gq-ksc-stage', attr: { 'aria-hidden': 'true' } });
-    const who = [...new Set(ls.map(l => l.who))], figs = [0, 1].map(j => {
-      const cv = stage.createEl('canvas', { cls: 'gq-spr gq-ksc-fig' });
+    const figs = [0, 1].map(j => {
+      const cv = stage.createEl('canvas', { cls: 'gq-spr gq-ksc-fig' + (j ? ' is-kid' : '') });
       const rows = sprRows('dance', 0, 'still').map(row => j ? row.replace(/w/g, 'B').replace(/r/g, 'y').replace(/h/g, 'n') : row);
       sprPaint(cv, rows); return cv; });
-    const ol = c.createEl('ol', { cls: 'gq-storylist gq-ksc-lines' });
-    const lis = ls.map(l => { const li = ol.createEl('li'); li.createSpan({ cls: 'gq-hint', text: l.who + ': ' }); li.createSpan({ text: l.gr, attr: { lang: 'el' } }); return li; });
-    const b = c.createDiv('gq-row').createEl('button', { text: 'Play', cls: 'mod-cta' });
-    let run = 0;
-    b.onclick = async () => {
-      const my = ++run; b.setText('Playing…'); b.disabled = true;
-      for (let j = 0; j < ls.length; j++) {
-        if (my !== run || !c.isConnected) return;
-        lis.forEach((li, q) => li.toggleClass('gq-now', q === j));
-        const f = figs[Math.max(0, who.indexOf(ls[j].who)) % 2]; f.addClass('is-talk');
-        try { await this.sayP(ls[j].gr, 'el'); } catch (e) {}
-        f.removeClass('is-talk'); await new Promise(res => setTimeout(res, 450));
-      }
-      b.setText('Again'); b.disabled = false;
+    const body = c.createDiv('gq-ksc-body'), who = body.createDiv('gq-hint gq-ksc-who'), line = body.createDiv({ cls: 'gq-ksc-line', attr: { lang: 'el' } });
+    const en = body.createDiv('gq-ksc-en'), mv = body.createDiv('gq-hint gq-ksc-move'), turn = body.createDiv({ cls: 'gq-hint gq-ksc-turn', text: 'Now say it together.' });
+    const row = c.createDiv('gq-row gq-ksc-row'), back = row.createEl('button', { text: 'Back', cls: 'gq-mini' });
+    const hear = row.createEl('button', { text: 'Hear it' }), next = row.createEl('button', { text: 'Next' }), cnt = row.createSpan({ cls: 'gq-hint gq-ksc-n' });
+    // The moves are written per phrase (Βλέπω, τη θάλασσα): a line gets the ones it holds, in the order they are said.
+    const flat = t => ' ' + String(t).toLowerCase().replace(/[;.!?,·:«»"]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+    const movesOf = gr => { const L = flat(gr); return (o.moves || []).map(([k, d]) => [L.indexOf(flat(k)), d]).filter(x => x[0] >= 0).sort((x, y) => x[0] - y[0]).slice(0, 3).map(x => x[1]); };
+    const key = o.lesson + ':' + ymd(new Date()) + ':' + ls.length; if (!this.kscAt || this.kscAt.k !== key) this.kscAt = { k: key, i: 0 };
+    let i = Math.min(this.kscAt.i, ls.length - 1), heard = false, run = 0;
+    const figsOf = w => /^every/i.test(w) ? figs : [figs[/^you/i.test(w) ? 1 : 0]];
+    const paint = () => {
+      const l = ls[i], on = figsOf(l.who); figs.forEach(f => { f.toggleClass('is-off', !on.includes(f)); f.removeClass('is-talk'); });
+      who.setText(l.who + ':'); line.setText(l.gr); en.setText(l.en || ''); const m = movesOf(l.gr); mv.setText(m.length ? 'Move: ' + m.join(' ') : ''); mv.toggleClass('is-none', !m.length);
+      turn.toggleClass('is-on', heard); back.toggleClass('is-hidden', i === 0);
+      hear.className = heard ? 'gq-mini' : 'mod-cta'; hear.setText(heard ? 'Again' : 'Hear it'); next.className = heard ? 'mod-cta' : 'gq-mini'; next.setText(i === ls.length - 1 ? 'Done' : 'Next');
+      cnt.setText(ls.length > 1 ? `${i + 1} of ${ls.length}` : '');
     };
+    const speak = async () => {
+      const my = ++run, on = figsOf(ls[i].who); on.forEach(f => f.addClass('is-talk'));
+      try { await this.sayP(ls[i].gr, 'el', 0.85); } catch (e) {}
+      if (my !== run || !c.isConnected) return; heard = true; paint();
+    };
+    const to = (k, talk) => { run++; i = k; this.kscAt.i = k; heard = false; paint(); if (talk) speak(); };
+    hear.onclick = () => speak(); back.onclick = () => { if (i > 0) to(i - 1, false); };
+    next.onclick = () => {
+      if (i < ls.length - 1) return to(i + 1, true);
+      this.moAdd('did', 'say:' + o.lesson, 2); to(0, false); if (this.dayNext) this.dayNext(c);
+    };
+    paint();
   }
   // One audio player for the tune, kept for the whole visit. A new one per tap lost the first notes: phones start its clock late,
   // and iPhone needs a sound in the tap to switch to playback. So: unlock in the tap, then wait until the clock really runs.
@@ -5187,17 +5202,12 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     const game = (txt.match(/\*\*The game:\*\*\s*(.+)/) || [])[1]; if (game) g.createDiv({ cls: 'gq-kidgame', text: game });
     if (!wk.fresh && !wk.before) g.createDiv({ cls: 'gq-hint', text: 'No class this week. Play last week\'s game again: it is easier the second time.' });
     const r1 = g.createDiv('gq-row'); const ob = r1.createEl('button', { text: 'Open the lesson', cls: 'mod-cta' }); ob.onclick = () => this.openNote(f.path);
-    // 2. Say it: one more line each day of the week (Sunday shows them all)
+    // 2. Listen and say: one more line each day of the week (Sunday has them all), stepped through one at a time
     const lines = this.kidLines(this.kidSection(txt, 'Say it'));
     if (lines.length) {
       const k = wk.dow === 0 ? lines.length - 1 : (Math.max(1, wk.dow) - 1) % lines.length;
-      this.kidScene(box, lines.slice(0, k + 1), wk.dow === 0);
-      const c = box.createDiv('gq-tcard gq-kid gq-ksay'); c.createDiv({ cls: 'gq-thead' }).createEl('strong', { text: 'Say it together' });
-      c.createDiv({ cls: 'gq-hint', text: wk.dow === 0 ? 'Sunday: say the whole game, top to bottom.' : 'One new line today. Say the ones before it too.' });
-      const ol = c.createEl('ol', { cls: 'gq-storylist' });
-      lines.slice(0, k + 1).forEach((l, i) => { const li = ol.createEl('li', { cls: i === k ? 'gq-now' : '' }); li.createSpan({ cls: 'gq-hint', text: l.who + ': ' }); li.createSpan({ text: l.gr, attr: { lang: 'el' } }); if (l.en) li.createDiv({ cls: 'gq-hint', text: l.en }); });
-      const r = c.createDiv('gq-row'); this.hearBtn(r, lines[k].gr); this.hearBtn(r, lines.slice(0, k + 1).map(l => l.gr).join(' '), 'Hear them all');
-      this.popBtn(r, 'One line at a time', () => this.popLines('Say it together', lines.slice(0, k + 1)));
+      const moves = [...this.kidSection(txt, 'Do the moves').matchAll(/^- \*\*(.+?)\*\*:\s*(.+)$/gm)].map(m => [m[1], m[2]]);
+      this.kidScene(box, lines.slice(0, k + 1), { lesson: wk.lesson, moves });
       // 2b. Story puzzle: the lines learned so far, built from word tiles (drag or tap). Each new day adds the new line.
       const turns = lines.slice(0, k + 1).filter(l => l.en).map(l => [l.who, l.gr, l.en]);
       if (turns.length) {
@@ -5251,16 +5261,6 @@ module.exports = class GreekquentStudentLayout extends Plugin {
         paint(); if (fresh.includes(w)) top.createSpan({ cls: 'gq-knewtag', text: 'new' });
       });
     }
-    // 5. Moves
-    const mv = [...this.kidSection(txt, 'Do the moves').matchAll(/^- \*\*(.+?)\*\*:\s*(.+)$/gm)];
-    if (mv.length) {
-      const c = box.createDiv('gq-tcard gq-kid gq-kmoves'); c.createDiv({ cls: 'gq-thead' }).createEl('strong', { text: 'Do the moves' });
-      c.createDiv({ cls: 'gq-hint', text: 'Do the move every time you say it.' });
-      const ul = c.createEl('ul', { cls: 'gq-storylist gq-plain' });
-      if (mv.length > 8) c.createDiv({ cls: 'gq-hint', text: `The first 8 of ${mv.length}. The rest are on the lesson page.` });
-      for (const m of mv.slice(0, 8)) { const li = ul.createEl('li'); li.createSpan({ text: m[1], attr: { lang: 'el' } }); li.createDiv({ cls: 'gq-hint', text: m[2] }); }
-      this.didBtn(c, 'moves:' + wk.lesson);
-    }
     const nb = box.childElementCount; await this.dessertCard(box); if (box.childElementCount > nb) box.lastElementChild.dataset.tour = 'dessert';
     // Small buttons under the cards
     const tc = box.createDiv('gq-tcard gq-row gq-ttools'); tc.dataset.tour = 'tools';
@@ -5282,12 +5282,12 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     // today's story (scene, words, build, say it), spaced review, Fluent in a Year. Kids: letters, listen first, the week's words,
     // the puzzle, say it together, then the song, the game, the swap and the moves.
     // The separate review word list is not on the path; spaced review is the day's review step.
-    // Kids: four cards. Hello (song, letters while they last) · Listen and say (listen first, say it together, the moves) ·
+    // Kids: four cards. Hello (song, letters while they last) · Listen and say (one line at a time, with its move) ·
     // Today's words (with the story puzzle) · Play (the game, then you are the teacher). Dessert waits on the All done card.
     let dessert = null;
     if (kids) {
       dessert = list.find(c => c.hasClass('gq-dessert')); if (dessert) list = list.filter(c => c !== dessert);
-      const groups = [['Hello', 'gq-song', 'gq-abc'], ['Listen and say', 'gq-kscene', 'gq-ksay', 'gq-kmoves'], ["Today's words", 'gq-kwordsc', 'gq-story'], ['Play', 'gq-kgame', 'gq-kteach']];
+      const groups = [['Hello', 'gq-song', 'gq-abc'], ['Listen and say', 'gq-kscene'], ["Today's words", 'gq-kwordsc', 'gq-story'], ['Play', 'gq-kgame', 'gq-kteach']];
       for (const [nm, ...cls] of groups) {
         const parts = cls.map(k => list.find(c => c.hasClass(k))).filter(Boolean); if (!parts.length) continue;
         const head = parts[0]; head.dataset.kname = nm;
@@ -5331,7 +5331,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     if (nxc) { nxc.addClass('is-slim'); delete nxc.dataset.tour; if (!nxc.querySelector('.gq-tour-line, .gq-next-back, .gq-week-line')) nxc.hide(); }
     wrap.dataset.tour = kids ? 'stack' : 'next'; this.stackOn = true; this.stackNx = st;
     const anchor = nxc || box.querySelector(':scope > .gq-knew') || box.querySelector(':scope > h2'); if (anchor) anchor.after(wrap); else box.prepend(wrap);
-    const name = c => c.dataset.kname ? c.dataset.kname : c.hasClass('gq-class-ask') ? 'Class days' : c.hasClass('gq-focus') ? 'This week' : c.hasClass('gq-watch') ? 'Watch this' : c.hasClass('gq-build') ? 'Build with your words' : c.hasClass('gq-hear') ? 'Build what you heard' : c.hasClass('gq-cycle') ? (c.dataset.name || 'This week') : c.hasClass('gq-abc') ? (kids ? 'Letters' : 'Alphabet') : c.hasClass('gq-report') ? 'Your numbers' : c.hasClass('gq-story') ? (kids ? 'Story puzzle' : 'Today\'s story') : c.hasClass('gq-comeback') ? 'Review' : c.hasClass('gq-kscene') ? 'Listen first' : c.hasClass('gq-ksay') ? 'Say it together' : c.hasClass('gq-kwordsc') ? 'Today\'s words' : c.hasClass('gq-kgame') ? 'The game' : c.hasClass('gq-kteach') ? 'You are the teacher' : c.hasClass('gq-kmoves') ? 'The moves' : c.hasClass('gq-fiay') ? 'Fluent in a Year' : c.hasClass('gq-mo') ? 'Πάρε φόρα' : c.hasClass('gq-song') ? 'Hello song' : c.hasClass('gq-kdone') ? 'All done' : (((c.querySelector('.gq-thead strong') || {}).textContent || 'Next').split(':')[0]);
+    const name = c => c.dataset.kname ? c.dataset.kname : c.hasClass('gq-class-ask') ? 'Class days' : c.hasClass('gq-focus') ? 'This week' : c.hasClass('gq-watch') ? 'Watch this' : c.hasClass('gq-build') ? 'Build with your words' : c.hasClass('gq-hear') ? 'Build what you heard' : c.hasClass('gq-cycle') ? (c.dataset.name || 'This week') : c.hasClass('gq-abc') ? (kids ? 'Letters' : 'Alphabet') : c.hasClass('gq-report') ? 'Your numbers' : c.hasClass('gq-story') ? (kids ? 'Story puzzle' : 'Today\'s story') : c.hasClass('gq-comeback') ? 'Review' : c.hasClass('gq-kscene') ? 'Listen and say' : c.hasClass('gq-ksay') ? 'Say it together' : c.hasClass('gq-kwordsc') ? 'Today\'s words' : c.hasClass('gq-kgame') ? 'The game' : c.hasClass('gq-kteach') ? 'You are the teacher' : c.hasClass('gq-kmoves') ? 'The moves' : c.hasClass('gq-fiay') ? 'Fluent in a Year' : c.hasClass('gq-mo') ? 'Πάρε φόρα' : c.hasClass('gq-song') ? 'Hello song' : c.hasClass('gq-kdone') ? 'All done' : (((c.querySelector('.gq-thead strong') || {}).textContent || 'Next').split(':')[0]);
     if (!kids) {
       const tn = c => c !== done && !c.hasClass('gq-class-ask') && !c.hasClass('gq-focus') && !c.hasClass('gq-mo');
       this.useLog(list.filter(tn).map(name));
@@ -6850,7 +6850,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     const qr = q.createDiv('gq-row');
     const hw = qr.createEl('button', { text: 'Send homework' }); hw.onclick = () => this.sendHomework();
     const t = qr.createEl('button', { text: 'Ask the class' }); t.onclick = () => this.ask(null);
-    q.createDiv({ cls: 'gq-hint', text: 'Questions go to the class group, so everyone learns from the answer.' });
+    q.createDiv({ cls: 'gq-hint', text: 'Greek on a sign, a menu or a page that you don\u2019t get? Ask here, so everyone learns from the answer.' });
     this.helpCard(box);
   }
   // Settings and help: folded shut until tapped. Settings first, then help, then your work.
