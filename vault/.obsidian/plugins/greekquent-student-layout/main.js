@@ -8,7 +8,7 @@ const HIDE_RIBBON = ['graph:Open graph view', 'command-palette:Open command pale
 // Feedback goes to the teacher by text message. Change the number here if it ever changes.
 const FEEDBACK_SMS = '+18033990665';
 // © 2026 Daniel Houlis. All rights reserved. Greekquent™ and Frequent™ are trademarks of Daniel Houlis.
-const VAULT_RELEASE = '2026-11-27b';
+const VAULT_RELEASE = '2026-12-02a';
 // Weekly updates come from the teacher's GitHub repository (public, read-only for students).
 const UPDATE_BASE = 'https://raw.githubusercontent.com/gtkd321/greekquent-vault/main/';
 const MY_WORK = 'My Work/';
@@ -3341,6 +3341,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       // Spaced review for words: a new color restarts the word's schedule from today.
       const on = fm.color_on && typeof fm.color_on === 'object' ? fm.color_on : {}; on[word] = ymd(new Date()); fm.color_on = on;
       if (fm.word_review && typeof fm.word_review === 'object') delete fm.word_review[word];
+      if (fm.color_half && typeof fm.color_half === 'object') delete fm.color_half[word];
     });
     // The metadata cache catches up a moment later; repaint after it does.
     setTimeout(() => { this.paintBars(); this.refreshToday(); }, 300);
@@ -3367,6 +3368,8 @@ module.exports = class GreekquentStudentLayout extends Plugin {
   }
   // Colors are earned. A right answer moves a word up one step (new or red to yellow, yellow to green), but only on a later day
   // than its last change, so green always means it was remembered across days. A miss moves it down one step at once.
+  // Green takes two right answers while yellow, on two different days (2026-12-02a; it was one). The day of the first is kept in
+  // color_half (word: date) in My progress; a miss, a tapped color or any change of color clears it. "Had it" taps never count here.
   // Tapping a color (setColor) still works as the student's own call; a tapped green is checked two days later (dueWords).
   async earn(word, ok, fb, quiet) {
     const f = await this.progressFile(), t = ymd(new Date()), RK = { '': 0, red: 1, yellow: 2, green: 3 }, D = /^\d{4}-\d{2}-\d{2}$/;
@@ -3378,21 +3381,26 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       const [n0, last] = String(rv[word] || '0|').split('|'), n = parseInt(n0, 10) || 0;
       const from = D.test(last || '') ? last : D.test(String(on[word] || '')) ? String(on[word]) : '';
       const later = from !== t, gap = from ? Math.round((new Date(t + 'T12:00:00') - new Date(from + 'T12:00:00')) / 864e5) : 0;
-      let to = cur;
+      const hf = fm.color_half && typeof fm.color_half === 'object' ? fm.color_half : {}, h1 = D.test(String(hf[word] || '')) ? String(hf[word]) : '';
+      let to = cur, half = false;
       if (!ok) to = cur === 'green' ? 'yellow' : 'red';
       else if (!cur) to = 'yellow';
-      else if (cur !== 'green' && later) to = cur === 'red' ? 'yellow' : 'green';
-      if (to !== cur) {
+      else if (cur === 'red' && later) to = 'yellow';
+      else if (cur === 'yellow' && later && h1 !== t) { if (h1) to = 'green'; else half = true; }
+      if (half) { if (!real) { fm.yellow = L('yellow').concat(word); on[word] = t; } hf[word] = t; rv[word] = n + '|' + t; }
+      else if (to !== cur || !ok) delete hf[word];
+      if (half) {} else if (to !== cur) {
         for (const [k] of COLORS) fm[k] = L(k).filter(w => w !== word);
         fm[to].push(word); on[word] = t; delete rv[word];
         if (to === 'green') rv[word] = '1|' + t;   // an earned green: its next check is a month on
       } else if (real && !ok) rv[word] = '0|' + t;
       else if (real === 'green' && later) rv[word] = (n + 1) + '|' + t;
-      fm.color_on = on; fm.word_review = rv;
+      fm.color_on = on; fm.word_review = rv; if (Object.keys(hf).length || fm.color_half) fm.color_half = hf;
       if (real && gap >= 7) this.checkPush(fm, 'r7', ok ? 1 : 0);
       out.from = cur; out.to = to;
       out.note = !ok ? (to === cur ? 'It comes back tomorrow.' : cur ? `Back to ${to}.` : 'Red for now.')
-        : to !== cur ? (to === 'green' ? 'Green, earned.' : 'Now yellow.') : cur !== 'green' ? 'It moves up on another day.' : '';
+        : to !== cur ? (to === 'green' ? 'Green, earned.' : 'Now yellow.') : half || (cur === 'yellow' && h1) ? 'Once more on another day makes it green.'
+        : cur === 'yellow' ? 'Right on two more days makes it green.' : cur !== 'green' ? 'It moves up on another day.' : '';
     });
     if (ok && out.to !== out.from) this.moAdd('up', word); else if (!ok && out.from && out.to !== out.from) this.moAdd('down', word);
     setTimeout(() => { this.paintBars(); if (!quiet) this.refreshToday(); }, 300);

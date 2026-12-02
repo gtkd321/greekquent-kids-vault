@@ -1,5 +1,5 @@
 {
-"release": "2026-11-29a",
+"release": "2026-12-02a",
 "files": {
 ".obsidian/app.json": {
 "sha256": "f99c0a40bb98a4cf0f067ab50a14dc1cbfe91f78ee44047941cf16595c885443",
@@ -50,8 +50,8 @@
 "size": 95503
 },
 ".obsidian/plugins/greekquent-student-layout/main.js": {
-"sha256": "f89557b5861285bd71262907906593ae7ce1706dcca06418b70602cb4fa378b7",
-"size": 757533
+"sha256": "1a26fd9d1c75ae9dfdd40be6b9c8e82c52b2c5cde4370d7cdb008c3c4a36edbe",
+"size": 758531
 },
 ".obsidian/plugins/greekquent-student-layout/manifest.json": {
 "sha256": "e400c7f351ee3578d9185f2afb25d71e6577c9e9811eb1c26089caf695599b96",
@@ -218,8 +218,8 @@
 "size": 24
 },
 "What's New.md": {
-"sha256": "c857ff4359217d783b887b93557eae0bc533fff5e0d14139d39b93fb23b92e58",
-"size": 31733
+"sha256": "45a9ade2d6854c8ec34188980a691a07819122e567a6af5b79b57b8b19c30edf",
+"size": 31970
 },
 "Words/Αμερική.md": {
 "sha256": "8dedfc40d714360eff65b15a34cd9e9b0f6fb8224bbb4aad1b52293387ffeb28",

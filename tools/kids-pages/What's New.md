@@ -2,8 +2,11 @@
 
 Back to [[Today]].
 
-> [!tip]- Listen and say, one line at a time (2026-11-29a)
+> [!tip]- Listen and say, one line at a time (2026-12-02a)
 > The second card no longer plays the whole story in one go. It shows one line: who says it, the Greek with how to say it, what it means, and the move. Tap **Hear it**, say it together, then tap **Next** when you are ready. The same lines used to be listed three times on that card (listen, say, moves); now it is one step. Nothing you did has changed.
+
+> [!tip]- Green takes one more day (2026-12-02a)
+> In the word quizzes, a yellow word now turns green after a right answer on two different days, not one. Words that are already green stay green, and you can still tap a color yourself.
 
 > [!tip]- A calmer opening screen (2026-11-24c)
 > The app now opens with the olive tree and **Πάμε.** (Let's go.) instead of Θα τα πούμε, which means "see you later" and now only shows when you finish. The name is in the same clean type as the rest of the app.
