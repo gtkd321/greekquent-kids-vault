@@ -8,8 +8,8 @@ For grown-ups. Two minutes, once. Back to [[Today]].
 > [!tip]- 2. How a week works
 > Each week has one game, the same week as the grown-up class. **Today** shows it as four cards. Swipe, or tap the arrow, for the next card.
 > 1. **Hello:** the hello song, then a few Greek letters at a time until they are all done.
-> 2. **Listen and say:** one line at a time. Tap **Hear it**, read what it means, do the move, say it together, then tap **Next**. Nothing plays on by itself. There is one new line a day, and Sunday is the whole game.
-> 3. **Today's words:** tap **Hear**, then pick a color. Then the story puzzle: put the words in order.
+> 2. **Listen and say:** one line at a time. Tap **Hear it** for the whole line (touch any word to hear just that word), read what it means, do the move, say it together, then tap **Next**. Nothing plays on by itself. There is one new line a day, and Sunday is the whole game.
+> 3. **Today's words:** touch a word to hear it, then pick a color. Then the story puzzle: put the words in order.
 > 4. **Play:** this week's game, then swap. The kid asks the questions, and the grown-up gets one wrong on purpose.
 >
 > The last card has a dessert word: one more word to say, act out and draw.

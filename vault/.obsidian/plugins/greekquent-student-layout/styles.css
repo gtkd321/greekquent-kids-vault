@@ -207,6 +207,10 @@ body.gq-onebar .mobile-navbar-action-menu { display: none !important; }
 .gq-kidwords li { margin: 6px 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; }
 .gq-kidwords li .gq-row { margin: 0; }
 .gq-kidword a { font-size: 1.2em; }
+.gq-kidword-gr { font-size: 1.2em; font-weight: 600; padding: 2px 4px; }
+/* Kids: Greek you can touch to hear carries the same dotted underline as the grown-ups' story lines. */
+.gq-kid .gq-say { text-decoration: underline dotted var(--text-faint); text-underline-offset: 5px; }
+.gq-song-gr.gq-say { margin: 0; }
 .gq-kidwords .gq-c { border: 2px solid transparent; }
 .gq-kidwords .gq-c.gq-red { border-color: #d73027; } .gq-kidwords .gq-c.gq-yellow { border-color: #e6b400; } .gq-kidwords .gq-c.gq-green { border-color: #1a9850; }
 .gq-kidwords .gq-c.is-on { color: #fff; font-weight: 600; }
@@ -1253,3 +1257,7 @@ button.gq-daystep.is-skip.is-look { color: var(--text-normal); }
 .gq-daysteps.is-tight .gq-daystep:not(.is-now):not(.is-look) { font-size: 0; }
 .gq-daysteps.is-tight .gq-daystep.is-done:not(.is-look)::before { font-size: 13px; }
 .gq-daysteps.is-tight button.gq-daystep.is-skip:not(.is-look)::before { content: '–'; font-size: 13px; line-height: 1.4; }
+
+/* Lesson pages: a Greek word says itself when touched. */
+.gq-touch ruby.gq-pr, .gq-touch strong { cursor: pointer; -webkit-tap-highlight-color: rgba(123, 92, 255, .15); }
+.gq-touch ruby.gq-pr.is-said { background: var(--background-modifier-hover); border-radius: 5px; }

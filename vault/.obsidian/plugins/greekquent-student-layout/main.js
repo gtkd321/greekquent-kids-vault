@@ -8,7 +8,7 @@ const HIDE_RIBBON = ['graph:Open graph view', 'command-palette:Open command pale
 // Feedback goes to the teacher by text message. Change the number here if it ever changes.
 const FEEDBACK_SMS = '+18033990665';
 // © 2026 Daniel Houlis. All rights reserved. Greekquent™ and Frequent™ are trademarks of Daniel Houlis.
-const VAULT_RELEASE = '2026-12-02a';
+const VAULT_RELEASE = '2026-12-05a';
 // Weekly updates come from the teacher's GitHub repository (public, read-only for students).
 const UPDATE_BASE = 'https://raw.githubusercontent.com/gtkd321/greekquent-vault/main/';
 const MY_WORK = 'My Work/';
@@ -95,15 +95,25 @@ let sayLast = null;
 // Speak one utterance, the same way everywhere. Android fixes: a longer gap after cancel() (a quick speak after it is dropped),
 // and a watchdog: Chrome on Android can get stuck after the app was in the background (it says it is speaking, nothing plays).
 // If a fresh line has not started after 2.5 s, cancel and say it once more.
+// The retry must never say a line twice. Some phones play a line without ever reporting that it started, so: a line that has
+// ended (or reported a word) is never said again; a phone seen to finish a line with no start gets no retry from then on
+// (remembered on the phone); and off Android, a line the phone says it is speaking is left alone (only Android claims to speak while silent).
+let gqNoStart = false; try { gqNoStart = window.localStorage.getItem('gq-nostart') === '1'; } catch (e) {}
 const speakU = u => {
   const ss = window.speechSynthesis; if (!ss) return;
-  let started = false; sayU = u; sayLast = { at: Date.now(), ok: null, err: '' };
+  let started = false, over = false, killed = false, t0 = Date.now(); sayU = u; sayLast = { at: Date.now(), ok: null, err: '' };
   u.addEventListener('start', () => { started = true; if (sayU === u) sayLast = { at: Date.now(), ok: true, err: '' }; });
+  u.addEventListener('boundary', () => { started = true; });
+  u.addEventListener('end', () => { if (killed || sayU !== u || Date.now() - t0 < 400) return; over = true; if (!started) { gqNoStart = true; try { window.localStorage.setItem('gq-nostart', '1'); } catch (e) {} sayLast = { at: Date.now(), ok: true, err: '' }; } });
   u.addEventListener('error', e => { if (sayU === u && e && e.error !== 'interrupted' && e.error !== 'canceled') sayLast = { at: Date.now(), ok: false, err: String(e.error || 'error') }; });
   const go = retry => {
     try { ss.resume(); } catch (e) {}
-    try { ss.speak(u); } catch (e) { sayLast = { at: Date.now(), ok: false, err: 'speak failed' }; return; }
-    if (!retry) setTimeout(() => { if (!started && sayU === u) { try { ss.cancel(); } catch (e) {} setTimeout(() => { if (sayU === u) go(true); }, 200); } }, 2500);
+    t0 = Date.now(); try { ss.speak(u); } catch (e) { sayLast = { at: Date.now(), ok: false, err: 'speak failed' }; return; }
+    if (!retry) setTimeout(() => {
+      if (started || over || gqNoStart || sayU !== u) return;
+      let talking = false; try { talking = ss.speaking; } catch (e) {} if (talking && !gqAndroid()) return;
+      killed = true; try { ss.cancel(); } catch (e) {} setTimeout(() => { killed = false; if (sayU === u) go(true); }, 200);
+    }, 2500);
   };
   let busy = false; try { busy = ss.speaking || ss.pending; } catch (e) {}
   if (busy) { try { ss.cancel(); } catch (e) {} setTimeout(() => { if (sayU === u) go(false); }, gqAndroid() ? 250 : 80); } else go(false);
@@ -114,13 +124,15 @@ const gqQuiet = () => { try { return window.localStorage.getItem('gq-quiet') ===
 // default voice then spells Greek out letter by letter. Stay quiet instead and show how to add a Greek voice, once per visit.
 // Only when the phone has listed its voices; an empty list just means they have not loaded yet.
 const noGreekVoice = () => { try { const v = speechSynthesis.getVoices() || []; return v.length > 0 && !v.some(x => /^el/i.test(x.lang)); } catch (e) { return false; } };
-const say = w => {
+const say = (w, rate) => {
   if (!w || gqQuiet()) return;
   if (noSpeech()) { if (window.gqNoVoice) window.gqNoVoice(); return; }
   if (noGreekVoice() && isGreekT(w)) { if (window.gqNoVoice) window.gqNoVoice(); return; }
-  const u = new SpeechSynthesisUtterance(ttsFix(w)); u.lang = 'el-GR'; const v = greekVoice(); if (v) try { u.voice = v; } catch (e) {}
+  const u = new SpeechSynthesisUtterance(ttsFix(w)); u.lang = 'el-GR'; const v = greekVoice(); if (v) try { u.voice = v; } catch (e) {} if (rate) u.rate = rate;
   speakU(u);
 };
+// Kids: a whole line is said slowly enough for a child, and a grown-up with no Greek, to catch every word.
+const KID_RATE = 0.7;
 // Phones (iPhone most of all, some Android too) keep the voice locked until a tap speaks once. A word the app plays by itself,
 // like the first Listen question in a quiz, was then silent until Hear it again. The first tap anywhere speaks a silent blank,
 // which unlocks the voice for the rest of the visit. Nothing is heard.
@@ -140,10 +152,12 @@ function gqFrameVoice() {
       var q = false; try { q = localStorage.getItem('gq-quiet') === '1'; } catch (e) {} if (q) return;
       var greek = /[\u0370-\u03ff\u1f00-\u1fff]/.test(u.text || '');
       try { var vs = ss.getVoices() || []; if (vs.length && greek && !vs.some(function (v) { return /^el/i.test(v.lang); })) { parent.postMessage({ gq: 'novoice' }, '*'); return; } if (greek && (!u.voice || !/^el/i.test(u.voice.lang))) { var gv = pickV(); if (gv) try { u.voice = gv; } catch (e) {} u.lang = 'el-GR'; } } catch (e) {}
-      var started = false, fresh = !(ss.speaking || ss.pending); cur = u;
+      var started = false, over = false, killed = false, fresh = !(ss.speaking || ss.pending), t0 = Date.now(); cur = u;
       u.addEventListener('start', function () { started = true; });
+      u.addEventListener('boundary', function () { started = true; });
+      u.addEventListener('end', function () { if (killed || cur !== u || Date.now() - t0 < 400) return; over = true; if (!started) { window.gqNoStart = true; try { localStorage.setItem('gq-nostart', '1'); } catch (e) {} } });
       sp(u);
-      if (fresh) setTimeout(function () { if (!started && cur === u) { try { ss.cancel(); } catch (e) {} setTimeout(function () { if (cur === u) sp(u); }, android ? 250 : 120); } }, 2500);
+      if (fresh) setTimeout(function () { var ns = !!window.gqNoStart; try { ns = ns || localStorage.getItem('gq-nostart') === '1'; } catch (e) {} if (started || over || ns || cur !== u) return; var talking = false; try { talking = ss.speaking; } catch (e) {} if (talking && !android) return; killed = true; try { ss.cancel(); } catch (e) {} setTimeout(function () { killed = false; if (cur === u) sp(u); }, android ? 250 : 120); }, 2500);
     };
   } catch (e) {}
 }
@@ -1758,6 +1772,9 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     this.registerMarkdownPostProcessor((el, ctx) => this.bookUnits(el, ctx));
     this.registerMarkdownPostProcessor((el, ctx) => this.sideHide(el, ctx));
     this.registerMarkdownPostProcessor((el, ctx) => this.lessonTop(el, ctx));
+    // Lesson pages: touch a Greek word and it says itself, as everywhere else in the app.
+    this.registerMarkdownPostProcessor((el, ctx) => { if (ctx && ctx.sourcePath && ctx.sourcePath.startsWith('Scripts/')) el.classList.add('gq-touch'); });
+    this.registerDomEvent(document, 'click', e => this.wordTouch(e));
     this.registerMarkdownPostProcessor((el, ctx) => this.stackTables(el, ctx));
     this.addCommand({ id: 'more-on-page', name: 'Side panel', callback: () => this.showMore() });
     this.addCommand({ id: 'add-to-card', name: 'Add a chunk or sentence to this word', callback: () => { const f = this.app.workspace.getActiveFile(); if (!f || !f.path.startsWith('Words/')) { new Notice('Open a word note first.'); return; } new CardModal(this.app, this, f.basename).open(); } });
@@ -3777,12 +3794,15 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     // one chunk may move to another place in its clause; a question word stays first.
     const FWD = new Set("ο η το οι τα τον την τη του της των τους τις στο στη στην στον στα στους στις στου στης σε σ' από απ' με για χωρίς μέχρι προς ως να θα δεν μην μη ας".split(' '));
     const BACK = new Set(['μου', 'σου', 'μας', 'σας']), BOTH = new Set(['και', 'κι', 'ή', 'ούτε']);
+    // A place word and its preposition are one piece (κάτω από το τραπέζι, πάνω στην καρέκλα), so the whole place can open or close the line.
+    const PLACE = new Set('πάνω επάνω κάτω μέσα έξω δίπλα μπροστά πίσω κοντά μακριά απέναντι ανάμεσα γύρω'.split(' '));
+    const PREP = new Set("στο στη στην στον στα στους στις σε σ' από απ'".split(' '));
     const QW = new Set('πού τι ποιος ποια ποιο ποιοι ποιες ποιον ποιας ποιου πότε πώς γιατί πόσο πόση πόσα πόσοι πόσες μήπως'.split(' '));
     const clausesOf = g => String(g).split(/[,.;;!:·…?]+/).map(c => toks(c).map(norm)).filter(c => c.length).map(ws => {
       const ch = [[ws[0]]];
       for (let k = 1; k < ws.length; k++) {
         const a = ws[k - 1], b = ws[k];
-        const glue = FWD.has(a) || BOTH.has(a) || BOTH.has(b) || (BACK.has(b) && !FWD.has(a));
+        const glue = FWD.has(a) || BOTH.has(a) || BOTH.has(b) || (BACK.has(b) && !FWD.has(a)) || (PLACE.has(a) && PREP.has(b));
         if (glue) ch[ch.length - 1].push(b); else ch.push([b]);
       }
       return { n: ws.length, ch: ch.map(c => c.join(' ')), pin: QW.has(ws[0]) };
@@ -3808,20 +3828,21 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       return true;
     };
     // Greek drops subject pronouns: a clause-opening εγώ, εσύ, εμείς or εσείς before a verb may be left out.
-    // Variants: [checkable line, line with the left-out word in parentheses].
-    const OPT = new Set(['εγώ', 'εσύ', 'εμείς', 'εσείς']);
+    // So is πάνω before στο, στη, στην…: στο τραπέζι already says on the table. (πάνω από, above, is never dropped.)
+    // Variants: [checkable line, line with the left-out word in parentheses, why: who or on].
+    const OPT = new Set(['εγώ', 'εσύ', 'εμείς', 'εσείς']), ONSE = new Set("στο στη στην στον στα στους στις".split(' '));
     const optVariants = g => {
       const parts = String(g).split(/([,.;;!:·…?—]+)/), spots = [];
       parts.forEach((pc, pi) => { if (pi % 2) return; const ws = pc.split(/(\s+)/), idx = ws.map((w, wi) => [w, wi]).filter(([w]) => w.trim());
         const bare = w => norm(w.replace(/[^\p{L}']/gu, ''));
-        if (idx.length > 1 && OPT.has(bare(idx[0][0])) && !BOTH.has(bare(idx[1][0])) && !OPT.has(bare(idx[1][0]))) spots.push([pi, idx[0][1]]); });
+        if (idx.length > 1 && OPT.has(bare(idx[0][0])) && !BOTH.has(bare(idx[1][0])) && !OPT.has(bare(idx[1][0]))) spots.push([pi, idx[0][1], 'who']);
+        idx.forEach(([w, wi], j) => { if (j + 1 < idx.length && /^(ε)?πάνω$/.test(bare(w)) && ONSE.has(bare(idx[j + 1][0]))) spots.push([pi, wi, 'on']); }); });
       const out = [];
       for (let m = 1; m < (1 << Math.min(spots.length, 4)); m++) {
-        const drop = parts.map(pc => pc), keep = parts.map(pc => pc);
-        spots.forEach(([pi, wi], k) => { if (!(m & (1 << k))) return; const ws = parts[pi].split(/(\s+)/), ws2 = [...ws];
-          ws[wi] = ''; if (ws[wi + 1] !== undefined) ws[wi + 1] = ws[wi + 1].replace(/^\s+/, ''); drop[pi] = (/^\s/.test(parts[pi]) ? ' ' : '') + ws.join('').trim();
-          ws2[wi] = '(' + ws2[wi] + ')'; keep[pi] = ws2.join(''); });
-        out.push([drop.join(''), keep.join('')]);
+        const dw = {}, kw = {}; let why = '';
+        spots.forEach(([pi, wi, y], k) => { if (!(m & (1 << k))) return; if (!dw[pi]) { dw[pi] = parts[pi].split(/(\s+)/); kw[pi] = [...dw[pi]]; }
+          kw[pi][wi] = '(' + kw[pi][wi] + ')'; dw[pi][wi] = ''; if (dw[pi][wi + 1] !== undefined) dw[pi][wi + 1] = ''; why = why && why !== y ? 'both' : y; });
+        out.push([parts.map((pc, pi) => dw[pi] ? (/^\s/.test(pc) ? ' ' : '') + dw[pi].join('').trim() : pc).join(''), parts.map((pc, pi) => kw[pi] ? kw[pi].join('') : pc).join(''), why]);
       }
       return out;
     };
@@ -4004,11 +4025,11 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       show.onclick = () => { showed = true; en.style.display = ''; show.remove(); };
       chk.onclick = () => {
         const got = placed.map(tl => norm(tl.w)), exact = got.join(' ') === target.map(norm).join(' ');
-        let opt = null;
-        if (!exact && !accepts(got, x[1])) for (const [g2, shown] of optVariants(x[1])) { if (got.join(' ') === toks(g2).map(norm).join(' ') || accepts(got, g2)) { opt = shown; break; } }
+        let opt = null, optWhy = '';
+        if (!exact && !accepts(got, x[1])) for (const [g2, shown, why] of optVariants(x[1])) { if (got.join(' ') === toks(g2).map(norm).join(' ') || accepts(got, g2)) { opt = shown; optWhy = why; break; } }
         if (exact || opt || accepts(got, x[1])) {
           ans.addClass('gq-ok'); chk.disabled = true; say(x[1]); fb.empty();
-          if (opt) { fb.createDiv({ text: 'Also right. The word in parentheses is optional, because the verb already says who:' }); this.lineEl(fb, opt, words); }
+          if (opt) { fb.createDiv({ text: optWhy === 'on' ? 'Also right. The word in parentheses is optional here. Without it the line still says on:' : optWhy === 'who' ? 'Also right. The word in parentheses is optional, because the verb already says who:' : 'Also right. The words in parentheses are optional:' }); this.lineEl(fb, opt, words); }
           else if (!exact) { fb.createDiv({ text: 'Also right. The line says:' }); this.lineEl(fb, x[1], words); }
           // A lot of guessing (two or more misses, or Show me) is not a win yet: 1 point for trying, and the line comes back once at the end.
           const pk = 'π:' + n + ':' + ti;
@@ -5094,14 +5115,16 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     const figsOf = w => /^every/i.test(w) ? figs : [figs[/^you/i.test(w) ? 1 : 0]];
     const paint = () => {
       const l = ls[i], on = figsOf(l.who); figs.forEach(f => { f.toggleClass('is-off', !on.includes(f)); f.removeClass('is-talk'); });
-      who.setText(l.who + ':'); line.setText(l.gr); en.setText(l.en || ''); const m = movesOf(l.gr); mv.setText(m.length ? 'Move: ' + m.join(' ') : ''); mv.toggleClass('is-none', !m.length);
+      // Each word of the line is touchable and says itself, as in the grown-ups' app. Hear it says the whole line.
+      who.setText(l.who + ':'); line.empty(); l.gr.split(/\s+/).filter(Boolean).forEach((w, k) => { if (k) line.appendText(' '); const sp = line.createSpan({ cls: 'gq-say gq-ksc-w', text: w, attr: { role: 'button' } }); sp.onclick = () => { run++; figs.forEach(f => f.removeClass('is-talk')); say(w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')); }; });
+      en.setText(l.en || ''); const m = movesOf(l.gr); mv.setText(m.length ? 'Move: ' + m.join(' ') : ''); mv.toggleClass('is-none', !m.length);
       turn.toggleClass('is-on', heard); back.toggleClass('is-hidden', i === 0);
       hear.className = heard ? 'gq-mini' : 'mod-cta'; hear.setText(heard ? 'Again' : 'Hear it'); next.className = heard ? 'mod-cta' : 'gq-mini'; next.setText(i === ls.length - 1 ? 'Done' : 'Next');
       cnt.setText(ls.length > 1 ? `${i + 1} of ${ls.length}` : '');
     };
     const speak = async () => {
       const my = ++run, on = figsOf(ls[i].who); on.forEach(f => f.addClass('is-talk'));
-      try { await this.sayP(ls[i].gr, 'el', 0.85); } catch (e) {}
+      try { await this.sayP(ls[i].gr, 'el', KID_RATE); } catch (e) {}
       if (my !== run || !c.isConnected) return; heard = true; paint();
     };
     const to = (k, talk) => { run++; i = k; this.kscAt.i = k; heard = false; paint(); if (talk) speak(); };
@@ -5135,6 +5158,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       const r = c.createDiv('gq-song-line'), g = r.createDiv({ cls: 'gq-song-gr', attr: { lang: 'el' } });
       const syl = l.notes.filter(n => n[0]).map(n => g.createSpan({ cls: 'gq-syl', text: n[0] }));
       r.createDiv({ cls: 'gq-hint gq-song-move', text: l.move + ' · ' + l.en });
+      g.addClass('gq-say'); g.setAttr('role', 'button'); g.setAttr('aria-label', 'Hear it'); g.onclick = () => { if (this.songStop) { this.songStop(); this.songStop = null; } say(l.gr, KID_RATE); };
       return { r, syl };
     });
     const row = c.createDiv('gq-row');
@@ -5184,7 +5208,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     };
     play.onclick = () => { if (this.songStop) stop(); else run(112); };
     slow.onclick = () => run(84);
-    words.onclick = () => { stop(); say(HELLO_SONG.map(l => l.gr).join(' ')); };
+    words.onclick = () => { stop(); say(HELLO_SONG.map(l => l.gr).join(' '), KID_RATE); };
   }
   async renderKidsToday(el, tok, info) {
     const box = createDiv('gq-today gq-kids-today'), col = this.colors(), wk = this.kidWeek(info);
@@ -5236,7 +5260,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       for (const m of this.kidSection(txt, 'You are the teacher').matchAll(/^- ([^:*]+):\s*(.+)$/gm)) {
         const who = m[1].replace(/\s*\(teacher\)/i, '').trim(), b = /\*\*(.+?)\*\*\s*(?:—\s*(.+))?$/.exec(m[2]);
         const li = ol.createEl('li', { cls: /grown/i.test(who) ? 'is-grown' : 'is-kid' }); li.createSpan({ cls: 'gq-kt-who', text: who + ': ' });
-        if (b) { li.createSpan({ text: b[1], attr: { lang: 'el' } }); if (b[2]) li.createDiv({ cls: 'gq-hint', text: b[2] }); }
+        if (b) { const g = li.createSpan({ cls: 'gq-say', text: b[1], attr: { lang: 'el', role: 'button', 'aria-label': 'Hear it' } }); g.onclick = () => say(b[1], KID_RATE); if (b[2]) li.createDiv({ cls: 'gq-hint', text: b[2] }); }
         else li.createSpan({ cls: 'gq-hint', text: m[2].trim() });
       }
       this.didBtn(c, 'teacher:' + wk.lesson);
@@ -5255,13 +5279,13 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     this.walkK = [...sw.filter(l => l.gr), ...words.map(w => ({ gr: w.word, en: w.english || '' }))];
     if (words.length) {
       const c = box.createDiv('gq-tcard gq-kid gq-kwordsc'); c.dataset.tour = 'words'; c.createDiv({ cls: 'gq-thead' }).createEl('strong', { text: "Today's words" });
-      c.createDiv({ cls: 'gq-hint', text: 'Hear it, say it, then pick a color: red is not yet, yellow is kind of, green is got it.' });
+      c.createDiv({ cls: 'gq-hint', text: 'Touch a word to hear it. Say it, then pick a color: red is not yet, yellow is kind of, green is got it.' });
       const ul = c.createEl('ul', { cls: 'gq-kidwords' });
       words.forEach((w, i) => {
         const li = ul.createEl('li'), top = li.createDiv('gq-kidword');
-        const a = top.createEl('a', { text: w.word, cls: 'internal-link', href: '#', attr: { lang: 'el' } }); a.onclick = e => { e.preventDefault(); this.openNote(w.path); };
+        const a = top.createSpan({ text: w.word, cls: 'gq-say gq-kidword-gr', attr: { lang: 'el', role: 'button', 'aria-label': 'Hear it' } }); a.onclick = () => say(w.word);
         top.createSpan({ cls: 'gq-hint', text: '  ' + w.english });
-        const r = li.createDiv('gq-row'); this.hearBtn(r, w.word, 'Hear');
+        const r = li.createDiv('gq-row');
         const btns = COLORS.map(([k, label]) => { const b = r.createEl('button', { cls: 'gq-c gq-mini gq-' + k, text: { red: 'Not yet', yellow: 'Kind of', green: 'Got it' }[k], attr: { 'aria-label': label } }); return [k, b]; });
         let cur = this.colorOf(w.word);
         const paint = () => { for (const [k, b] of btns) b.toggleClass('is-on', cur === k); };
@@ -7224,6 +7248,27 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     if (this.sideMap(info.text, rules).hidden[info.lineStart]) el.addClass('gq-aside');
   }
   // Top of a lesson page: the Beginner / Intermediate switch (Intermediate edition) and the side panel button.
+  // The word under the finger on a lesson page. Sound spellings wrap each word already; without them the word is found from the touch point.
+  wordTouch(e) {
+    const t = e.target; if (!t || !t.closest || !t.closest('.gq-touch') || t.closest('a, button, input, textarea, select, summary, .gq-say, .gq-tcard, .gq-ltop, [role="button"]')) return;
+    try { const sel = window.getSelection(); if (sel && !sel.isCollapsed) return; } catch (x) {}
+    const WORD = /[\p{L}\p{M}'’\-]/u; let w = '', mark = null;
+    const rb = t.closest('ruby.gq-pr');
+    if (rb) { w = (rb.firstChild && rb.firstChild.nodeType === 3 ? rb.firstChild.nodeValue : rb.textContent) || ''; mark = rb; }
+    else {
+      let n = null, o = 0;
+      try { if (document.caretPositionFromPoint) { const c = document.caretPositionFromPoint(e.clientX, e.clientY); if (c) { n = c.offsetNode; o = c.offset; } } else if (document.caretRangeFromPoint) { const c = document.caretRangeFromPoint(e.clientX, e.clientY); if (c) { n = c.startContainer; o = c.startOffset; } } } catch (x) {}
+      if (!n || n.nodeType !== 3) return; const tx = n.nodeValue; let a = o, b = o;
+      while (a > 0 && WORD.test(tx[a - 1])) a--; while (b < tx.length && WORD.test(tx[b])) b++;
+      if (a === b) return;
+      try { const r = document.createRange(); r.setStart(n, a); r.setEnd(n, b); if (![...r.getClientRects()].some(q => e.clientX >= q.left - 3 && e.clientX <= q.right + 3 && e.clientY >= q.top - 3 && e.clientY <= q.bottom + 3)) return; } catch (x) {}
+      w = tx.slice(a, b);
+    }
+    w = w.replace(/^['’\-]+|['’\-]+$/g, ''); if (!w) return;
+    // Greek words, and a name inside a Greek line (Spider-Man). English notes stay quiet.
+    const line = t.closest('strong, em, td, li, p'); if (!isGreekT(w) && !(t.closest('strong') && line && isGreekT(line.textContent))) return;
+    say(w); if (mark) { mark.classList.add('is-said'); setTimeout(() => mark.classList.remove('is-said'), 500); }
+  }
   lessonTop(el, ctx) {
     const p = ctx && ctx.sourcePath; if (!p || !p.startsWith('Scripts/')) return;
     const lesson = this.isStudentScript(p), index = /^Scripts\/01 Lesson Scripts\.md$/.test(p);

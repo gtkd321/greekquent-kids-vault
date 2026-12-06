@@ -2,6 +2,15 @@
 
 Back to [[Today]].
 
+> [!tip]- Touch the Greek to hear it (2026-12-05a)
+> On Today you can now touch the Greek itself to hear it, the same as in the grown-ups' app: each word of the line in **Listen and say** (it says that one word), each of **Today's words**, the lines in **Now you are the teacher**, and each line of the hello song. In Today's words the small Hear button is gone, because the word does it. **Hear it** in Listen and say is still there, and says the whole line. On a lesson page, touch any Greek word and it says itself.
+
+> [!tip]- The story puzzle takes more right answers (2026-12-05a)
+> The place can go first or last: **Κάτω από το τραπέζι είναι ο Spider-Man** is right, and so is **Ο Spider-Man είναι κάτω από το τραπέζι**. And **πάνω** can be left out before στο, στη or στην: **στο τραπέζι** already says on the table. When you build it another way, the puzzle says "Also right" and shows the line.
+
+> [!tip]- Slower lines, said once (2026-12-05a)
+> A whole line is now said more slowly, so a child and a grown-up with no Greek can catch each word. On some phones a line could be said twice in a row; that is fixed. Nothing you did has changed.
+
 > [!tip]- Listen and say, one line at a time (2026-12-02a)
 > The second card no longer plays the whole story in one go. It shows one line: who says it, the Greek with how to say it, what it means, and the move. Tap **Hear it**, say it together, then tap **Next** when you are ready. The same lines used to be listed three times on that card (listen, say, moves); now it is one step. Nothing you did has changed.
 
