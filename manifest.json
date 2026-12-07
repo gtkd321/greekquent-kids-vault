@@ -1,5 +1,5 @@
 {
-"release": "2026-12-05a",
+"release": "2026-12-07a",
 "files": {
 ".obsidian/app.json": {
 "sha256": "f99c0a40bb98a4cf0f067ab50a14dc1cbfe91f78ee44047941cf16595c885443",
@@ -41,6 +41,10 @@
 "sha256": "78cb523fcba56bc70c2fa3e3bb4f1ecdd2a74d10427fb5d4763c40e98c5700a5",
 "size": 29459
 },
+".obsidian/plugins/greekquent-student-layout/apps/lost.html": {
+"sha256": "74330c726a45cdd87cdfbffdde84cc629057bb1126ef1e9eb9be5c9bd02d113f",
+"size": 38974
+},
 ".obsidian/plugins/greekquent-student-layout/apps/storylines.html": {
 "sha256": "42ffa2101f55bb285a4919b51afd080485b17d21d71837582253a32e82648e22",
 "size": 270760
@@ -50,11 +54,11 @@
 "size": 95503
 },
 ".obsidian/plugins/greekquent-student-layout/main.js": {
-"sha256": "75202f0275eb812bdc8586e89af1978a5d67a07eafa1880b4471e26c728420b1",
-"size": 764577
+"sha256": "83a684362e442e6f7c97e4cb5efeef25a8fe85160356b7aea306187d00f3e284",
+"size": 781178
 },
 ".obsidian/plugins/greekquent-student-layout/manifest.json": {
-"sha256": "dfe1a0edfefc71cde6f38855d87e609a5cf2313b63a8a3a5415bdf1125888014",
+"sha256": "98c6f3aca78d51288da1b58c7478d1c98c95a0b23c8ccc915df8fe5fbf44d64c",
 "size": 375
 },
 ".obsidian/plugins/greekquent-student-layout/pairs.json": {
@@ -62,8 +66,8 @@
 "size": 272119
 },
 ".obsidian/plugins/greekquent-student-layout/styles.css": {
-"sha256": "f22a6f587552bee9f2d4445b8b0e28b89c7af3dfcf06d73c75db7222b19e5d6e",
-"size": 105910
+"sha256": "bb00ceadd7ff6257ad0e3e3a55f0c9ac598f4167230a5013fffd25b9d2c7866e",
+"size": 109430
 },
 ".obsidian/plugins/greekquent-student-layout/verbs.json": {
 "sha256": "00e00b6ade1bfc6dc9bdc85b7daef690e8a4a0e3cbb2b57ae0c9e0596c27767d",

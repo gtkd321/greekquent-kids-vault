@@ -1261,3 +1261,37 @@ button.gq-daystep.is-skip.is-look { color: var(--text-normal); }
 /* Lesson pages: a Greek word says itself when touched. */
 .gq-touch ruby.gq-pr, .gq-touch strong { cursor: pointer; -webkit-tap-highlight-color: rgba(123, 92, 255, .15); }
 .gq-touch ruby.gq-pr.is-said { background: var(--background-modifier-hover); border-radius: 5px; }
+
+/* Beginners' Greek in order: the list of sections to tick */
+.gq-booklist { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.gq-bookrow { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; height: auto; padding: 8px 12px; text-align: left; white-space: normal; border-radius: 12px; background: var(--background-primary); border: 1px solid var(--background-modifier-border); box-shadow: none; }
+.gq-booktick { flex: 0 0 20px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--text-faint); }
+.gq-bookrow.is-read .gq-booktick { background: var(--gq-green, #2e7d4f); border-color: var(--gq-green, #2e7d4f); box-shadow: inset 0 0 0 3px var(--background-primary); }
+.gq-bookrow.is-read strong { font-weight: 600; color: var(--text-muted); }
+.gq-booktx { flex: 1; min-width: 0; }
+.gq-book-topic { text-align: center; margin-top: 2px; }
+
+/* Teacher: My class and My plan */
+.gq-class { display: flex; flex-direction: column; gap: 8px; max-width: 560px; }
+.gq-class-h { font-weight: 700; font-size: 1.05em; margin-top: 10px; }
+.gq-class-s, .gq-plan { border: 1px solid var(--background-modifier-border); border-radius: 14px; background: var(--background-primary); padding: 0 14px; }
+.gq-class-s > summary, .gq-plan > summary { min-height: 48px; display: flex; align-items: center; flex-wrap: wrap; gap: 2px; cursor: pointer; list-style: none; }
+.gq-class-s > summary::-webkit-details-marker, .gq-plan > summary::-webkit-details-marker { display: none; }
+.gq-class-s > summary::after, .gq-plan > summary::after { content: '\203A'; margin-left: auto; color: var(--text-faint); font-size: 20px; transition: transform .15s; }
+.gq-class-s[open] > summary::after, .gq-plan[open] > summary::after { transform: rotate(90deg); }
+.gq-class-s textarea, .gq-plan textarea { width: 100%; font-size: 16px; border-radius: 10px; padding: 8px 10px; resize: vertical; }
+.gq-plan textarea { margin-bottom: 12px; }
+.gq-plan { margin: 6px 0 12px; }
+.gq-class-notes { margin: 10px 0 4px; display: flex; flex-direction: column; }
+.gq-class-note { display: flex; align-items: baseline; gap: 10px; padding: 8px 0; border-top: 1px solid var(--background-modifier-border); }
+.gq-class-d { flex: 0 0 auto; font-size: 12px; color: var(--text-muted); min-width: 76px; font-variant-numeric: tabular-nums; }
+.gq-class-t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.gq-class-x { flex: 0 0 auto; min-width: 32px; min-height: 32px; height: auto; padding: 2px 8px; background: none; box-shadow: none; border: none; color: var(--text-muted); }
+.gq-class-rm { display: block; margin: 4px 0 12px; font-size: 13px; color: var(--text-muted); height: auto; white-space: normal; text-align: left; padding-left: 0; }
+.gq-class-add { display: flex; gap: 8px; margin-top: 4px; }
+.gq-class-add input { flex: 1; min-width: 0; min-height: 44px; font-size: 16px; }
+.gq-class-add button { min-height: 44px; }
+.gq-class-plan { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; height: auto; min-height: 48px; padding: 8px 14px; text-align: left; white-space: normal; border-radius: 14px; background: var(--background-primary); border: 1px solid var(--background-modifier-border); box-shadow: none; }
+
+/* A quiet place: swap a speaking or listening question for a silent one */
+.gq-quiet-link { display: block; text-align: center; margin-top: 14px; padding: 8px 0; font-size: 13px; color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px; }

@@ -8,7 +8,7 @@ const HIDE_RIBBON = ['graph:Open graph view', 'command-palette:Open command pale
 // Feedback goes to the teacher by text message. Change the number here if it ever changes.
 const FEEDBACK_SMS = '+18033990665';
 // © 2026 Daniel Houlis. All rights reserved. Greekquent™ and Frequent™ are trademarks of Daniel Houlis.
-const VAULT_RELEASE = '2026-12-05a';
+const VAULT_RELEASE = '2026-12-07a';
 // Weekly updates come from the teacher's GitHub repository (public, read-only for students).
 const UPDATE_BASE = 'https://raw.githubusercontent.com/gtkd321/greekquent-vault/main/';
 const MY_WORK = 'My Work/';
@@ -251,8 +251,12 @@ const LT_FIRST = {"περιμένω":2,"μένω":2,"δεν":2,"με":2,"τι":3
 // Each track's SoundCloud page (free, no account). Five tracks have their own address.
 const LT_SC = 'https://soundcloud.com/languagetransfer/', LT_SC_ODD = { 47: 'complete-greek-track47-language-transfer-the-thinking-method', 62: 'complete-greek-track-61-language-transfer-the-thinking-method-1', 66: 'complete-greek-track-66-languagetransfer-the-thinking-method', 91: '91a', 120: 'complete-greek-track-120-end-language-transfer-the-thinking-method' };
 const ltTrackUrl = n => n >= 1 && n <= 120 ? LT_SC + (LT_SC_ODD[n] || `complete-greek-track-${String(n).padStart(2, '0')}-language-transfer-the-thinking-method`) : LT_URL;
-// The book reading each lesson assigns: [Beginners' Greek unit, Complete Greek unit and page]. Unit and page numbers only.
+// Where each lesson's topic sits in the books: [Beginners' Greek unit, Complete Greek unit and page]. Unit and page numbers only. Beginners' Greek is read in order (BOOK_PLAN); this table only says which unit a lesson's topic is in.
 const BOOK_UNITS = {"L01":["Unit 1",""],"L02":["Unit 6",""],"L03":["Unit 3",""],"L04":["Unit 3","Unit 3, p. 32"],"L05":["Unit 7",""],"L06":["Unit 6",""],"L07":["Unit 1",""],"L08":["Unit 5",""],"L09":["Unit 5",""],"L10":["Unit 8",""],"L11":["Unit 2","Unit 6, p. 88"],"L12":["Unit 10","Unit 8, p. 118"],"L13":["Unit 10","Unit 4, p. 46"],"L14":["Unit 8",""],"L15":["Unit 2",""],"L17":["Unit 9","Unit 7, p. 104"],"L18":["Unit 7",""],"L19":["Unit 2","Unit 5, p. 70"],"L20":["Unit 4",""],"L21":["Unit 9",""],"L22":["Unit 3",""],"L23":["Unit 9",""],"L24":["Unit 6",""],"L25":["Unit 5","Unit 10, p. 160"],"I01":["","Unit 1, p. 2"],"I02":["","Unit 3, p. 32"],"I03":["","Unit 9, p. 144"],"I04":["","Unit 3, p. 32"],"I05":["","Unit 7, p. 104"],"I06":["","Unit 2, p. 18"],"I07":["","Unit 10, p. 160"],"I08":["","Unit 9, p. 144"],"I09":["","Unit 1, p. 2"],"I10":["","Unit 6, p. 88"],"I11":["","Unit 6, p. 88"],"I12":["","Unit 8, p. 118"],"I13":["","Unit 4, p. 46"],"I14":["","Unit 9, p. 144"],"I15":["","Unit 2, p. 18"],"I17":["","Unit 7, p. 104"],"I18":["","Unit 11, p. 178"],"I19":["","Unit 5, p. 70"],"I20":["","Unit 7, p. 104"],"I21":["","Unit 10, p. 160"],"I22":["","Unit 12"],"I23":["","Unit 12"],"I24":["","Unit 12"],"I25":["","Unit 10, p. 160"]};
+// Beginners' Greek is read in order, a half unit at a sitting: [id, unit, which half, audio tracks, the lesson it falls on for a class that starts at Unit 1]. Unit and track numbers only.
+const BOOK_PLAN = [['1a', 1, 'first half', '1.01\u20131.03', 1], ['1b', 1, 'second half', '1.04\u20131.06', 2], ['2a', 2, 'first half', '2.01\u20132.06', 3], ['2b', 2, 'second half', '2.07\u20132.10', 4], ['3a', 3, 'first half', '3.01\u20133.04', 5], ['3b', 3, 'second half', '3.05\u20133.08', 6], ['4a', 4, 'first half', '4.01\u20134.05', 7], ['4b', 4, 'second half', '4.06\u20134.09', 8], ['5a', 5, 'first half', '5.01\u20135.04', 9], ['5b', 5, 'second half', '5.05\u20135.11', 10], ['6a', 6, 'first half', '6.01\u20136.06', 11], ['6b', 6, 'second half', '6.07\u20136.09', 12], ['7a', 7, 'first half', '7.01\u20137.06', 13], ['7b', 7, 'second half', '7.07\u20137.11', 14], ['8a', 8, 'first half', '8.01\u20138.05', 15], ['8b', 8, 'second half', '8.06\u20138.13', 17], ['9a', 9, 'first half', '9.01\u20139.04', 18], ['9b', 9, 'second half', '9.05\u20139.09', 19], ['10a', 10, 'first half', '10.01\u201310.05', 20], ['10b', 10, 'second half', '10.06\u201310.09', 21]];
+// Until 2026-12-07 the reading followed each lesson's topic, out of order. What that table assigned, by lesson, counts as read for students who were here then.
+const BOOK_FIX = '2026-12-07', BOOK_OLD = { 1: ['1a'], 2: ['6a'], 3: ['3a'], 4: ['3b'], 5: ['7a'], 6: ['6b'], 7: ['1b'], 8: ['5a'], 9: ['5b'], 10: ['8a'], 11: ['2a'], 12: ['10a'], 13: ['10b'], 14: ['8b'], 15: ['2b'], 17: ['9a'], 18: ['7b'], 20: ['4a', '4b'], 21: ['9b'] };
 // Free audio for the two books (Teach Yourself library pages).
 const BOOK_AUDIO = { beg: 'https://library.teachyourself.com/id007706138/Beginners-Greek-Audio', comp: 'https://library.teachyourself.com/id004325540/Complete-Greek-free-resources' };
 // The week between classes: Language Transfer right after class, then the book reading for the next class. Class days come from the student (setup, or Options).
@@ -504,6 +508,7 @@ const DESSERT_FILE = 'My Work/My dessert words.md';
 // Momentum (φόρα): points for practice that builds memory, fading by 1/7 each day.
 // Spaced recall and colors that stick count most; repeats on the same day count nothing; at most MO_CAP points a day.
 const MO_FILE = MY_WORK + 'My momentum.md';
+const CLASS_FILE = MY_WORK + 'My class.md', PLAN_FILE = MY_WORK + 'My plans.md';
 const MO_CAP = 40, MO_KEEP = 6 / 7;
 const CARD_DIR = MY_WORK + 'Card photos/';
 const HELLO_SONG = [
@@ -801,8 +806,10 @@ const APPV = 'greekquent-app';
 // Word notes that open Τι λέμε; (greetings by time of day) from More.
 // The foods in the fridge game. A word card for one of them offers the game.
 const FRIDGE_W = new Set(['γάλα', 'νερό', 'αυγό', 'τυρί', 'μήλο', 'ντομάτα', 'κρέας', 'ψάρι', 'γιαούρτι', 'πορτοκάλι', 'σαλάτα', 'κοτόπουλο', 'σοκολάτα', 'φέτα', 'μέλι', 'καφές']);
+// The things on the shelf in Τι ψάχνεις; (ο turns into τον), and the doing words it uses. A word card for one of them offers the game.
+const LOST_W = new Set(['χάρτης', 'υπολογιστής', 'φάκελος', 'σκύλος', 'λογαριασμός', 'τσάντα', 'κάρτα', 'εφημερίδα', 'πορτοφόλι', 'κινητό', 'κλειδί', 'βιβλίο', 'ψάχνω', 'βρίσκω']);
 const GREET_W = new Set(['καλημέρα', 'καλησπέρα', 'καληνύχτα', 'απόγευμα', 'βράδυ', 'πρωί', 'μέρα', 'νύχτα', 'γεια', 'αντίο', 'ώρα']);
-const APPS = { story: { file: 'storylines.html', title: 'Story Lines', icon: 'clapperboard' }, giagia: { file: 'giagia.html', title: 'Γιαγιά', icon: 'gamepad-2' }, buzzer: { file: 'buzzer.html', title: 'Buzzer', icon: 'zap' }, cousins: { file: 'cousins.html', title: 'Cousins', icon: 'users' }, hello: { file: 'hello.html', title: 'Τι λέμε;', icon: 'sun' }, fridge: { file: 'fridge.html', title: 'Τι βλέπεις στο ψυγείο;', icon: 'refrigerator' }, crossword: { file: 'crossword.html', title: 'Σταυρόλεξο', icon: 'grid-3x3' } };
+const APPS = { story: { file: 'storylines.html', title: 'Story Lines', icon: 'clapperboard' }, giagia: { file: 'giagia.html', title: 'Γιαγιά', icon: 'gamepad-2' }, buzzer: { file: 'buzzer.html', title: 'Buzzer', icon: 'zap' }, cousins: { file: 'cousins.html', title: 'Cousins', icon: 'users' }, hello: { file: 'hello.html', title: 'Τι λέμε;', icon: 'sun' }, fridge: { file: 'fridge.html', title: 'Τι βλέπεις στο ψυγείο;', icon: 'refrigerator' }, lost: { file: 'lost.html', title: 'Τι ψάχνεις;', icon: 'search' }, crossword: { file: 'crossword.html', title: 'Σταυρόλεξο', icon: 'grid-3x3' } };
 class AppView extends ItemView {
   constructor(leaf, plugin) { super(leaf); this.plugin = plugin; this.which = 'story'; this.hash = ''; this.shown = ''; }
   getViewType() { return APPV; }
@@ -1800,6 +1807,8 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     // Classroom Greek and other phrase lists: one line per phrase, "Greek | English | gesture", each with a Hear button.
     this.registerMarkdownCodeBlockProcessor('greekquent-say', (src, el) => this.sayList(el, src));
     this.registerMarkdownCodeBlockProcessor('greekquent-heatmap', (src, el) => this.heatMap(el));
+    this.registerMarkdownCodeBlockProcessor('greekquent-class', (src, el) => this.classPage(el));
+    this.registerMarkdownCodeBlockProcessor('greekquent-plan', (src, el, ctx) => this.planBox(el, ctx));
     this.registerEvent(this.app.metadataCache.on('changed', f => { if (f.path.startsWith('Words/')) { this.words = null; this.chunkP = null; } if (f.path.startsWith('Fluent in a Year/')) this.beats = null; }));
     this.registerEvent(this.app.metadataCache.on('changed', f => { if (f.path === CARDS || f.path === PAIRS_NOTE) this.refreshCards(); }));
     // Word cards opened from the graph fade in (about a fifth of a second) instead of flashing in.
@@ -1899,7 +1908,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
   async openApp(which, hash) {
     if (which !== 'story') this.tourHit('game');
     const ws = this.app.workspace, leaf = this.mainLeaf(false);
-    const names = { giagia: 'the Γιαγιά game', buzzer: 'the buzzer game', cousins: 'the cousins game', hello: 'Τι λέμε;', story: 'the story cartoon', storylines: 'Story Lines', crossword: 'the crossword' };
+    const names = { giagia: 'the Γιαγιά game', buzzer: 'the buzzer game', cousins: 'the cousins game', hello: 'Τι λέμε;', lost: 'Τι ψάχνεις;', story: 'the story cartoon', storylines: 'Story Lines', crossword: 'the crossword' };
     // The crossword uses the words the student has met: story days so far plus any colored word.
     if (which === 'crossword' && !hash) hash = '#w=' + encodeURIComponent((await this.metWords()).join(','));
     // Games and the story cartoon open where the student is, never back at lesson 1. Each game's own picker still goes back to any earlier set.
@@ -4449,15 +4458,18 @@ module.exports = class GreekquentStudentLayout extends Plugin {
   // The Say it drill (after the Foreign Service Institute's pattern drills): one verb, its pattern said once, then one thing changes
   // each round: who, who again, not, then what. Today's verb first; else a verb already met that takes one of today's words;
   // else an earlier verb comes back (the snowball). Words not met yet stay out of the cues where the verb's table allows.
-  async drillPlan(n, beats) {
-    const pd = await this.pairData(); if (!pd || !pd.v || !beats[n]) return null;
-    const days = Object.keys(beats).map(Number).filter(k => k <= n).sort((a, b) => a - b);
-    const today = (beats[n].words || []).map(w => w.word), met = new Set(days.flatMap(k => (beats[k].words || []).map(w => w.word)));
+  // force: a verb the student picked on its word card. Then the words to say with it come from the student's own colored words.
+  async drillPlan(n, beats, force) {
+    const pd = await this.pairData(); if (!pd || !pd.v || (!force && !beats[n])) return null;
+    const days = force ? [] : Object.keys(beats).map(Number).filter(k => k <= n).sort((a, b) => a - b);
+    const cs = force ? this.colors() : null;
+    const today = force ? [] : (beats[n].words || []).map(w => w.word), met = force ? new Set(COLORS.flatMap(x => cs[x[0]] || [])) : new Set(days.flatMap(k => (beats[k].words || []).map(w => w.word)));
     const links = w => ((pd.x[w] || {}).l || []).filter(l => l[1] === 'w' && pd.v[l[0]] && pd.v[l[0]].w[l[2]]);
     // Each cue has to read right with any person and with not, so words about me or you (τη μαμά μου, σε σένα), κάτι, and
     // "a teacher" after a verb with describing words (είμαι κουρασμένος), which does not follow we and they, stay out. So does λίγο, which reads oddly with not.
     const objs = (w, v) => { const cop = v.w.some(x => x[4]); return v.w.map((x, i) => i).filter(i => { const x = v.w[i]; return !/\b(my|me|you|your|our|us|i|we)\b/i.test(x[1]) && !/^(που|κάτι|λίγο)( |$)/.test(x[0]) && !(cop && !x[4] && /^an? /.test(x[1])) && !DRILL_NO.has(w + ' ' + x[0]); }); };
     const use = w => DRILL_VERBS.has(w) && pd.v[w] && met.has(w), cand = [];
+    if (force && DRILL_VERBS.has(force) && pd.v[force]) cand.push([force, -1]);
     for (const w of today) if (use(w)) { const l = today.flatMap(links).find(l => l[0] === w); cand.push([w, l ? l[2] : -1]); }
     for (const w of today) for (const l of links(w)) if (use(l[0])) cand.push([l[0], l[2]]);
     const mv = [...met].filter(use); for (let k = 0; k < mv.length; k++) cand.push([mv[(n + k) % mv.length], -1]);
@@ -4480,6 +4492,17 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     // The six forms for the pattern view; with a second verb (μπορώ να πάω) both change, so both are shown.
     const nf = v.w[o1][3];
     return { verb, forms: v.f.map((f, k) => nf && nf[k] ? f + ' να ' + nf[k] : f), rounds };
+  }
+  // Drill this verb, from its word card: the same pattern drill as the Say it step, for the verb the student chose. A new set of rounds each time.
+  async drillVerb(verb) {
+    const k = (+this.lsGet('vdrill', 0) || 0) + 1; this.lsSet('vdrill', k);
+    const drill = await this.drillPlan(k, {}, verb).catch(() => null);
+    if (!drill || !drill.rounds.length) { new Notice('No drill for this word yet.'); return; }
+    const key = 'gq-vdrill-at'; try { window.localStorage.removeItem(key); } catch (e) {}
+    this.loadVerbs();
+    this.pop('Drill · ' + verb, [{ label: 'One thing changes each time', build: (el, api) => {
+      this.sayStep(el, { turns: [], n: 'v' + k + '-' + verb, words: [], key, drill, doneLabel: 'Done', onDone: () => api.close() });
+    } }], () => { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {} });
   }
   // The Say it step: every line of today's scene is said from its English (their line first, when there is one), then the drill.
   // One at a time, like Recall. Show it is always there, so nobody is stuck; a drill round that had to be shown comes back once at the end.
@@ -4566,7 +4589,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
         const r = await this.earn(it.word, ok, '', true);
         const f = q.createDiv({ cls: 'gq-quiz-fb ' + (ok ? 'is-ok' : 'is-miss') }); f.appendText(ok ? 'Right. ' : 'Not yet. '); f.createSpan({ text: it.word, attr: { lang: 'el' } }); f.appendText(' · ' + it.english + (note ? '.' + note : ''));
         if (r.note) q.createDiv({ cls: 'gq-hint gq-quiz-note', text: r.note });
-        if (canHear && (!ok || kind === 'build')) say(it.word);
+        if (canHear && !this.quietNow && (!ok || kind === 'build')) say(it.word);
         setTimeout(() => { if (box.isConnected) show(); }, ok && !note ? 1500 : 2400);
       });
     };
@@ -4576,9 +4599,12 @@ module.exports = class GreekquentStudentLayout extends Plugin {
   // cb(ok, note) runs once; locked() true means the word was already answered and taps do nothing.
   askWord(el, w, all, kind, cb, locked) {
     const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-    const canHear = !gqQuiet() && !noSpeech(); let fin = false;
+    const canHear = !gqQuiet() && !noSpeech() && !this.quietNow; let fin = false;
     const shut = () => fin || !!(locked && locked()), end = (ok, note) => { if (shut()) return; fin = true; cb(ok, note || ''); };
     const fw = foldG(w.word), f = /^[α-ω]{3,10}$/.test(fw) ? fw : null;
+    // A quiet place: speaking becomes building the word, listening becomes picking the meaning. The word is still checked.
+    const kind0 = kind, redo = () => { if (shut()) return; el.empty(); this.askWord(el, w, all, kind0, cb, locked); };
+    if (this.quietNow && kind === 'say') kind = 'build';
     if (kind === 'build' && !f) kind = canHear ? 'listen' : 'meaning';
     if (kind === 'listen' && !canHear) kind = 'meaning';
     const four = (x, key) => { const seen = new Set([x[key]]), out = [x]; for (const o of mix(all)) { if (out.length >= 4) break; if (o[key] && !seen.has(o[key])) { seen.add(o[key]); out.push(o); } } return mix(out); };
@@ -4588,6 +4614,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       const r = el.createDiv('gq-row gq-quiz-say');
       const same = this.sameMeaning(w, all); this.sayIt(r, same.length ? [w.word, ...same.map(o => o.word)] : w.word, w.word, 'Say it', () => end(true));
       const n = r.createEl('button', { text: 'Not yet', cls: 'gq-mini' }); n.onclick = () => end(false);
+      this.quietLink(el, false, redo);
       return;
     }
     if (kind === 'build') {
@@ -4610,13 +4637,19 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     }
     const listen = kind === 'listen', key = listen ? 'word' : 'english';
     el.createDiv({ cls: 'gq-hint', text: listen ? 'Listen, then pick the Greek' : 'Pick the meaning' });
-    if (listen) { const h = el.createEl('button', { text: 'Hear it again', cls: 'gq-mini gq-quiz-hear' }); h.onclick = () => say(w.word); setTimeout(() => say(w.word), 250); }
+    if (listen) { const h = el.createEl('button', { text: 'Hear it again', cls: 'gq-mini gq-quiz-hear' }); h.onclick = () => say(w.word); setTimeout(() => { if (!shut() && el.isConnected && !this.quietNow) say(w.word); }, 250); }
     else { const q = el.createDiv({ cls: 'gq-quiz-q', text: w.word, attr: { lang: 'el' } }); q.onclick = () => canHear && say(w.word); }
     const box = el.createDiv('gq-quiz-opts');
     for (const o of four(w, key)) {
       const b = box.createEl('button', { text: o[key], cls: 'gq-quiz-opt', attr: listen ? { lang: 'el' } : {} });
       b.onclick = () => { if (shut()) return; const ok = o.word === w.word; b.addClass(ok ? 'is-ok' : 'is-miss'); if (!ok) box.querySelectorAll('button').forEach(x => { if (x.textContent === w[key]) x.addClass('is-ok'); }); end(ok); };
     }
+    if (listen) this.quietLink(el, true, redo);
+  }
+  // A quiet place (a train, a library): one link swaps a speaking or listening question for a silent one, until the app is closed. Nothing is marked.
+  quietLink(el, listen, redo) {
+    const a = el.createEl('a', { text: listen ? 'Can\u2019t listen now' : 'Can\u2019t talk now', href: '#', cls: 'gq-quiet-link' });
+    a.onclick = e => { e.preventDefault(); if (!this.quietNow) new Notice('Quiet questions until you close the app. Nothing was marked.'); this.quietNow = true; try { sayU = null; if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e2) {} redo(); };
   }
   async wordReviewed(w, ok) {
     const f = await this.progressFile(), t = ymd(new Date());
@@ -5706,6 +5739,80 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     if (v) ul.createEl('li', { text: 'Helped most: ' + v });
     c.createDiv({ cls: 'gq-hint', text: 'What worked, and what got in the way? Bring it to class. These counts also go with Send homework.' });
   }
+  // ---------- Teacher: My class (students, each with dated notes) and My plan (one box per run sheet) ----------
+  // Both live in My Work as plain notes, on the teacher's own device, so Save a copy carries them and updates never touch them.
+  async noteRead(path) { try { return await this.app.vault.adapter.exists(path) ? await this.app.vault.adapter.read(path) : ''; } catch (e) { return ''; } }
+  async noteWrite(path, text) {
+    const dir = MY_WORK.slice(0, -1); if (!this.app.vault.getAbstractFileByPath(dir) && !(await this.app.vault.adapter.exists(dir))) { try { await this.app.vault.createFolder(dir); } catch (e) {} }
+    const f = this.app.vault.getAbstractFileByPath(path); if (f) await this.app.vault.modify(f, text); else await this.app.vault.create(path, text);
+  }
+  classParse(t) {
+    const out = []; let cur = null;
+    for (const ln of String(t || '').split('\n')) {
+      const h = ln.match(/^## (.+)$/); if (h) { cur = { name: h[1].trim(), notes: [] }; out.push(cur); continue; }
+      const n = cur && ln.match(/^- (\d{4}-\d{2}-\d{2}): (.*)$/); if (n) cur.notes.push({ d: n[1], t: n[2] });
+    }
+    return out;
+  }
+  async classSave(list) {
+    const body = list.map(s => `## ${s.name}\n` + s.notes.map(n => `- ${n.d}: ${n.t}`).join('\n')).join('\n\n');
+    await this.noteWrite(CLASS_FILE, '# My class\n\nYour students and your notes on each one. This note stays on this device. Save a copy of my work includes it.\n\n' + body + '\n');
+  }
+  planParse(t) {
+    const out = {}; let k = null;
+    for (const ln of String(t || '').split('\n')) { const h = ln.match(/^## ([LKI]\d\d)$/); if (h) { k = h[1]; out[k] = []; continue; } if (k) out[k].push(ln.replace(/^ (?=#)/, '')); }
+    for (const x of Object.keys(out)) { out[x] = out[x].join('\n').trim(); if (!out[x]) delete out[x]; }
+    return out;
+  }
+  async planSave(all) {
+    const body = Object.keys(all).sort().filter(k => all[k].trim()).map(k => `## ${k}\n` + all[k].trim().split('\n').map(l => /^#/.test(l) ? ' ' + l : l).join('\n')).join('\n\n');
+    await this.noteWrite(PLAN_FILE, '# My plans\n\nYour own plan for each lesson, written on its run sheet. This note stays on this device. Save a copy of my work includes it.\n\n' + body + '\n');
+  }
+  async classPage(el) {
+    el.empty(); const box = el.createDiv('gq-class'), list = this.classParse(await this.noteRead(CLASS_FILE)), today = ymd(new Date());
+    const save = async () => { await this.classSave(list); this.classPage(el); };
+    box.createDiv({ cls: 'gq-class-h', text: 'My students' });
+    if (!list.length) box.createDiv({ cls: 'gq-hint', text: 'No students yet. Add the first name below.' });
+    for (const s of list) {
+      const d = box.createEl('details', { cls: 'gq-class-s' }); if (this.classOpen === s.name) d.open = true;
+      d.addEventListener('toggle', () => { if (d.open) this.classOpen = s.name; else if (this.classOpen === s.name) this.classOpen = ''; });
+      const sm = d.createEl('summary'); sm.createEl('strong', { text: s.name });
+      const last = s.notes.map(n => n.d).sort().pop();
+      sm.createSpan({ cls: 'gq-hint', text: s.notes.length ? ` \u00b7 ${s.notes.length} ${s.notes.length === 1 ? 'note' : 'notes'} \u00b7 last ${last === today ? 'today' : last}` : ' \u00b7 no notes yet' });
+      const ta = d.createEl('textarea', { attr: { rows: '2', placeholder: `A note on ${s.name}, dated today`, 'aria-label': `New note on ${s.name}` } });
+      const add = d.createDiv('gq-row').createEl('button', { text: 'Add note', cls: 'mod-cta' });
+      add.onclick = () => { const t = ta.value.replace(/\s+/g, ' ').trim(); if (!t) { ta.focus(); return; } s.notes.push({ d: today, t }); this.classOpen = s.name; save(); };
+      const ul = d.createDiv('gq-class-notes');
+      s.notes.map((n, i) => [n, i]).sort((a, b) => b[0].d.localeCompare(a[0].d) || b[1] - a[1]).forEach(([n, i]) => {
+        const r = ul.createDiv('gq-class-note'); r.createSpan({ cls: 'gq-class-d', text: n.d === today ? 'Today' : n.d }); r.createSpan({ cls: 'gq-class-t', text: n.t });
+        const x = r.createEl('button', { text: '\u00d7', cls: 'gq-class-x', attr: { 'aria-label': 'Remove this note' } });
+        x.onclick = () => { if (x.dataset.sure) { s.notes.splice(i, 1); save(); } else { x.dataset.sure = '1'; x.setText('Remove?'); setTimeout(() => { if (x.isConnected) { delete x.dataset.sure; x.setText('\u00d7'); } }, 3000); } };
+      });
+      const rm = d.createEl('button', { text: `Remove ${s.name}`, cls: 'gq-ghost gq-class-rm' });
+      rm.onclick = () => { if (rm.dataset.sure) { list.splice(list.indexOf(s), 1); save(); } else { rm.dataset.sure = '1'; rm.setText(`Tap again to remove ${s.name} and ${s.notes.length === 1 ? 'the note' : 'all ' + s.notes.length + ' notes'}`); setTimeout(() => { if (rm.isConnected) { delete rm.dataset.sure; rm.setText(`Remove ${s.name}`); } }, 4000); } };
+    }
+    const f = box.createDiv('gq-class-add'), nm = f.createEl('input', { type: 'text', attr: { placeholder: 'Student name', autocomplete: 'off', 'aria-label': 'Student name' } });
+    const ab = f.createEl('button', { text: 'Add student', cls: list.length ? 'gq-mini' : 'mod-cta' }), msg = box.createDiv('gq-hint');
+    const addS = () => { const n = nm.value.replace(/[#\n]/g, ' ').replace(/\s+/g, ' ').trim(); if (!n) { nm.focus(); return; } if (list.some(x => x.name.toLowerCase() === n.toLowerCase())) { msg.setText(`${n} is already on the list.`); return; } list.push({ name: n, notes: [] }); list.sort((a, b) => a.name.localeCompare(b.name)); this.classOpen = n; save(); };
+    ab.onclick = addS; nm.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addS(); } });
+    // The plans written on the run sheets, gathered in one list.
+    const plans = this.planParse(await this.noteRead(PLAN_FILE)), keys = Object.keys(plans).sort();
+    box.createDiv({ cls: 'gq-class-h', text: 'My plans' });
+    if (!keys.length) box.createDiv({ cls: 'gq-hint', text: 'None yet. Open a lesson\u2019s run sheet and write in My plan at the top.' });
+    for (const k of keys) {
+      const file = this.app.vault.getMarkdownFiles().find(x => x.path.startsWith('Scripts/') && x.basename.startsWith(k + ' ') && /-teacher$/.test(x.basename));
+      const b = box.createEl('button', { cls: 'gq-class-plan' }); b.createEl('strong', { text: file ? file.basename.replace(/-teacher$/, '') : k }); b.createSpan({ cls: 'gq-hint', text: plans[k].split('\n')[0].slice(0, 90) });
+      if (file) b.onclick = () => this.openNote(file.path); else b.disabled = true;
+    }
+  }
+  async planBox(el, ctx) {
+    el.empty(); const k = (String(ctx && ctx.sourcePath || '').split('/').pop().match(/^([LKI]\d\d) /) || [])[1]; if (!k) return;
+    const all = this.planParse(await this.noteRead(PLAN_FILE)), d = el.createEl('details', { cls: 'gq-plan' }); d.open = !!all[k];
+    const sm = d.createEl('summary'); sm.createEl('strong', { text: 'My plan' }); const st = sm.createSpan({ cls: 'gq-hint', text: all[k] ? ' \u00b7 saved on this device' : ' \u00b7 write your own for this class' });
+    const ta = d.createEl('textarea', { attr: { rows: '5', placeholder: 'What you will keep, cut or change. Who to call on. What to bring.', 'aria-label': 'My plan for this lesson' } }); ta.value = all[k] || '';
+    let t = 0; const save = async () => { clearTimeout(t); const cur = this.planParse(await this.noteRead(PLAN_FILE)); if ((cur[k] || '') === ta.value.trim()) return; if (ta.value.trim()) cur[k] = ta.value; else delete cur[k]; await this.planSave(cur); st.setText(' \u00b7 saved on this device'); };
+    ta.addEventListener('input', () => { st.setText(' \u00b7 saving\u2026'); clearTimeout(t); t = setTimeout(save, 900); }); ta.addEventListener('blur', save);
+  }
   // Teacher: paste each student's homework text; their "App this week" line becomes one row of the heat map.
   heatParse(t) {
     const m = String(t || '').match(/App this week: ([^\n]+)/); if (!m) return null;
@@ -5904,11 +6011,50 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     if (!next) kind = 'lt';
     else if (!prev) kind = 'book';
     else { const gap = prev.k + next.k - 1, pos = prev.k; kind = gap <= 1 ? 'both' : pos <= Math.ceil(gap / 3) ? 'lt' : 'book'; }
-    const bk = this.classBooks(), u0 = next ? units(next.n) : { beg: '', comp: '' };
+    // Beginners' Greek: the next section not yet read, in order. The one read today stays on the card until tomorrow.
+    const bk = this.classBooks(), read = next && (bk === 'beg' || bk === 'both') ? await this.bookRead(lessonOn, cd) : [];
+    const lastId = read[read.length - 1], sec = next ? (this.doneToday('cycbook') && lastId ? BOOK_PLAN.find(x => x[0] === lastId) : BOOK_PLAN.find(x => !read.includes(x[0]))) || null : null;
+    const u0 = next ? { beg: sec ? 'Unit ' + sec[1] : '', comp: units(next.n).comp } : { beg: '', comp: '' };
+    const tu = next && sec ? parseInt(String(units(next.n).beg).replace(/\D/g, ''), 10) || 0 : 0;
+    const topic = tu && tu !== sec[1] ? { unit: tu, read: BOOK_PLAN.filter(x => x[1] === tu).every(x => read.includes(x[0])) } : null;
     const u = bk === 'none' ? { beg: '', comp: '' } : bk === 'beg' ? { beg: u0.beg, comp: '' } : bk === 'comp' ? { beg: '', comp: u0.comp } : u0;
     if (!u.beg && !u.comp) kind = 'lt';
     const label = kind === 'lt' ? 'Language Transfer, one or two tracks' : kind === 'book' ? `The book: ${u.beg ? 'Beginners\u2019 Greek ' + u.beg : 'Complete Greek ' + u.comp}` : 'Language Transfer, then the book';
-    return { kind, next, prev, units: u, hasBook: !!(u.beg || u.comp), label, min: kind === 'both' ? 25 : 15, days, inClass };
+    return { kind, next, prev, units: u, sec: u.beg ? sec : null, topic: u.beg ? topic : null, hasBook: !!(u.beg || u.comp), label, min: kind === 'both' ? 25 : 15, days, inClass };
+  }
+  // Each student's place in Beginners' Greek: the sections read, oldest first (book_read in My progress).
+  async bookRead(lessonOn, cd) {
+    const ok = a => a.map(String).filter(x => BOOK_PLAN.some(p => p[0] === x));
+    if (this.bookNow) return this.bookNow;
+    const fm = this.progFm(); if (Array.isArray(fm.book_read)) return (this.bookNow = ok(fm.book_read));
+    // First time: a student who was here before the reading went in order has read what the old table assigned up to then.
+    const seed = [];
+    try {
+      const t = await this.app.vault.adapter.exists(MO_FILE) ? await this.app.vault.adapter.read(MO_FILE) : '';
+      const first = (t.match(/\d{4}-\d{2}-\d{2}/g) || []).sort()[0];
+      if (first && first < BOOK_FIX) {
+        let n0 = 0; for (let k = 0; k < 42 && !n0; k++) { const d = new Date(2026, 11, 7 + k); if (cd.includes(d.getDay())) n0 = await lessonOn(d); }
+        for (let n = 1; n < n0; n++) for (const id of BOOK_OLD[n] || []) if (!seed.includes(id)) seed.push(id);
+      }
+    } catch (e) {}
+    this.bookNow = seed; this.bookSave(seed);
+    return seed;
+  }
+  async bookSave(list) {
+    this.bookNow = list.slice();
+    try { const f = await this.progressFile(); await this.app.fileManager.processFrontMatter(f, fm => { fm.book_read = list.slice(); }); } catch (e) {}
+  }
+  // The whole order, to tick by hand: for a student who read ahead, or who starts on a new phone.
+  bookPop() {
+    this.pop('Beginners\u2019 Greek, in order', [{ label: '', build: el => {
+      el.createDiv({ cls: 'gq-hint', text: 'Tap a section you have read. Today offers the first one without a tick.' });
+      const box = el.createDiv('gq-booklist'); let read = (this.bookNow || (Array.isArray(this.progFm().book_read) ? this.progFm().book_read.map(String) : [])).slice();
+      for (const p of BOOK_PLAN) {
+        const b = box.createEl('button', { cls: 'gq-bookrow' }), paint = () => { b.toggleClass('is-read', read.includes(p[0])); b.setAttr('aria-pressed', read.includes(p[0]) ? 'true' : 'false'); };
+        b.createSpan({ cls: 'gq-booktick' }); const tx = b.createSpan('gq-booktx'); tx.createEl('strong', { text: `Unit ${p[1]}, ${p[2]}` }); tx.createSpan({ cls: 'gq-hint', text: ' \u00b7 ' + (/^\d/.test(p[3]) && !/ to /.test(p[3]) ? 'tracks ' : '') + p[3] });
+        b.onclick = () => { read = read.includes(p[0]) ? read.filter(x => x !== p[0]) : read.concat(p[0]); paint(); this.bookSave(read); }; paint();
+      }
+    } }], () => this.refreshToday());
   }
   cycleCard(box, col, cy) {
     const c = createDiv('gq-tcard gq-cycle'); this.cycEl = c; c.dataset.name = cy.kind === 'class' ? 'Before class' : cy.kind === 'book' ? 'Read the book' : 'Language Transfer'; const h = c.createDiv('gq-thead'), done = this.doneToday('cyc');
@@ -5942,16 +6088,18 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       const um = String(bk[1]).match(/^(Unit \d+)(?:, (.+))?$/) || [0, bk[1], ''];
       sec.createDiv({ cls: 'gq-hero', text: 'Read ' + um[1] });
       const sub = sec.createDiv({ cls: 'gq-hero-sub', text: bk[0] + (um[2] ? ' \u00b7 ' + um[2] : '') });
-      if (u.beg) { const lf = this.lessonPage(cy.next.n); if (lf) (async () => { const m = (await this.app.vault.cachedRead(lf)).match(/choose \*\*(.+?)\*\*/); const t = m && (m[1].match(/(\d\d\.\d\d(?:\u2013\d\d\.\d\d)?)/) || [])[1]; if (t) sub.appendText(' \u00b7 tracks ' + t.replace(/\b0(\d)\./g, '$1.')); })(); }
+      if (u.beg && cy.sec) sub.appendText(' \u00b7 ' + cy.sec[2] + ' \u00b7 ' + (/ to /.test(cy.sec[3]) ? cy.sec[3] : 'tracks ' + cy.sec[3]));
+      if (u.beg && cy.topic) sec.createDiv({ cls: 'gq-hint gq-book-topic', text: `Lesson ${cy.next.n}\u2019s topic is in Unit ${cy.topic.unit}` + (cy.topic.read ? ' (read)' : ' (coming up)') });
       if (u.beg && u.comp) sec.createDiv({ cls: 'gq-hint gq-hero-alt', text: 'More: Complete Greek \u00b7 ' + u.comp });
       // Each track twice: once reading along, once with the book closed.
       const chips = sec.createDiv({ cls: 'gq-chips', attr: { 'aria-label': 'Play each track twice' } });
       chips.createSpan({ cls: 'gq-chip', text: 'Once reading along' }); chips.createSpan({ cls: 'gq-chip', text: 'Once book closed' });
       const r = sec.createDiv('gq-row gq-pillrow'), did = this.doneToday('cycbook');
       const y = r.createEl('button', { text: did ? 'Read today' : 'I read it', cls: did ? 'gq-mini' : 'mod-cta' }); y.disabled = did;
-      y.onclick = () => { y.disabled = true; y.setText('Read today'); this.moAdd('did', 'book:' + cy.next.n, 2); const d0 = this.lsGet('done', {}); d0.cycbook = ymd(new Date()); this.lsSet('done', d0); fin(); setTimeout(() => this.refreshToday(), 600); };
+      y.onclick = () => { y.disabled = true; y.setText('Read today'); this.moAdd('did', 'book:' + (cy.sec ? cy.sec[0] : cy.next.n), 2); const d0 = this.lsGet('done', {}); d0.cycbook = ymd(new Date()); this.lsSet('done', d0); if (u.beg && cy.sec) { const rd = (this.bookNow || []).filter(x => x !== cy.sec[0]); rd.push(cy.sec[0]); this.bookSave(rd); } fin(); setTimeout(() => this.refreshToday(), 600); };
       const au = sec.createDiv('gq-row gq-pillrow').createEl('button', { text: 'Play the audio', cls: 'gq-ghost' }); au.onclick = () => window.open(bk[2], '_blank');
       if (u.beg && u.comp) this.addMore(c, ['Complete Greek audio', () => window.open(BOOK_AUDIO.comp, '_blank')]);
+      if (u.beg) this.addMore(c, ['Where I am in the book', () => this.bookPop()]);
     }
     if (done && cy.kind !== 'class') { const d = createDiv({ cls: 'gq-hint gq-cycle-done', text: 'Done for today.' }); c.insertBefore(d, h.nextSibling); }
     this.addMore(c, ['Class days: ' + this.classDaysText().replace(/^Class on /, ''), () => this.classDaysPop()]);
@@ -6755,7 +6903,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     // Colors follow the earned rule: up one step on a later day than the last change, down one on a miss.
     const mark = async (w, ok) => { res.set(w.word, ok); this.moAdd(ok ? 'recall' : 'try', w.word); const r = await this.earn(w.word, ok, color || 'red'); moves.push(r); return r; };
     const steps = qs.map((w, i) => ({ label: 'Quiz', build: (el, api) => {
-      const after = (ok, r) => { const f = el.querySelector('.gq-quiz-fb') || el.createDiv({ cls: 'gq-quiz-fb' }); f.empty(); f.addClass(ok ? 'is-ok' : 'is-miss'); f.appendText(ok ? 'Right. ' : 'Not yet. '); f.createSpan({ text: w.word, attr: { lang: 'el' } }); f.appendText(' · ' + w.english); this.alsoNote(f, w, all); if (r && r.note) el.createDiv({ cls: 'gq-hint gq-quiz-note', text: r.note }); if (!ok && canHear) say(w.word); setTimeout(() => { if (el.isConnected) api.next(); }, ok ? (r && r.note ? 1500 : 900) : 2000); };
+      const after = (ok, r) => { const f = el.querySelector('.gq-quiz-fb') || el.createDiv({ cls: 'gq-quiz-fb' }); f.empty(); f.addClass(ok ? 'is-ok' : 'is-miss'); f.appendText(ok ? 'Right. ' : 'Not yet. '); f.createSpan({ text: w.word, attr: { lang: 'el' } }); f.appendText(' · ' + w.english); this.alsoNote(f, w, all); if (r && r.note) el.createDiv({ cls: 'gq-hint gq-quiz-note', text: r.note }); if (!ok && canHear && !this.quietNow) say(w.word); setTimeout(() => { if (el.isConnected) api.next(); }, ok ? (r && r.note ? 1500 : 900) : 2000); };
       this.askWord(el, w, all, kinds[i % kinds.length], ok => { mark(w, ok).then(r => after(ok, r)); }, () => res.has(w.word));
     } }));
     steps.push({ label: 'Done', build: (el, api) => {
@@ -6796,7 +6944,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       // A miss comes back four questions on, up to three tries. Then it waits for another day.
       if (!ok && n < 3) { const at = Math.min(steps.length - 1, steps.indexOf(step) + 5); steps.splice(at, 0, make(w, n)); }
       const f = el.createDiv({ cls: 'gq-quiz-fb ' + (ok ? 'is-ok' : 'is-miss') }); f.appendText(ok ? 'Right. ' : (n < 3 ? 'Not yet. It comes back soon. ' : 'Not yet. ')); f.createSpan({ text: w.word, attr: { lang: 'el' } }); f.appendText(' · ' + w.english); this.alsoNote(f, w, all); if (note) f.appendText('.' + note);
-      if (canHear) say(w.word);
+      if (canHear && !this.quietNow) say(w.word);
       setTimeout(() => { if (el.isConnected) api.next(); }, ok && !note ? 1100 : 2200);
     };
     // Each word starts with making the Greek. A second try steps back to picking, a third goes back to making it.
@@ -6807,12 +6955,15 @@ module.exports = class GreekquentStudentLayout extends Plugin {
         if (Date.now() - t0 > LIMIT && !s.answered) { el.createDiv({ cls: 'gq-hint', text: 'That is fifteen good minutes.' }); const b = el.createEl('button', { text: 'See how it went', cls: 'mod-cta' }); b.onclick = () => { steps.splice(steps.indexOf(s) + 1, steps.length - 2 - steps.indexOf(s)); api.next(); }; return; }
         if (s.answered) { el.createDiv({ cls: 'gq-quiz-q', text: w.word, attr: { lang: 'el' } }); el.createDiv({ cls: 'gq-hint', text: w.english }); return; }
         const f = buildable(w);
-        const kind = s.kind = s.kind || (n === 1 ? (canHear && (prod % 2) ? 'listen' : 'meaning') : (f && (prod++ % 2 || !canHear) ? 'build' : 'say'));
+        let kind = s.kind = s.kind || (n === 1 ? (canHear && (prod % 2) ? 'listen' : 'meaning') : (f && (prod++ % 2 || !canHear) ? 'build' : 'say'));
+        if (this.quietNow) { if (kind === 'say') kind = s.kind = f ? 'build' : 'meaning'; else if (kind === 'listen') kind = s.kind = 'meaning'; }
+        const redo = () => { if (s.answered) return; el.empty(); s.build(el, api); };
         if (kind === 'say') {
           el.createDiv({ cls: 'gq-hint', text: 'Say it in Greek' }); el.createDiv({ cls: 'gq-quiz-q', text: w.english });
           const r = el.createDiv('gq-row gq-quiz-say');
           const same = this.sameMeaning(w, all); this.sayIt(r, same.length ? [w.word, ...same.map(o => o.word)] : w.word, w.word, 'Say it', () => finish(w, true, s, api, el));
           const nb = r.createEl('button', { text: 'Not yet', cls: 'gq-mini' }); nb.onclick = () => finish(w, false, s, api, el);
+          this.quietLink(el, false, redo);
           return;
         }
         if (kind === 'build') {
@@ -6844,6 +6995,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
           const b = box.createEl('button', { text: o[key], cls: 'gq-quiz-opt', attr: listen ? { lang: 'el' } : {} });
           b.onclick = () => { if (s.answered) return; const ok = o.word === w.word; b.addClass(ok ? 'is-ok' : 'is-miss'); if (!ok) box.querySelectorAll('button').forEach(x => { if (x.textContent === w[key]) x.addClass('is-ok'); }); finish(w, ok, s, api, el); };
         }
+        if (listen) this.quietLink(el, true, redo);
       };
       return s;
     };
@@ -7340,6 +7492,8 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       btn('Play Γιαγιά with this word', async () => this.openApp('giagia', '#w=' + encodeURIComponent((await this.webWords(f.path)).join(','))));
       if (GREET_W.has(f.basename)) btn('Play Τι λέμε; (hello and goodbye)', () => this.openApp('hello', ''));
       if (FRIDGE_W.has(f.basename)) btn('Play Τι βλέπεις στο ψυγείο;', () => this.openApp('fridge', ''));
+      if (LOST_W.has(f.basename)) btn('Play Τι ψάχνεις; (ο or τον)', () => this.openApp('lost', ''));
+      if (!this.isKids && DRILL_VERBS.has(f.basename)) btn('Drill this verb', () => this.drillVerb(f.basename));
       btn('Games', () => this.openNote(this.gamesNote()));
       btn('Ask the class', () => this.ask(f));
     } else {

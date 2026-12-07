@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--GQ_START-->
+<script>
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href^="obsidian://"]');
+  if (a && window.parent !== window) { e.preventDefault(); window.parent.postMessage({ gq: 'obsidian', url: a.href }, '*'); }
+}, true);
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a44">
+<title>Greekquent Τι ψάχνεις;</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%230f2a44%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2220%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22%3E%CE%93%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0f2a44; --paper:#f6f1e7; --muted:#5f6873; --line:#d9d2c3;
+  --ok:#2f7d4f; --ok-soft:#d7eedf; --bad:#b3261e; --bad-soft:#f6dcd9;
+  --cold:#e6f3fb; --steel:#c9dbe6;
+  --font:'Commissioner', 'Noto Sans', system-ui, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--paper);color:var(--ink);font-family:var(--font)}
+body{overflow-y:auto;touch-action:manipulation}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none}
+.screen{display:none;min-height:100%}
+.screen.on{display:block}
+.wrap{width:100%;max-width:520px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom))}
+
+/* start */
+.brand{margin:6px 0 4px}
+.brand h1{font-size:28px;font-weight:800;line-height:1.15}
+.brand .slogan{display:block;font-style:italic;color:var(--muted);font-size:15px;margin-top:2px}
+.lede{color:var(--muted);font-size:16px;line-height:1.45;margin:8px 0 14px}
+.hero{display:flex;justify-content:center;margin:4px 0 12px}
+.hero svg{width:150px;height:auto}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:10px;font-weight:600}
+.levels{display:grid;gap:8px}
+.lv{display:flex;align-items:center;gap:12px;text-align:left;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--paper);min-height:56px}
+.lv b{font-size:16px} .lv span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.lv[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)} .lv[aria-pressed="true"] span{color:#cfd8e3}
+.lv:disabled{opacity:.45}
+.lv .n{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;border:2px solid currentColor}
+.start{width:100%;background:var(--ink);color:#fff;font-size:19px;font-weight:700;border-radius:14px;padding:18px;margin:4px 0 12px}
+.check{display:flex;align-items:center;gap:10px;font-size:15px;min-height:40px}
+.check input{width:22px;height:22px;accent-color:var(--ink)}
+details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:12px}
+details summary{font-weight:700;cursor:pointer;min-height:28px;list-style-position:inside}
+.rules{margin-top:10px;font-size:15px;line-height:1.45}
+.rules p{margin-top:8px}
+.rules .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin-top:8px}
+.rules .grid button{display:flex;align-items:center;gap:6px;text-align:left;font-size:15px;padding:4px;border-radius:8px;border:1px solid var(--line);background:var(--paper)}
+.rules .grid svg{width:32px;height:32px;flex:0 0 32px}
+
+/* game */
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.top button{font-size:14px;font-weight:600;padding:8px 12px;border:1px solid var(--line);border-radius:10px;min-height:40px;background:#fff}
+.dots{display:flex;gap:5px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.ok{background:var(--ok)} .dots i.bad{background:var(--bad)} .dots i.now{background:var(--ink)}
+.prompt{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:10px 14px;margin-bottom:10px;min-height:64px}
+.prompt .q{font-size:clamp(22px,6.4vw,30px);font-weight:800;line-height:1.15;flex:1}
+.prompt .en{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-top:2px}
+.hear{flex:0 0 48px;height:48px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center}
+.hear svg{width:24px;height:24px}
+
+/* the desk shelf */
+:root{--wood:#b98a5a}
+.shelfbox{width:min(100%,400px);margin:0 auto;border-radius:22px;background:#fffdf8;border:5px solid var(--ink);box-shadow:0 8px 0 rgba(15,42,68,.18);padding:6px 10px 0;overflow:hidden}
+.srow{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;padding:4px 4px 6px;border-bottom:7px solid var(--wood)}
+.slot{display:flex;align-items:flex-end;justify-content:center;height:clamp(78px,24vw,104px)}
+.item{width:84%;max-width:96px;aspect-ratio:1;display:block;transition:transform .2s,opacity .2s;transform-origin:50% 90%}
+.item svg{width:100%;height:100%;display:block;overflow:visible}
+.item.glow{animation:bob 1s ease-in-out infinite}
+.item.glow svg{filter:drop-shadow(0 0 7px #ffd54a) drop-shadow(0 0 3px #ffb300)}
+.item.right{animation:hop .6s ease-out}
+.item.dim{opacity:.3}
+@keyframes bob{0%,100%{transform:translateY(0) scale(1.05)}50%{transform:translateY(-6px) scale(1.12)}}
+@keyframes hop{0%{transform:scale(1)}35%{transform:translateY(-18px) scale(1.22)}70%{transform:translateY(0) scale(.95)}100%{transform:scale(1)}}
+.prompt .q .blank{display:inline-block;min-width:2.1em;border-bottom:4px solid var(--ink);text-align:center;line-height:1;margin:0 .08em;color:var(--ok)}
+.hear[hidden]{display:none}
+.hero svg{width:220px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opts.en .opt{font-size:clamp(17px,4.8vw,20px);font-weight:600}
+.opt:disabled{opacity:.55}
+.flow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-weight:800}
+.flow .chip{padding:6px 10px;border-radius:10px;background:#fff;border:2px solid var(--ink)}
+.flow .arr{font-size:14px;font-weight:700;color:var(--muted);text-align:center;line-height:1.1}
+.flow .arr b{display:block;font-size:20px;color:var(--ink)}
+.rules table{border-collapse:collapse;margin-top:8px;width:100%;font-size:15px}
+.rules td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.rules td:first-child{font-weight:800;white-space:nowrap}
+
+.opts{display:grid;gap:10px;margin-top:12px}
+.opt{min-height:60px;border-radius:14px;background:#fff;font-size:clamp(20px,5.6vw,25px);font-weight:700;padding:10px 14px;border:2px solid var(--ink);box-shadow:0 2px 0 rgba(15,42,68,.15);text-align:center}
+.opt.right{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.wrong{background:var(--bad);color:#fff;border-color:var(--bad)}
+.opt.dim{opacity:.35}
+.mic{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:10px;border-radius:14px;border:2px dashed var(--ink);font-size:17px;font-weight:700;background:#fff}
+.mic[hidden]{display:none}
+.mic.on{background:var(--bad-soft);border-style:solid}
+.mic svg{width:22px;height:22px}
+.why{display:none;margin-top:12px;border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.45}
+.why.on{display:block}
+.why.ok{background:var(--ok-soft)} .why.bad{background:var(--bad-soft)}
+.why .g{font-weight:800}
+.why .root{display:block;margin-top:6px;font-size:14px;color:var(--muted)}
+.next{display:none;width:100%;margin-top:12px;background:var(--ink);color:#fff;font-size:18px;font-weight:700;border-radius:14px;padding:16px}
+.next.on{display:block}
+
+/* end */
+.big{font-size:34px;font-weight:800;margin:10px 0 4px}
+.sub{color:var(--muted);font-size:16px;margin-bottom:14px;line-height:1.4}
+.miss{list-style:none;margin:4px 0}
+.miss li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:17px}
+.miss li svg{width:36px;height:36px;flex:0 0 36px}
+.miss li span{color:var(--muted);font-size:14px;margin-left:auto}
+.btns{display:grid;gap:10px;margin:12px 0}
+.btn{min-height:50px;border-radius:12px;font-size:17px;font-weight:700;border:1px solid var(--ink);background:#fff}
+.btn.pri{background:var(--ink);color:#fff}
+.foot{font-size:12px;color:var(--muted);text-align:center;margin-top:18px;line-height:1.4}
+@media (prefers-reduced-motion: reduce){
+  .item.glow,.item.right{animation:none}
+}
+</style>
+</head>
+<body>
+
+<section class="screen on" id="setup"><div class="wrap">
+  <div class="brand"><h1 lang="el">Τι ψάχνεις;</h1><span class="slogan">What are you looking for?</span></div>
+  <div class="hero" id="hero"></div>
+  <p class="lede">The front desk found a few things. Ask for yours, and hear how <b lang="el">ο</b> turns into <b lang="el">τον</b>.</p>
+  <button class="start" id="go">Start</button>
+  <div class="card"><h2>Level</h2><div class="levels" id="levels"></div></div>
+  <details id="cheat"><summary>What changes, and when</summary><div class="rules" id="rules"></div></details>
+  <label class="check"><input type="checkbox" id="sound" checked> Sound and Greek voice</label>
+  <p class="foot">© 2026 Daniel Houlis. All rights reserved. Greekquent™ and Frequent™ are trademarks of Daniel Houlis.</p>
+</div></section>
+
+<section class="screen" id="game"><div class="wrap">
+  <div class="top"><button id="quit">‹ Menu</button><div class="dots" id="dots" aria-label="Progress"></div></div>
+  <div class="prompt"><div class="q" id="q" lang="el"></div><button class="hear" id="hear" aria-label="Hear it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button></div>
+  <div class="shelfbox" id="shelf" aria-hidden="true"></div>
+  <div class="opts" id="opts"></div>
+  <button class="mic" id="mic" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micT">Say it instead</span></button>
+  <div class="why" id="why" role="status" aria-live="polite"></div>
+  <button class="next" id="next">Next</button>
+</div></section>
+
+<section class="screen" id="end"><div class="wrap">
+  <div class="big" id="score"></div>
+  <p class="sub" id="verdict"></p>
+  <div class="card" id="missCard" hidden><h2>Say these again</h2><ul class="miss" id="miss"></ul></div>
+  <div class="btns">
+    <button class="btn pri" id="again">Play again</button>
+    <button class="btn" id="up" hidden>Next level</button>
+    <button class="btn" id="save" hidden>Send missed ones to Review</button>
+    <button class="btn" id="menu">Menu</button>
+  </div>
+</div></section>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const KEY = 'gq-lost';
+  const store = (() => { let o = {}; try { o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {} return { get: (k, d) => (k in o ? o[k] : d), set: (k, v) => { o[k] = v; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} } }; })();
+  const S = { lvl: store.get('lvl', 1), open: store.get('open', 1), sound: store.get('sound', true) };
+
+  // ---------- the things on the shelf: big, flat cartoons with a thick outline ----------
+  const K = '#0f2a44', O = `stroke="${K}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+  const ART = {
+    'χάρτης': `<path d="M12 26 L36 18 L64 28 L88 20 V76 L64 84 L36 74 L12 82 Z" fill="#f5e9c8" ${O}/><path d="M36 18 V74 M64 28 V84" ${O}/><path d="M20 64 Q30 46 44 56 T74 42" stroke="#e53935" stroke-width="4" fill="none" stroke-dasharray="5 7" stroke-linecap="round"/><circle cx="76" cy="40" r="6" fill="#e53935" ${O}/><path d="M18 36 Q24 30 30 36" stroke="#43a047" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    'υπολογιστής': `<rect x="20" y="18" width="60" height="44" rx="5" fill="#bfe3fb" ${O}/><path d="M8 70 H92 L86 82 H14 Z" fill="#cfd8dc" ${O}/><path d="M28 62 H72 L76 70 H24 Z" fill="#eceff1" ${O}/><path d="M30 30 L42 26" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`,
+    'φάκελος': `<rect x="12" y="26" width="76" height="52" rx="5" fill="#fff" ${O}/><path d="M12 30 L50 58 L88 30" fill="none" ${O}/><path d="M12 76 L38 52 M88 76 L62 52" fill="none" ${O} stroke-width="3"/><circle cx="50" cy="62" r="7" fill="#e53935" ${O}/>`,
+    'σκύλος': `<path d="M28 30 Q8 26 12 58 Q22 60 32 44 Z" fill="#8d5a2b" ${O}/><path d="M72 30 Q92 26 88 58 Q78 60 68 44 Z" fill="#8d5a2b" ${O}/><path d="M26 42 Q26 18 50 18 Q74 18 74 42 V62 Q74 86 50 86 Q26 86 26 62 Z" fill="#d7a86e" ${O}/><ellipse cx="50" cy="68" rx="15" ry="12" fill="#fff3e0" ${O}/><circle cx="40" cy="46" r="4.5" fill="${K}"/><circle cx="60" cy="46" r="4.5" fill="${K}"/><ellipse cx="50" cy="61" rx="6" ry="4.5" fill="${K}"/><path d="M50 65 V71 M43 73 Q50 79 57 73" fill="none" ${O} stroke-width="3"/>`,
+    'καφές': `<path d="M26 22 H74 L68 88 H32 Z" fill="#fff" ${O}/><path d="M29 40 H71 L68 88 H32 Z" fill="#a1887f" stroke="none"/><path d="M28 34 H72 L71 42 H29 Z" fill="#f5e6d3" stroke="none"/><path d="M26 22 H74 L68 88 H32 Z" fill="none" ${O}/><path d="M58 6 L52 70" stroke="#e53935" stroke-width="6" stroke-linecap="round"/><path d="M58 6 L52 70" fill="none" ${O} stroke-width="2"/>`,
+    'λογαριασμός': `<path d="M28 10 H72 V84 L64 90 L57 84 L50 90 L43 84 L36 90 L28 84 Z" fill="#fff" ${O}/><path d="M38 26 H62 M38 38 H62 M38 50 H54" stroke="#90a4ae" stroke-width="4" stroke-linecap="round"/><text x="50" y="76" font-size="19" font-weight="800" text-anchor="middle" fill="${K}" font-family="sans-serif">€</text>`,
+    'τσάντα': `<path d="M34 46 Q34 16 50 16 Q66 16 66 46" fill="none" ${O} stroke-width="6"/><path d="M16 44 H84 L78 86 H22 Z" fill="#c2185b" ${O}/><path d="M16 44 H84 L82 56 H18 Z" fill="#ad1457" stroke="none"/><path d="M16 44 H84 L78 86 H22 Z" fill="none" ${O}/><circle cx="50" cy="58" r="6" fill="#ffd54a" ${O}/>`,
+    'κάρτα': `<rect x="10" y="26" width="80" height="50" rx="7" fill="#4a90d9" ${O}/><rect x="12" y="36" width="76" height="10" fill="${K}" stroke="none"/><rect x="20" y="54" width="16" height="13" rx="3" fill="#ffd54a" stroke="${K}" stroke-width="3"/><path d="M46 61 H78" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="8 6"/>`,
+    'εφημερίδα': `<rect x="14" y="14" width="72" height="72" rx="4" fill="#fafafa" ${O}/><text x="50" y="35" font-size="17" font-weight="800" text-anchor="middle" fill="${K}" font-family="sans-serif">ΝΕΑ</text><path d="M22 41 H78" stroke="${K}" stroke-width="3"/><rect x="22" y="49" width="24" height="20" fill="#b0bec5" stroke="${K}" stroke-width="3"/><path d="M53 51 H78 M53 59 H78 M53 67 H78 M22 77 H78" stroke="#90a4ae" stroke-width="4" stroke-linecap="round"/>`,
+    'πορτοφόλι': `<rect x="24" y="18" width="46" height="22" rx="2" fill="#81c784" ${O}/><rect x="12" y="32" width="76" height="48" rx="9" fill="#8d6e63" ${O}/><path d="M12 46 H88" stroke="#6d4c41" stroke-width="4"/><rect x="60" y="48" width="30" height="16" rx="8" fill="#6d4c41" ${O}/><circle cx="71" cy="56" r="3.5" fill="#ffd54a"/>`,
+    'κινητό': `<rect x="30" y="8" width="40" height="84" rx="9" fill="${K}" ${O}/><rect x="35" y="17" width="30" height="60" rx="3" fill="#bfe3fb" stroke="none"/><circle cx="50" cy="85" r="3" fill="#fff"/><rect x="39" y="23" width="9" height="9" rx="2" fill="#e53935"/><rect x="52" y="23" width="9" height="9" rx="2" fill="#43a047"/><rect x="39" y="36" width="9" height="9" rx="2" fill="#ffb300"/><rect x="52" y="36" width="9" height="9" rx="2" fill="#4a90d9"/>`,
+    'κλειδί': `<path d="M46 50 H90" stroke="${K}" stroke-width="13" stroke-linecap="round"/><path d="M72 54 V68 M85 54 V64" stroke="${K}" stroke-width="9" stroke-linecap="round"/><path d="M46 50 H90" stroke="#ffd54a" stroke-width="5" stroke-linecap="round"/><path d="M72 54 V68 M85 54 V64" stroke="#ffd54a" stroke-width="2.5" stroke-linecap="round"/><circle cx="30" cy="50" r="19" fill="#ffd54a" ${O}/><circle cx="30" cy="50" r="7" fill="#fffdf8" stroke="${K}" stroke-width="3.5"/>`,
+    'βιβλίο': `<path d="M18 18 H74 Q82 18 82 26 V86 H26 Q18 86 18 78 Z" fill="#e53935" ${O}/><path d="M82 70 H26 Q18 70 18 78 Q18 86 26 86 H82 Z" fill="#fff" ${O}/><rect x="32" y="30" width="36" height="12" rx="2" fill="#fff" stroke="none"/><path d="M30 78 H74" stroke="#b0bec5" stroke-width="3" stroke-linecap="round"/>`
+  };
+  // Each thing: the word in the 1,500, its gender, English, and the two forms.
+  // ο χάρτης (it is here) and τον χάρτη (I look for it). Feminine changes only the small word. Neuter never changes.
+  const keepN = w => /^([αεηιουωάέήίόύώ]|μπ|ντ|γκ|τσ|τζ|[κπτξψ])/i.test(w);
+  const ITEMS = [
+    ['χάρτης', 'm', 'map'], ['υπολογιστής', 'm', 'computer'], ['φάκελος', 'm', 'envelope'], ['σκύλος', 'm', 'dog'], ['καφές', 'm', 'coffee'], ['λογαριασμός', 'm', 'bill'],
+    ['τσάντα', 'f', 'bag'], ['κάρτα', 'f', 'card'], ['εφημερίδα', 'f', 'newspaper'],
+    ['πορτοφόλι', 'n', 'wallet'], ['κινητό', 'n', 'phone'], ['κλειδί', 'n', 'key'], ['βιβλίο', 'n', 'book']
+  ].map(([w, g, en]) => {
+    const a = { m: 'ο', f: 'η', n: 'το' }[g], accW = g === 'm' ? w.replace(/ς$/, '') : w, accA = g === 'm' ? 'τον' : g === 'f' ? (keepN(w) ? 'την' : 'τη') : 'το';
+    return { w, g, en, a, accA, accW, nom: a + ' ' + w, acc: accA + ' ' + accW };
+  });
+  const art = (w, size) => `<svg viewBox="0 0 100 100" width="${size || 100}" height="${size || 100}" aria-hidden="true">${ART[w]}</svg>`;
+
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const fold = t => (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ς/g, 'σ');
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const capEn = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const g = t => `<span class="g" lang="el">${t}</span>`;
+
+  // ---------- levels ----------
+  const LEVELS = {
+    1: { name: 'Ο ή τον;', blurb: 'Pick the small word: Ψάχνω τον χάρτη. Ο χάρτης είναι εδώ.' },
+    2: { name: 'Τι ψάχνεις;', blurb: 'Pick or say the whole line: Ψάχνω τον χάρτη.' },
+    3: { name: 'Ποιος ψάχνει ποιον;', blurb: 'Who is looking for whom? The ending tells you, not the order.' }
+  };
+  // Lines where something is done to the thing (it changes), and lines where it just is (it does not).
+  const ACC = [
+    { v: 'Ψάχνω', gr: x => `Ψάχνω ${x}.`, en: e => `I'm looking for the ${e}.` },
+    { v: 'Θέλω', gr: x => `Θέλω ${x}.`, en: e => `I want the ${e}.` },
+    { v: 'Δεν βρίσκω', gr: x => `Δεν βρίσκω ${x}.`, en: e => `I can't find the ${e}.` },
+    { v: 'Έχεις', gr: x => `Έχεις ${x};`, en: e => `Do you have the ${e}?` },
+    { v: 'Βλέπω', gr: x => `Βλέπω ${x}.`, en: e => `I see the ${e}.` }
+  ];
+  const NOM = [
+    { gr: x => `${x} είναι εδώ.`, en: e => `The ${e} is here.` },
+    { gr: x => `Πού είναι ${x};`, en: e => `Where is the ${e}?` },
+    { gr: x => `${x} δεν είναι εδώ.`, en: e => `The ${e} isn't here.` },
+    { gr: x => `Λείπει ${x}.`, en: e => `The ${e} is missing.` }
+  ];
+  const ASK = [
+    { q: 'Τι ψάχνεις;', qen: 'What are you looking for?', a: 'Ψάχνω', en: e => `I'm looking for the ${e}.` },
+    { q: 'Τι θέλεις;', qen: 'What do you want?', a: 'Θέλω', en: e => `I want the ${e}.` },
+    { q: 'Τι δεν βρίσκεις;', qen: "What can't you find?", a: 'Δεν βρίσκω', en: e => `I can't find the ${e}.` }
+  ];
+  // Level 3: people and animals. w is the word card that earns φόρα or goes to Review.
+  const WHO = [
+    ['ο Νίκος', 'τον Νίκο', 'Nikos', 'm'], ['η Μαρία', 'τη Μαρία', 'Maria', 'f'],
+    ['ο γιατρός', 'τον γιατρό', 'the doctor', 'm', 'γιατρός'], ['η γιαγιά', 'τη γιαγιά', 'Grandma', 'f', 'γιαγιά'],
+    ['ο παππούς', 'τον παππού', 'Grandpa', 'm', 'παππούς'], ['ο δάσκαλος', 'τον δάσκαλο', 'the teacher', 'm', 'δάσκαλος'],
+    ['ο αστυνομικός', 'τον αστυνομικό', 'the police officer', 'm', 'αστυνομικός'], ['ο οδηγός', 'τον οδηγό', 'the driver', 'm', 'οδηγός'],
+    ['η γυναίκα', 'τη γυναίκα', 'the woman', 'f', 'γυναίκα'], ['ο πατέρας', 'τον πατέρα', 'the father', 'm', 'πατέρας'],
+    ['ο σκύλος', 'τον σκύλο', 'the dog', 'm', 'σκύλος', 1], ['η γάτα', 'τη γάτα', 'the cat', 'f', 'γάτα', 1]
+  ].map(([nom, acc, en, gd, w, pet]) => ({ nom, acc, en, g: gd, w: w || '', pet: !!pet }));
+  const DO = [
+    ['ψάχνει', 'is looking for', 'looked for', 'ψάχνω'], ['βλέπει', 'sees', 'seen', 'βλέπω'], ['ακούει', 'hears', 'heard', 'ακούω'],
+    ['περιμένει', 'is waiting for', 'waited for', 'περιμένω'], ['βοηθάει', 'is helping', 'helped', 'βοηθάω'], ['αγαπάει', 'loves', 'loved', 'αγαπάω'],
+    ['ξέρει', 'knows', 'known', 'ξέρω'], ['ρωτάει', 'asks', 'asked', 'ρωτάω', 1]
+  ].map(([gr, en, pp, w, people]) => ({ gr, en, pp, w, people: !!people }));
+
+  // A round is 10 cards. The words that change (ο) come up most; a word does not repeat until the others have had a turn.
+  const bags = {};
+  function draw(gd) { if (!bags[gd] || !bags[gd].length) bags[gd] = shuffle(ITEMS.filter(x => x.g === gd)); return bags[gd].pop(); }
+  function shelfFor(t) { return shuffle([t, ...shuffle(ITEMS.filter(x => x !== t)).slice(0, 5)]); }
+  function buildRound() {
+    const out = [];
+    if (S.lvl === 1) {
+      const plan = shuffle(['m:acc', 'm:acc', 'm:acc', 'm:acc', 'm:nom', 'm:nom', 'f:acc', 'f:nom', 'n:acc', 'n:nom']);
+      let fa = shuffle(ACC.slice()), fn = shuffle(NOM.slice());
+      for (const p of plan) {
+        const [gd, kind] = p.split(':'), t = draw(gd);
+        if (!fa.length) fa = shuffle(ACC.slice()); if (!fn.length) fn = shuffle(NOM.slice());
+        const fr = kind === 'acc' ? fa.pop() : fn.pop();
+        const right = kind === 'acc' ? t.accA : t.a, wrong = gd === 'n' ? 'τον' : kind === 'acc' ? t.a : t.accA;
+        const noun = kind === 'acc' ? t.accW : t.w, first = fr.gr('@').startsWith('@');
+        out.push({ t, kind, fr, right, wrong, noun, first, items: shelfFor(t), full: cap(fr.gr(right + ' ' + noun)), en: fr.en(t.en) });
+      }
+    } else if (S.lvl === 2) {
+      const plan = shuffle(['m', 'm', 'm', 'm', 'm', 'm', 'f', 'f', 'n', 'n']); let as = [];
+      for (const gd of plan) {
+        const t = draw(gd); if (!as.length) as = shuffle(ASK.slice()); const ask = as.pop(), A = ask.a + ' ';
+        const opts = gd === 'm' ? [{ t: A + t.acc + '.', ok: 1 }, { t: A + t.nom + '.', why: 'same' }, { t: A + 'τον ' + t.w + '.', why: 'half' }]
+          : gd === 'f' ? [{ t: A + t.acc + '.', ok: 1 }, { t: A + t.nom + '.', why: 'same' }, { t: A + 'τον ' + t.w + '.', why: 'fem' }]
+          : [{ t: A + t.acc + '.', ok: 1 }, { t: A + 'τον ' + t.w + '.', why: 'neu' }, { t: A + (keepN(t.w) ? 'την ' : 'τη ') + t.w + '.', why: 'neu' }];
+        out.push({ t, ask, opts: shuffle(opts), items: shelfFor(t), full: A + t.acc + '.', en: ask.en(t.en) });
+      }
+    } else {
+      const seen = new Set(), orders = shuffle(['ovs', 'ovs', 'ovs', 'ovs', 'ovs', 'ovs', 'svo', 'svo', 'svo', 'svo']); let vs = [];
+      while (out.length < 10) {
+        if (!vs.length) vs = shuffle(DO.slice()); const v = vs.pop();
+        const s = pick(WHO), o = pick(WHO);
+        if (s === o || (s.g === 'f' && o.g === 'f') || (v.people && (s.pet || o.pet)) || (s.pet && o.pet)) { vs.push(v); continue; }
+        const key = s.nom + v.gr + o.nom; if (seen.has(key)) continue; seen.add(key);
+        const order = orders[out.length];
+        const full = cap(order === 'ovs' ? `${o.acc} ${v.gr} ${s.nom}.` : `${s.nom} ${v.gr} ${o.acc}.`);
+        out.push({ s, o, v, order, full, en: capEn(`${s.en} ${v.en} ${o.en}.`), wrongEn: capEn(`${o.en} ${v.en} ${s.en}.`), t: { w: o.g === 'm' && o.w ? o.w : s.g === 'm' && s.w ? s.w : v.w } });
+      }
+    }
+    return out;
+  }
+
+  // ---------- sound and speech ----------
+  let ac = null, elVoice = null;
+  function tone(f, d, type = 'sine', v = .16, when = 0) {
+    if (!ac || !S.sound) return;
+    const t = ac.currentTime + when, o = ac.createOscillator(), gn = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); gn.gain.setValueAtTime(v, t); gn.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(gn).connect(ac.destination); o.start(t); o.stop(t + d);
+  }
+  const sfx = { right: () => { tone(660, .12, 'triangle'); tone(990, .2, 'triangle', .16, .1); }, wrong: () => tone(150, .28, 'square', .1) };
+  function pickVoice() { if ('speechSynthesis' in window) elVoice = speechSynthesis.getVoices().find(v => /^el/i.test(v.lang)) || null; }
+  if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  function say(text) {
+    if (!S.sound || !text || !('speechSynthesis' in window)) return;
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(text)); u.lang = 'el-GR'; if (elVoice) u.voice = elVoice; u.rate = .85; speechSynthesis.speak(u); } catch (e) {}
+  }
+  const vibrate = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  // ---------- game ----------
+  const G = { cards: [], i: 0, ok: 0, marks: [], missed: [], busy: false, first: true, say: '' };
+  const show = id => { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); };
+  function start() {
+    if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; } }
+    if (ac && ac.state === 'suspended') ac.resume();
+    if ('speechSynthesis' in window) { try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch (e) {} }
+    G.cards = buildRound(); G.i = 0; G.ok = 0; G.marks = []; G.missed = [];
+    show('game'); paint();
+  }
+  function dots() { $('#dots').innerHTML = G.cards.map((_, k) => `<i class="${G.marks[k] || (k === G.i ? 'now' : '')}"></i>`).join(''); }
+  function setQ(html, en, sayIt) { $('#q').innerHTML = `${html}<span class="en" lang="en">${en}</span>`; G.say = sayIt || ''; $('#hear').hidden = !G.say; }
+  function fill(c) {
+    const box = $('#shelf'); box.innerHTML = ''; box.hidden = !c.items; if (!c.items) return;
+    for (let r = 0; r < 2; r++) {
+      const row = document.createElement('div'); row.className = 'srow';
+      for (let k = 0; k < 3; k++) { const f = c.items[r * 3 + k], sl = document.createElement('div'); sl.className = 'slot'; sl.innerHTML = `<div class="item${f === c.t ? ' glow' : ''}" data-w="${f.w}">${art(f.w)}</div>`; row.appendChild(sl); }
+      box.appendChild(row);
+    }
+  }
+  function paint() {
+    const c = G.cards[G.i]; G.busy = false; G.first = true;
+    dots(); fill(c);
+    const o = $('#opts'); o.innerHTML = ''; o.className = 'opts'; $('#mic').hidden = true; const w = $('#why'); w.className = 'why'; w.innerHTML = ''; $('#next').classList.remove('on');
+    if (S.lvl === 1) {
+      // The line with a gap where the small word goes. The ending of the word after it is already a clue.
+      setQ(c.fr.gr(`<span class="blank" id="blank">&nbsp;</span> ${c.noun}`), c.en, '');
+      o.classList.add('two');
+      const pair = shuffle([c.right, c.wrong]);
+      pair.forEach(a => { const b = document.createElement('button'); b.className = 'opt'; b.lang = 'el'; b.textContent = c.first ? cap(a) : a; b.onclick = () => choose(b, a === c.right, c, a); o.appendChild(b); });
+    } else if (S.lvl === 2) {
+      setQ(c.ask.q, c.ask.qen + ' The bright one.', c.ask.q); say(c.ask.q);
+      c.opts.forEach(x => { const b = document.createElement('button'); b.className = 'opt'; b.lang = 'el'; b.textContent = x.t; b.onclick = () => choose(b, !!x.ok, c, x); o.appendChild(b); });
+      if (SR) { $('#mic').hidden = false; $('#micT').textContent = `Say it instead: ${c.ask.a}…`; }
+    } else {
+      setQ(c.full, 'Who does it? Pick what it means.', c.full); say(c.full);
+      o.classList.add('en');
+      shuffle([[c.en, true], [c.wrongEn, false]]).forEach(([t, ok]) => { const b = document.createElement('button'); b.className = 'opt'; b.lang = 'en'; b.textContent = t; b.onclick = () => choose(b, ok, c, null); o.appendChild(b); });
+    }
+  }
+  function choose(b, ok, c, x) {
+    if (G.busy) return;
+    if (ok) {
+      G.busy = true; b.classList.add('right'); sfx.right(); vibrate(40);
+      document.querySelectorAll('.opt').forEach(y => { if (y !== b) y.classList.add('dim'); });
+      const el = document.querySelector('.item.glow'); if (el) { el.classList.remove('glow'); el.classList.add('right'); }
+      document.querySelectorAll('.item').forEach(y => { if (y !== el) y.classList.add('dim'); });
+      const bl = $('#blank'); if (bl) { bl.textContent = c.first ? cap(c.right) : c.right; }
+      G.say = c.full; $('#hear').hidden = false; say(c.full);
+      win(c, explain(c, G.first));
+    } else {
+      b.classList.add('wrong'); b.disabled = true; sfx.wrong(); vibrate([30, 30, 30]);
+      miss(c, hint(c, x));
+    }
+  }
+  // Why the right answer is right, in one or two short lines.
+  function explain(c, ok) {
+    const head = `<b>${ok ? 'Right.' : 'Got it.'}</b> ${g(c.full)} ${c.en}`;
+    if (S.lvl === 3) {
+      const o = c.o, s = c.s;
+      const why = o.g === 'm' ? `${g(o.acc)} has τον and no -ς, so ${o.en} is the one being ${c.v.pp}. ${g(s.nom)} does it.` : `${g(s.nom)} keeps ο and its -ς, so ${s.en} does it. ${g(o.acc)} is the one being ${c.v.pp}.`;
+      return `${head}<div class="flow" lang="el"><span class="chip">${s.nom}</span><span class="arr">${c.v.gr}<b>→</b></span><span class="chip">${o.acc}</span></div><span class="root">${capEn(why)}</span>`;
+    }
+    const t = c.t, verb = S.lvl === 1 ? c.fr.v : c.ask.a;
+    let why;
+    if (t.g === 'n') why = `${g(t.nom)} is a το word. It never changes.`;
+    else if (S.lvl === 1 && c.kind === 'nom') why = `Nothing is being done to the ${t.en} here, so it stays ${g(t.nom)}. After a word like Ψάχνω it is ${g(t.acc)}.`;
+    else if (t.g === 'm') why = `After ${g(verb)}, ${g(t.nom)} becomes ${g(t.acc)}: ο turns into τον, and the -ς drops.`;
+    else why = `After ${g(verb)}, ${g(t.nom)} becomes ${g(t.acc)}. Only η changes.`;
+    return `${head}<span class="root">${why}</span>`;
+  }
+  // A nudge after a wrong tap. It never gives the answer away in level 2.
+  function hint(c, x) {
+    if (S.lvl === 1) return c.t.g === 'n' ? `<b>Not this time.</b> ${g(c.t.w)} is a το word.` : c.kind === 'acc' ? `<b>Not this time.</b> Something is being done to the ${c.t.en}, so the small word changes.` : `<b>Not this time.</b> Nothing is being done to the ${c.t.en} here, so the small word stays as it is.`;
+    if (S.lvl === 2) {
+      const m = { same: `That is the ${c.t.en} when nothing is done to it. After ${g(c.ask.a)} it changes.`, half: `τον is right, but the word changes too. Look at its last letter.`, fem: `${g(c.t.w)} is a η word, so it does not take τον.`, neu: `${g(c.t.w)} is a το word. It never changes.` };
+      return `<b>Not quite.</b> ${m[x.why] || ''} Try again.`;
+    }
+    return `<b>Look at the endings.</b> The one with τον (or την) is the one it happens to, wherever it stands.`;
+  }
+  function win(c, html) {
+    if (G.first) { G.ok++; G.marks[G.i] = 'ok'; momo(c.t.w); } else G.marks[G.i] = 'bad';
+    $('#mic').hidden = true; stopMic();
+    const w = $('#why'); w.className = 'why on ' + (G.first ? 'ok' : 'bad'); w.innerHTML = html;
+    $('#next').textContent = G.i + 1 < G.cards.length ? 'Next' : 'See how you did'; $('#next').classList.add('on');
+    setTimeout(() => { try { $('#next').scrollIntoView({ block: 'end', behavior: 'smooth' }); } catch (e) {} }, 60);
+    dots();
+  }
+  function miss(c, html) {
+    if (G.first) { G.first = false; G.missed.push(c); }
+    const w = $('#why'); w.className = 'why on bad'; w.innerHTML = html;
+  }
+  function momo(w) { if (w && window.parent !== window) try { window.parent.postMessage({ gq: 'mo', w }, '*'); } catch (e) {} }
+
+  // ---------- say it instead (Android Chrome and others that support it) ----------
+  let rec = null;
+  function stopMic() { if (rec) { try { rec.abort(); } catch (e) {} rec = null; } $('#mic').classList.remove('on'); }
+  $('#mic').onclick = () => {
+    if (rec) { stopMic(); return; }
+    const c = G.cards[G.i]; if (!SR || G.busy || S.lvl !== 2) return;
+    rec = new SR(); rec.lang = 'el-GR'; rec.interimResults = false; rec.maxAlternatives = 5;
+    $('#mic').classList.add('on'); $('#micT').textContent = 'Listening…';
+    rec.onresult = e => {
+      const heard = [...e.results[0]].map(a => a.transcript), toks = fold(heard.join(' ')).split(/\s+/);
+      const stem = fold(c.t.accW).slice(0, Math.max(3, fold(c.t.accW).length - 1));
+      const okw = toks.some(t => t.startsWith(stem)), okA = toks.includes(fold(c.t.accA)) || (c.t.g === 'f' && (toks.includes('τη') || toks.includes('την')));
+      stopMic();
+      if (okw) { const b = [...document.querySelectorAll('.opt')].find(y => y.textContent === c.full); if (b) choose(b, true, c, null); if (!okA) $('#why').insertAdjacentHTML('beforeend', `<span class="root">Next time let the small word be heard: ${c.full}</span>`); }
+      else { $('#micT').textContent = 'Try again, or tap an answer'; miss(c, `<b>I heard <span lang="el">${heard[0] || '…'}</span>.</b> Try again, or tap an answer.`); }
+    };
+    rec.onerror = () => { stopMic(); $('#micT').textContent = 'No mic here. Tap an answer.'; };
+    rec.onend = () => { if (rec) stopMic(); };
+    try { rec.start(); } catch (e) { stopMic(); }
+  };
+
+  $('#hear').onclick = () => say(G.say || '');
+  $('#next').onclick = () => { G.i++; if (G.i >= G.cards.length) finish(); else paint(); };
+  $('#quit').onclick = () => { stopMic(); show('setup'); renderSetup(); };
+
+  function finish() {
+    store.set('played', true);
+    const n = G.cards.length, r = G.ok;
+    $('#score').textContent = `${r} of ${n} right`;
+    let v = r >= 9 ? 'Ready for more.' : r >= 7 ? 'Close. One more round and it will stick.' : 'Play this level once more. Say each line out loud.';
+    if (r >= 8 && S.lvl < 3 && S.open <= S.lvl) { S.open = S.lvl + 1; store.set('open', S.open); v += ` Level ${S.lvl + 1} is open.`; }
+    if (r >= 8 && S.lvl === 3) v = 'You can tell who does what. Θα τα πούμε.';
+    $('#verdict').textContent = v;
+    $('#up').hidden = !(S.lvl < 3 && S.open > S.lvl);
+    const ms = [...new Set(G.missed)];
+    $('#missCard').hidden = !ms.length; $('#save').hidden = !ms.length;
+    $('#miss').innerHTML = ms.map(c => `<li>${c.items ? art(c.t.w, 36) : ''}<b class="say" lang="el" data-say="${c.full}">${c.full}</b><span>${c.en}</span></li>`).join('');
+    show('end');
+  }
+  document.addEventListener('click', e => { const s = e.target.closest && e.target.closest('[data-say]'); if (s) say(s.dataset.say); });
+  $('#again').onclick = start;
+  $('#up').onclick = () => { S.lvl = Math.min(3, S.lvl + 1); store.set('lvl', S.lvl); start(); };
+  $('#menu').onclick = () => { show('setup'); renderSetup(); };
+  $('#save').onclick = () => {
+    const words = [...new Set(G.missed.map(c => c.t.w).filter(Boolean))];
+    const url = 'obsidian://greekquent?game=' + encodeURIComponent('Lost and found') + '&misses=' + encodeURIComponent(words.join(','));
+    if (window.parent !== window) window.parent.postMessage({ gq: 'obsidian', url }, '*'); else location.href = url;
+  };
+
+  // ---------- menu ----------
+  function renderSetup() {
+    const el = $('#levels'); el.innerHTML = '';
+    for (const k of [1, 2, 3]) {
+      const L = LEVELS[k], b = document.createElement('button'); b.className = 'lv';
+      b.setAttribute('aria-pressed', String(S.lvl === k)); b.disabled = k > S.open;
+      b.innerHTML = `<span class="n">${k}</span><div><b lang="el">${L.name}</b><span>${k > S.open ? `Get 8 of 10 on level ${k - 1} to open it` : L.blurb}</span></div>`;
+      b.onclick = () => { S.lvl = k; store.set('lvl', k); renderSetup(); };
+      el.appendChild(b);
+    }
+    $('#go').textContent = `Start level ${S.lvl}`;
+  }
+  $('#hero').innerHTML = `<svg viewBox="0 0 220 100" aria-hidden="true"><g transform="translate(6 6) scale(.88)">${ART['χάρτης']}</g><g transform="translate(74 12) scale(.76)">${ART['κλειδί']}</g><g transform="translate(134 6) scale(.88)">${ART['τσάντα']}</g></svg>`;
+  $('#rules').innerHTML = `<p>When a thing just is, it keeps <b lang="el">ο</b>, <b lang="el">η</b> or <b lang="el">το</b>: <span lang="el">Ο χάρτης είναι εδώ.</span></p>
+    <p>When something is done to it (you look for it, want it, have it, see it, find it), the small word changes. Teachers call this the accusative.</p>
+    <table lang="el"><tr><td>ο → τον</td><td>ο χάρτης → Ψάχνω <b>τον χάρτη</b>. The -ς drops too.</td></tr><tr><td>η → την</td><td>η τσάντα → Ψάχνω <b>την τσάντα</b>. Only η changes.</td></tr><tr><td>το → το</td><td>το κινητό → Ψάχνω <b>το κινητό</b>. Never changes.</td></tr></table>
+    <p>Tap one to hear both.</p><div class="grid">${ITEMS.map(f => `<button data-say="${f.nom}. ${f.acc}.">${art(f.w, 32)}<span><b lang="el">${f.nom}</b><br><span lang="el">${f.acc}</span></span></button>`).join('')}</div>`;
+  $('#sound').checked = S.sound;
+  $('#sound').onchange = e => { S.sound = e.target.checked; store.set('sound', S.sound); };
+  $('#go').onclick = start;
+  const hp = new URLSearchParams(String(window.GQ_HASH || location.hash || '').replace(/^#/, ''));
+  if (+hp.get('lvl') >= 1 && +hp.get('lvl') <= S.open) { S.lvl = +hp.get('lvl'); }
+  if (!window.GQ_HASH) window.addEventListener('hashchange', () => location.reload());
+  renderSetup();
+})();
+</script>
+</body>
+</html>
