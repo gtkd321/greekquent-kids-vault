@@ -8,7 +8,7 @@ const HIDE_RIBBON = ['graph:Open graph view', 'command-palette:Open command pale
 // Feedback goes to the teacher by text message. Change the number here if it ever changes.
 const FEEDBACK_SMS = '+18033990665';
 // © 2026 Daniel Houlis. All rights reserved. Greekquent™ and Frequent™ are trademarks of Daniel Houlis.
-const VAULT_RELEASE = '2026-12-07b';
+const VAULT_RELEASE = '2026-12-07c';
 // Weekly updates come from the teacher's GitHub repository (public, read-only for students).
 const UPDATE_BASE = 'https://raw.githubusercontent.com/gtkd321/greekquent-vault/main/';
 const MY_WORK = 'My Work/';
@@ -2273,7 +2273,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
         const w = { path: f.path, word: f.basename, english: String(fm.english || ''), pron: fm.pronunciation || '', rank: +fm.rank, lessons: fm.lessons || [], kid: fm.kid_lessons || [], forms: [], cognates: String(fm.cognates || '') };
         // Verb forms from the conjugation table (bold cells), so "θέλουμε" finds θέλω.
         try { const txt = await this.app.vault.cachedRead(f); const m = txt.split('## Conjugation')[1]; if (m) for (const b of m.split('\n## ')[0].matchAll(/\*\*([^*]+)\*\*/g)) b[1].split(/\s+/).forEach(x => { if (isGreek(x) && x !== 'θα') w.forms.push(x); }); } catch (e) {}
-        w.k = fold(w.word); w.e = fold(w.english.replace(/[()"]/g, ' ')); w.c = w.cognates.toLowerCase().split(/,\s*/).map(x => x.replace(/-$/, '')).filter(Boolean); w.fk = [...new Set(w.forms.map(fold))]; w.s = sndG(w.word); w.fs = [...new Set(w.forms.map(sndG))];
+        w.k = fold(w.word); w.e = fold(w.english.replace(/[()"]/g, ' ')); w.c = w.cognates.toLowerCase().split(/,\s*/).map(x => x.replace(/-$/, '')).filter(Boolean); w.fk = [...new Set(w.forms.map(fold))]; w.s = sndG(w.word); w.fs = [...new Set(w.forms.map(sndG))]; w.pk = fold(String(w.pron)).split(/[,;\/]\s*/).map(x => x.replace(/[^a-z ]/g, '').trim()).filter(Boolean); w.pk = [...new Set(w.pk.concat(w.pk.map(x => x.replace(/^(o|i|to|ta|oi|ti|tin|ton) (?=.)/, ''))))];
         out.push(w);
       }
       out.sort((a, b) => a.rank - b.rank);
@@ -2370,6 +2370,8 @@ module.exports = class GreekquentStudentLayout extends Plugin {
         const words = w.e.split(/[^a-z']+/).filter(Boolean);
         const bare = w.e.replace(/^(i|to|the|a|an) /, '');
         if (w.e === k || bare === k) score = 100; else if (words.includes(k)) score = 80; else if (k.length >= 3 && words.some(x => x.startsWith(k))) score = 40; else if (k.includes(' ') && w.e.includes(k)) score = 60; else if (k.length >= 4 && w.e.includes(k)) score = 20;
+        // Typed the way it is said, in English letters (thelo, spiti): matches the word's say-it spelling.
+        if (score < 95 && k.length >= 2 && w.pk && w.pk.includes(k)) score = 95; else if (!score && k.length >= 3 && w.pk && w.pk.some(x => x.startsWith(k))) score = 45;
         if (score < 70 && w.c.some(c => c === k || (k.length >= 4 && c.startsWith(k)))) { score = 70; form = ''; w = { ...w, via: w.c.find(c => c === k || c.startsWith(k)) }; }
       }
       if (score && reds.has(w.word)) score += 5;   // red words (don't have it yet) come up first
@@ -6920,7 +6922,8 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       const close = st.q && !this.isKids ? this.closeWords(st.q) : [];
       close.forEach((cs, i) => this.closeSet(list, cs, i === 0, w => this.openGraph(w.path)));
       if (st.show === 'star') rows = rows.filter(w => stars.has(w.word));
-      else if (st.show === 'mine') rows = rows.filter(w => of(w) || stars.has(w.word));
+      // A search looks through all 1,500, not just the student's colored words, so a word they have not rated yet shows up with its color button.
+      else if (st.show === 'mine') { if (!st.q) rows = rows.filter(w => of(w) || stars.has(w.word)); }
       else if (st.show !== 'all') rows = rows.filter(w => (of(w) || 'none') === st.show);
       const pages = Math.max(1, Math.ceil(rows.length / BL)); if (st.block >= pages) st.block = 0;
       const page = rows.slice(st.block * BL, st.block * BL + BL);
