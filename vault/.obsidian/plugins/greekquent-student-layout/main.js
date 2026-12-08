@@ -8,7 +8,7 @@ const HIDE_RIBBON = ['graph:Open graph view', 'command-palette:Open command pale
 // Feedback goes to the teacher by text message. Change the number here if it ever changes.
 const FEEDBACK_SMS = '+18033990665';
 // © 2026 Daniel Houlis. All rights reserved. Greekquent™ and Frequent™ are trademarks of Daniel Houlis.
-const VAULT_RELEASE = '2026-12-07c';
+const VAULT_RELEASE = '2026-12-07d';
 // Weekly updates come from the teacher's GitHub repository (public, read-only for students).
 const UPDATE_BASE = 'https://raw.githubusercontent.com/gtkd321/greekquent-vault/main/';
 const MY_WORK = 'My Work/';
@@ -1368,7 +1368,7 @@ class SparkModal extends Modal {
     ta.oninput = check; check();
     const row = c.createDiv('gq-row');
     const h = row.createEl('button', { text: 'Hear it' }); h.onclick = () => ta.value.trim() && say(ta.value.trim());
-    const sv = row.createEl('button', { text: 'Save to My pairs', cls: 'mod-cta' });
+    const sv = row.createEl('button', { text: 'Save to My sentences', cls: 'mod-cta' });
     sv.onclick = () => { const t = ta.value.trim(); if (!t) { new Notice('Write a sentence first.'); return; } this.plugin.savePair(t, '', names, true); this.close(); };
   }
   onClose() { this.contentEl.empty(); }
@@ -1631,6 +1631,8 @@ class VideoAskModal extends Modal {
 const PAIRS_NOTE = MY_WORK + 'My pairs.md';
 // App review (teacher only): each area scored against what the leading language apps do. 100% matches them, more than 100% goes further.
 const GQ_REVIEW = [{"k": "first", "t": "The first minute", "p": 80, "at": ["next"], "lead": "Leaders get you learning within about a minute and ask two things first: your level and how much you want to do each week.", "src": [["Words on Repeat", "https://wordsonrepeat.com/blog/anki-vs-memrise"], ["Babbel", "https://www.babbel.com/how-babbel-works"]], "you": "The tour starts at once, rewards trying things, and Today shows one card. Nothing asks how much time the student has.", "move": "Ask one question on first open: 5, 10 or 15 minutes a day? Use the answer to size Next."}, {"k": "next", "t": "One clear next step", "p": 100, "at": ["next"], "lead": "Babbel lessons average about 6 minutes, each around one real situation.", "src": [["Babbel", "https://www.babbel.com/how-babbel-works"]], "you": "Today shows one big card with how long it takes, and Next up brings in the step after it.", "move": "Keep it this way. Any new feature goes behind Do something else, never onto Today."}, {"k": "habit", "t": "Coming back every day", "p": 55, "at": ["next"], "lead": "Learners on a 7-day streak are 2.4 times more likely to come back the next day. Letting a missed day not count raised daily learners.", "src": [["Duolingo blog", "https://blog.duolingo.com/improving-the-streak/"], ["Duolingo on streak freezes", "https://blog.duolingo.com/how-duolingo-streak-builds-habit/"], ["streak research summary", "https://www.shahzebspeaks.com/brand-psychology-audits/duolingo-psychology-audit-the-owl-the-streak-and-the-price-of-guilt/"]], "you": "Next shows a quiet line: \"This week: 3 of 5 days.\" It counts weekly, nothing resets, and a missed day never counts against anyone. There is no daily nudge yet beyond Pick your moment.", "move": "Keep it quiet. If the weekly line holds attendance, add a gentle Tuesday GroupMe check-in rather than app notifications."}, {"k": "review", "t": "Bringing words back", "p": 95, "at": ["next"], "lead": "Leaders schedule reviews automatically. Spacing out recall clearly beats cramming (effect size g = 0.74).", "src": [["Babbel", "https://www.babbel.com/how-babbel-works"], ["Latimier et al. meta-analysis", "https://link.springer.com/article/10.1007/s10648-020-09572-8"]], "you": "Spaced review now brings back story lines and red and yellow words at 1, 3 and 7 days, then weekly. Green words come back once after a month. A miss starts the word over.", "move": "Watch the 7-day recall number in the report. If it stays under 70%, shorten the gaps."}, {"k": "scenes", "t": "Real scenes", "p": 110, "at": ["story"], "lead": "Babbel builds lessons around real-life situations. Memrise lets you choose your scenarios.", "src": [["Babbel", "https://www.babbel.com/how-babbel-works"], ["Memrise", "https://www.memrise.com/en/learn-spanish/spanish-course"]], "you": "Every one of the 1,500 words is tied to a scene, a story line and a weekly plan. That is frequency and context together, which neither does.", "move": "Let students choose which scene comes next. That gives them freedom without leaving the 1,500."}, {"k": "speak", "t": "Speaking out loud", "p": 90, "at": ["story"], "lead": "Duolingo now lets learners speak almost every answer. Babbel has you listen to a dialogue and then say one part.", "src": [["Duolingo Q1 2026 letter", "https://www.sec.gov/Archives/edgar/data/1562088/000162828026029790/q1fy26duolingo3-31x26share.htm"], ["Babbel support", "https://support.babbel.com/hc/en-us/articles/19188554247186-Guided-Conversations"]], "you": "The story puzzle checks spoken lines. Two new checks sit behind the die: Repeat after me (lines get longer) and a One-minute talk that counts words.", "move": "Add a two-voice mode to the story: the phone reads one character and the student says the other."}, {"k": "voices", "t": "Real voices", "p": 40, "at": ["story"], "lead": "Memrise is built around native speakers: every word comes with a real person saying it.", "src": [["Memrise", "https://www.memrise.com/en-us/"]], "you": "The phone voice reads everything, and the video questions library holds a few real clips.", "move": "Record the 100 most frequent words in your own voice, 2 to 3 seconds each. Play those where they exist and the phone voice everywhere else."}, {"k": "people", "t": "Learning with people", "p": 90, "at": ["tab-class"], "lead": "Learners with a Friend Streak are 22% more likely to finish their daily lesson.", "src": [["Duolingo blog", "https://blog.duolingo.com/product-lessons-friend-streak/"]], "you": "Ask the Class, video questions, GroupMe and a real teacher every Tuesday. Most apps cannot offer a teacher.", "move": "Pair students as practice buddies in GroupMe each month, with no new app needed."}, {"k": "progress", "t": "Seeing progress", "p": 110, "at": ["tab-words"], "lead": "Memrise tracks each word as learned, heard or used.", "src": [["Memrise", "https://www.memrise.com/en-us/"]], "you": "Every word is red, yellow or green, Words shows green out of 1,500, and every two weeks a report card shows the student's own numbers to beat: recall after a week, longest line said back, words in a minute, green words and hours.", "move": "Bring the report numbers to the quarterly speaking check so the app numbers sit next to a real conversation rating."}, {"k": "free", "t": "Free and everywhere", "p": 120, "at": [], "lead": "Leaders are freemium: Duolingo has ads and limits, and Memrise keeps most native-speaker videos behind Pro.", "src": [["Duolingo Q1 2026 letter", "https://www.sec.gov/Archives/edgar/data/1562088/000162828026029790/q1fy26duolingo3-31x26share.htm"], ["Memrise", "https://www.memrise.com/en-us/"]], "you": "Free, no ads, the same on Android and iPhone, works offline, and also in Obsidian.", "move": "Say this in the ads. It is the clearest edge over every leader."}];
+// Three Greek words or more is a sentence; one or two is a short piece.
+const gqLong = t => String(t || '').split(/[^\u0370-\u03ff\u1f00-\u1fff]+/).filter(Boolean).length >= 3;
 const PAIR_GOAL = 5;   // sentences a week
 const WHO = [['εγώ', 'I', 0], ['εσύ', 'you', 1], ['αυτός', 'he', 2], ['αυτή', 'she', 2], ['εμείς', 'we', 3], ['εσείς', 'you all', 4], ['αυτοί', 'they', 5],
   ['η μαμά μου', 'my mom', 2], ['ο φίλος μου', 'my friend', 2], ['τα παιδιά', 'the kids', 5]];
@@ -1714,12 +1716,12 @@ class PairModal extends Modal {
     const row = c.createDiv('gq-row');
     const h = row.createEl('button', { text: 'Hear it' }); h.onclick = () => say(gr);
     const sh = row.createEl('button', { text: 'Surprise me' }); sh.onclick = () => { st.who = Math.floor(Math.random() * who.length); st.w = v.w.length ? 1 + Math.floor(Math.random() * v.w.length) : 0; st.h = v.h.length ? 1 + Math.floor(Math.random() * v.h.length) : 0; st.neg = !!(st.h && v.h[st.h - 1][3]); this.render(); };
-    const sv = row.createEl('button', { text: 'Save to My pairs', cls: 'mod-cta' }); sv.onclick = () => this.plugin.savePair(gr, en, [this.word, it && it[2], a && a[2]].filter(Boolean), false);
+    const sv = row.createEl('button', { text: 'Save to My sentences', cls: 'mod-cta' }); sv.onclick = () => this.plugin.savePair(gr, en, [this.word, it && it[2], a && a[2]].filter(Boolean), false);
   }
   wordView(c) {
-    this.titleEl.setText('Pair ' + this.word);
+    this.titleEl.setText('Build with ' + this.word);
     const x = this.data && this.data.x[this.word];
-    if (!x) { c.createDiv({ cls: 'gq-hint', text: 'No ready-made pairs for this word yet. Write your own below.' }); return; }
+    if (!x) { c.createDiv({ cls: 'gq-hint', text: 'No ready-made pieces for this word yet. Write your own below.' }); return; }
     if (x.l.length) {
       c.createDiv({ cls: 'gq-hint', text: 'Pick a verb to build with:' });
       const box = c.createDiv('gq-chips');
@@ -1739,14 +1741,14 @@ class PairModal extends Modal {
       }
       if (this.picked) {
         const out = c.createDiv('gq-pout'); out.createDiv({ cls: 'gq-pgr', text: this.picked[0] }); out.createDiv({ cls: 'gq-pen', text: this.picked[1] });
-        const sv = c.createDiv('gq-row').createEl('button', { text: 'Save to My pairs', cls: 'mod-cta' }); sv.onclick = () => this.plugin.savePair(this.picked[0], this.picked[1], [this.word], false);
+        const sv = c.createDiv('gq-row').createEl('button', { text: 'Save to My sentences', cls: 'mod-cta' }); sv.onclick = () => this.plugin.savePair(this.picked[0], this.picked[1], [this.word], false);
       }
     }
   }
   ownBox(c) {
     const box = c.createDiv('gq-pown');
-    box.createDiv({ cls: 'gq-tsub', text: 'Your own pair (counts double)' });
-    box.createDiv({ cls: 'gq-hint', text: `Pair ${this.word} with a word we did not list, or build a longer sentence.` });
+    box.createDiv({ cls: 'gq-tsub', text: 'Write your own' });
+    box.createDiv({ cls: 'gq-hint', text: `Use ${this.word} with any words you like. Three words or more earn more.` });
     const ta = box.createEl('textarea', { attr: { rows: '2', placeholder: 'Γράψε εδώ...', autocapitalize: 'sentences', spellcheck: 'false' } }); ta.addClass('gq-input');
     if (this.ownText) ta.value = this.ownText;
     const res = box.createDiv('gq-hint');
@@ -1762,7 +1764,7 @@ class PairModal extends Modal {
     ta.oninput = check; this.plugin.wordIndex().then(check);
     const row = box.createDiv('gq-row');
     const h = row.createEl('button', { text: 'Hear it' }); h.onclick = () => ta.value.trim() && say(ta.value.trim());
-    const sv = row.createEl('button', { text: 'Save my pair' }); sv.onclick = () => { const t = ta.value.trim(); if (!t) { new Notice('Write a sentence first.'); return; } const ws = check(); this.plugin.savePair(t, '', [this.word].concat(ws.filter(w => w !== this.word)), true); ta.value = ''; this.ownText = ''; check(); };
+    const sv = row.createEl('button', { text: 'Save to My sentences' }); sv.onclick = () => { const t = ta.value.trim(); if (!t) { new Notice('Write a sentence first.'); return; } const ws = check(); this.plugin.savePair(t, '', [this.word].concat(ws.filter(w => w !== this.word)), true); ta.value = ''; this.ownText = ''; check(); };
   }
   onClose() { this.contentEl.empty(); }
 }
@@ -2125,14 +2127,15 @@ module.exports = class GreekquentStudentLayout extends Plugin {
   }
   async savePair(gr, en, words, own) {
     const ad = this.app.vault.adapter, day = ymd(new Date());
-    let txt = ''; try { txt = await ad.read(PAIRS_NOTE); } catch (e) { txt = '# My pairs\n\nSentences you built with the Pair it tool. Your own sentences count double on the Today page. Send them with Send homework while this note is open.\n'; }
+    let txt = ''; try { txt = await ad.read(PAIRS_NOTE); } catch (e) { txt = '# My sentences\n\nWhat you built with Build a sentence. Three words or more earn more. Send them with Send homework while this note is open.\n'; }
     if (!txt.includes('\n## ' + day)) txt = txt.replace(/\s*$/, '\n\n## ' + day + '\n');
     if (!(await ad.exists(MY_WORK.slice(0, -1)))) await ad.mkdir(MY_WORK.slice(0, -1));
     const links = [...new Set(words)].map(w => `[[${w}]]`).join(' ');
-    await ad.write(PAIRS_NOTE, txt.replace(/\s*$/, '\n') + `- ${own ? 'Own: ' : ''}${gr.replace(/\n+/g, ' ')}${en ? ' (' + en + ')' : ''} · ${links}\n`);
-    this.moAdd(own ? 'own' : 'built', gr);
+    await ad.write(PAIRS_NOTE, txt.replace(/\s*$/, '\n') + `- ${own && gqLong(gr) ? 'Own: ' : ''}${gr.replace(/\n+/g, ' ')}${en ? ' (' + en + ')' : ''} · ${links}\n`);
+    // One way in, and length decides: a short piece (one or two Greek words) is 1 φόρα, three words or more is 3. No separate button for longer ones.
+    const long = gqLong(gr); this.moAdd(long ? 'own' : 'built', gr);
     const n = await this.pairCount();
-    new Notice(`Saved. ${n.points} pair point${n.points === 1 ? '' : 's'} this week.`);
+    new Notice(`Saved${long ? ': a full sentence, 3 φόρα' : ': 1 φόρα. Three words or more earn 3'}. ${n.points} point${n.points === 1 ? '' : 's'} this week.`);
     this.refreshToday();
     this.refreshCards();
   }
@@ -2141,7 +2144,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     const cut = ymd(new Date(Date.now() - 6 * 864e5)); let n = 0, own = 0; const words = new Set();
     for (const sec of txt.split(/\n(?=## )/)) {
       const m = sec.match(/^## (\d{4}-\d{2}-\d{2})/); if (!m || m[1] < cut) continue;
-      for (const line of sec.split('\n')) { if (!line.startsWith('- ')) continue; n++; if (line.startsWith('- Own: ')) own++; for (const x of line.matchAll(/\[\[([^\]|#]+)/g)) words.add(x[1]); }
+      for (const line of sec.split('\n')) { if (!line.startsWith('- ')) continue; n++; if (line.startsWith('- Own: ') || gqLong(line.replace(/\(.*$/, '').replace(/·.*$/, ''))) own++; for (const x of line.matchAll(/\[\[([^\]|#]+)/g)) words.add(x[1]); }
     }
     return { n, own, points: n + own, words: words.size };
   }
@@ -2933,7 +2936,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     let f = this.app.vault.getAbstractFileByPath(MO_FILE);
     if (!f) {
       if (!this.app.vault.getAbstractFileByPath(MY_WORK.slice(0, -1))) await this.app.vault.createFolder(MY_WORK.slice(0, -1));
-      f = await this.app.vault.create(MO_FILE, '---\ndays: {}\n---\n# My momentum\n\nΠάρε φόρα. This note keeps your φόρα (momentum). The app fills it in, so there is nothing to type here.\n\n- Getting a word right again on a later day: 3. The first time: 1. The same word twice in one day: 0.\n- A color you moved up that is still right two days later: 5. A word you mark for the first time: 1.\n- Your own sentence in My pairs: 3. A built one: 1. A story puzzle line: 1, or 3 on a later day.\n- Spaced review, today\'s line and the rally: Had it counts like a word. Not yet: 1 for trying.\n- Language Transfer: 1 a track. The book before class: 2 a day. A finished read-through, rally swap, song or kid card: 2. Homework sent: 3. A question to the class: 2. Once a day each.\n- Guess first in Look up: 1. A new word in the Word web: 1, up to 5 a day.\n- At most 40 a day. Each day off, your φόρα fades by a seventh, so it comes back fast.\n');
+      f = await this.app.vault.create(MO_FILE, '---\ndays: {}\n---\n# My momentum\n\nΠάρε φόρα. This note keeps your φόρα (momentum). The app fills it in, so there is nothing to type here.\n\n- Getting a word right again on a later day: 3. The first time: 1. The same word twice in one day: 0.\n- A color you moved up that is still right two days later: 5. A word you mark for the first time: 1.\n- A sentence you build or write (three words or more): 3. A shorter piece: 1. A story puzzle line: 1, or 3 on a later day.\n- Spaced review, today\'s line and the rally: Had it counts like a word. Not yet: 1 for trying.\n- Language Transfer: 1 a track. The book before class: 2 a day. A finished read-through, rally swap, song or kid card: 2. Homework sent: 3. A question to the class: 2. Once a day each.\n- Guess first in Look up: 1. A new word in the Word web: 1, up to 5 a day.\n- At most 40 a day. Each day off, your φόρα fades by a seventh, so it comes back fast.\n');
     }
     const today = ymd(new Date()), gap = d => { const [a, b, c] = String(d).split('-').map(Number); const n = new Date(); n.setHours(12, 0, 0, 0); return Math.round((n - new Date(a, b - 1, c, 12)) / 864e5); };
     let gained = 0, big = null; const danced = [], dancedK = []; const wNow = this.worldKey(), dw = wNow === 'dance', gw = wNow === 'gallery'; const carved = [];
@@ -3538,7 +3541,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     const row = box.createDiv('gq-btns');
     const add = row.createEl('button', { text: 'Add a chunk or sentence' }); add.onclick = () => new CardModal(this.app, this, rec.word).open();
     if (list.some(x => x.kind === 'chunk' || x.kind === 'sentence')) { const o = row.createEl('button', { text: 'Edit mine' }); o.onclick = () => this.openNote(CARDS); }
-    if (list.some(x => x.kind === 'built' || x.kind === 'own')) { const o = row.createEl('button', { text: 'My pairs' }); o.onclick = () => this.openNote(PAIRS_NOTE); }
+    if (list.some(x => x.kind === 'built' || x.kind === 'own')) { const o = row.createEl('button', { text: 'My sentences' }); o.onclick = () => this.openNote(PAIRS_NOTE); }
   }
   refreshCards(word) { for (const r of [...this.cardBoxes]) { if (!r.box.isConnected) { this.cardBoxes.delete(r); continue; } if (!word || r.word === word) this.paintCards(r); } }
   wordBar(el, ctx) {
@@ -3549,7 +3552,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     const star = bar.createEl('button', { cls: 'gq-star', attr: { 'aria-label': 'Star this word (favorite)' } }); star.onclick = () => this.setStar(word, !this.starred(word));
     const hear = bar.createEl('button', { text: 'Hear it', attr: { 'aria-label': 'Say the word' } }); hear.onclick = () => say(word);
     const web = bar.createEl('button', { text: 'Word web', attr: { 'aria-label': 'See the words that go with it' } }); web.onclick = () => this.openGraph(ctx.sourcePath);
-    const mo = bar.createEl('button', { text: 'More ›', attr: { 'aria-label': 'More on this word: pairs, games, scripts' } }); mo.onclick = () => this.showMore();
+    const mo = bar.createEl('button', { text: 'More ›', attr: { 'aria-label': 'More on this word: build with it, games, scripts' } }); mo.onclick = () => this.showMore();
     const card = this.isKids ? null : bar.createEl('button', { text: 'On paper', cls: 'gq-card-btn', attr: { 'aria-label': 'I made a paper card for this word' } }); card && (card.onclick = () => this.setCard(word, !this.cards().includes(word)));
     // The colors get their own row, so the three choices read as one question.
     const grp = bar.createDiv({ cls: 'gq-colors', attr: { role: 'group', 'aria-label': 'How well do you know it?' } });
@@ -5690,7 +5693,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     el.createDiv({ cls: 'gq-hint', text: "Put two or three pieces together into your own sentence. Today's scene and your red and yellow words come first. There is no wrong answer." });
     const ans = el.createDiv({ cls: 'gq-cv-ans gq-build-ans', attr: { 'aria-label': 'Your sentence', lang: 'el' } }), en = el.createDiv('gq-hint gq-build-en');
     const tray = el.createDiv({ cls: 'gq-build-tray', attr: { lang: 'el' } }), glue = el.createDiv({ cls: 'gq-build-glue', attr: { lang: 'el' } });
-    const r = el.createDiv('gq-row'), hear = r.createEl('button', { text: 'Hear it' }), save = r.createEl('button', { text: 'Save to My pairs', cls: 'mod-cta' }), more = el.createDiv('gq-hint').createEl('a', { text: 'Other pieces', href: '#' });
+    const r = el.createDiv('gq-row'), hear = r.createEl('button', { text: 'Hear it' }), save = r.createEl('button', { text: 'Save to My sentences', cls: 'mod-cta' }), more = el.createDiv('gq-hint').createEl('a', { text: 'Other pieces', href: '#' });
     const out = el.createDiv('gq-build-out'); let parts = [];
     const text = () => { let g = parts.map(p => p.gr).join(' ').replace(/\s+([,.;!?])/g, '$1'); if (!g) return ['', '']; g = cap1(g); if (!/[.;!?]$/.test(g)) g += '.'; let e = parts.map(p => p.en).join(' '); e = cap1(e); if (!/[.?!]$/.test(e)) e += '.'; return [g, e]; };
     const paint = () => { ans.empty(); parts.forEach((p, i) => { const b = ans.createEl('button', { cls: 'gq-btile', text: p.gr, attr: { lang: 'el' } }); b.onclick = () => { parts.splice(i, 1); paint(); }; }); const [g, e] = text(); en.setText(g ? e : 'Tap pieces below.'); save.disabled = parts.filter(p => !p.glue).length < 1; };
@@ -7478,7 +7481,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     for (; i < lines.length; i++) {
       const L = lines[i], h = L.match(/^## (.+?)\s*$/);
       if (call && !L.startsWith('>')) call = null;
-      if (h) { call = null; sec = rules.h2.includes(h[1]) ? { title: h[1], body: [] } : null; if (sec) parts.push(sec); }
+      if (h) { call = null; sec = rules.h2.includes(h[1]) ? { title: h[1] === 'Pair it with' ? 'Build with it' : h[1], body: [] } : null; if (sec) parts.push(sec); }
       else if (/^---\s*$/.test(L)) { sec = null; call = null; }
       else if (!sec && !call) {
         const c = L.match(/^> \[!\w+\][-+]?\s*(.*)$/);
@@ -7642,15 +7645,15 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       if ((this.reviewPlay || []).length) { g.createDiv({ cls: 'gq-tsub', text: 'Review words' }); this.playRow(g, this.reviewPlay); }
     }
       // Pair it: sentences built this week (own sentences count double)
-      const pc = await this.pairCount(), pk = sec(`Pair it · ${pc.points} point${pc.points === 1 ? '' : 's'} this week`);
+      const pc = await this.pairCount(), pk = sec(`Build a sentence · ${pc.points} point${pc.points === 1 ? '' : 's'} this week`);
       const pbar = pk.createDiv('gq-tbar'); const done = pk.createDiv(); pbar.createDiv('gq-seg gq-pairseg').style.flexGrow = String(Math.min(pc.n, PAIR_GOAL)); pbar.createDiv('gq-seg gq-new').style.flexGrow = String(Math.max(0, PAIR_GOAL - pc.n)); done.remove();
-      pk.createDiv({ cls: 'gq-hint', text: pc.n ? `${pc.n} sentence${pc.n === 1 ? '' : 's'} (${pc.own} your own) using ${pc.words} words. Goal: ${PAIR_GOAL} a week. Your own sentences count double.` : `Build ${PAIR_GOAL} sentences this week: pick a word, then pair it with who, what, and how or when. Your own sentences count double.` });
+      pk.createDiv({ cls: 'gq-hint', text: pc.n ? `${pc.n} saved (${pc.own} of three words or more) using ${pc.words} words. Goal: ${PAIR_GOAL} a week. Longer ones earn more.` : `Build ${PAIR_GOAL} this week: pick a word, then add who, what, and how or when. Longer ones earn more.` });
       const prow = pk.createDiv('gq-row');
       const todayWords = (wk && Object.values(await this.weekDays(wk.file)).flatMap(d => d.words).map(w => w.word)) || [];
       const pd = await this.pairData();
       const pickWord = () => { const pool = todayWords.filter(w => pd.v[w] || pd.x[w]); const all = Object.keys(pd.v); const p = pool.length ? pool : all; return p[Math.floor(Math.random() * p.length)] || 'θέλω'; };
-      const pb1 = prow.createEl('button', { text: todayWords.length ? 'Pair a word from this week' : 'Pair a word' }); pb1.onclick = () => this.openPair(pickWord());
-      const pb2 = prow.createEl('button', { text: 'My pairs' }); pb2.onclick = async () => { if (!(await this.app.vault.adapter.exists(PAIRS_NOTE))) { new Notice('Save a sentence first.'); return; } this.openNote(PAIRS_NOTE); };
+      const pb1 = prow.createEl('button', { text: todayWords.length ? 'Build with a word from this week' : 'Build with a word' }); pb1.onclick = () => this.openPair(pickWord());
+      const pb2 = prow.createEl('button', { text: 'My sentences' }); pb2.onclick = async () => { if (!(await this.app.vault.adapter.exists(PAIRS_NOTE))) { new Notice('Save a sentence first.'); return; } this.openNote(PAIRS_NOTE); };
     const n = { green: col.green.length, yellow: col.yellow.length, red: col.red.length }; const total = words.length || 1500;
     n.new = Math.max(0, total - n.green - n.yellow - n.red);
     const cc = sec('My colors');
