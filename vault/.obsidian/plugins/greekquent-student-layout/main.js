@@ -8,7 +8,7 @@ const HIDE_RIBBON = ['graph:Open graph view', 'command-palette:Open command pale
 // Feedback goes to the teacher by text message. Change the number here if it ever changes.
 const FEEDBACK_SMS = '+18033990665';
 // © 2026 Daniel Houlis. All rights reserved. Greekquent™ and Frequent™ are trademarks of Daniel Houlis.
-const VAULT_RELEASE = '2026-12-07a';
+const VAULT_RELEASE = '2026-12-07b';
 // Weekly updates come from the teacher's GitHub repository (public, read-only for students).
 const UPDATE_BASE = 'https://raw.githubusercontent.com/gtkd321/greekquent-vault/main/';
 const MY_WORK = 'My Work/';
@@ -61,6 +61,7 @@ const SIDE_LESSON = ['Review from earlier lessons', 'Boards and reading'];
 const SIDE_CALLOUT = ['Fluent in a Year', 'Group meet prompt', 'Word links', 'Complete Greek'];
 // Only the teacher's copy has this file. It turns Update vault off there, so teacher notes are never touched.
 const TEACHER_MARK = '.obsidian/greekquent-teacher.json';
+const TEACH = [['kid', 'Kids'], ['beginner', 'Beginners'], ['intermediate', 'Intermediate']], TEACH_NAME = { kid: 'Kids', beginner: 'Beginners', intermediate: 'Intermediate' }, TEACH_PRE = { kid: 'K', beginner: 'L', intermediate: 'I' }, TEACH_KEY = { K: 'kid', L: 'beginner', I: 'intermediate' };
 // Only the kids' copy has this file. It switches on the kid Today, hides the grown-up tools, and points updates at the kids repo.
 // It also holds the week-to-lesson schedule: {"schedule": [[week, lesson], ...]}.
 const KIDS_MARK = '.obsidian/greekquent-kids.json';
@@ -136,9 +137,15 @@ const KID_RATE = 0.7;
 // Phones (iPhone most of all, some Android too) keep the voice locked until a tap speaks once. A word the app plays by itself,
 // like the first Listen question in a quiz, was then silent until Hear it again. The first tap anywhere speaks a silent blank,
 // which unlocks the voice for the rest of the visit. Nothing is heard.
+// iPhone: the ring/silent switch mutes a web page's sound unless the page says its sound is media, like a video. gqLoud(true) says so
+// (Safari 16.4 and later; Android and computers have no such switch and skip this). That setting can't be held while the microphone
+// or camera is in use, so those hand it back first with gqLoud(false), and the next thing the app says takes it again.
+let gqMic = 0;
+const gqLoud = on => { try { const a = navigator.audioSession; if (!a) return; const t = on ? 'playback' : 'auto'; if (a.type !== t) a.type = t; } catch (e) {} };
 (() => { try {
   if (typeof document === 'undefined' || !window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') return;
-  const wake = () => { ['touchend', 'click', 'keydown'].forEach(t => document.removeEventListener(t, wake, true)); try { const ss = window.speechSynthesis; if (ss.speaking || ss.pending) return; const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'el-GR'; ss.speak(u); ss.getVoices(); } catch (e) {} };
+  const ss0 = window.speechSynthesis, sp0 = ss0.speak.bind(ss0); ss0.speak = u => { if (!gqMic) gqLoud(true); return sp0(u); };
+  const wake = () => { ['touchend', 'click', 'keydown'].forEach(t => document.removeEventListener(t, wake, true)); try { if (!gqMic) gqLoud(true); const ss = window.speechSynthesis; if (ss.speaking || ss.pending) return; const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'el-GR'; ss.speak(u); ss.getVoices(); } catch (e) {} };
   ['touchend', 'click', 'keydown'].forEach(t => document.addEventListener(t, wake, true));
 } catch (e) {} })();
 // The same voice rules inside the games (Γιαγιά, Story Lines, buzzer, cousins): runs in the game's frame.
@@ -149,6 +156,7 @@ function gqFrameVoice() {
     var sp = ss.speak.bind(ss), cur = null, android = /Android/i.test(navigator.userAgent || '');
     var pickV = function () { var el = (ss.getVoices() || []).filter(function (v) { return /^el/i.test(v.lang); }); return el.filter(function (v) { return v.localService && /google/i.test(v.name); })[0] || el.filter(function (v) { return v.localService; })[0] || el.filter(function (v) { return /google/i.test(v.name); })[0] || el[0] || null; };
     ss.speak = function (u) {
+      try { if (navigator.audioSession && !(window.gqMic > Date.now()) && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {}
       var q = false; try { q = localStorage.getItem('gq-quiet') === '1'; } catch (e) {} if (q) return;
       var greek = /[\u0370-\u03ff\u1f00-\u1fff]/.test(u.text || '');
       try { var vs = ss.getVoices() || []; if (vs.length && greek && !vs.some(function (v) { return /^el/i.test(v.lang); })) { parent.postMessage({ gq: 'novoice' }, '*'); return; } if (greek && (!u.voice || !/^el/i.test(u.voice.lang))) { var gv = pickV(); if (gv) try { u.voice = gv; } catch (e) {} u.lang = 'el-GR'; } } catch (e) {}
@@ -333,8 +341,9 @@ function gqPh(word) {
 // Each Greek word on screen gets its sound spelling underneath, as a ruby. The rt is empty and shows the spelling through CSS,
 // so the page text (and everything that reads it) stays plain Greek. Only Greek marked lang="el" and rendered notes are touched;
 // editors, inputs and pictures never are.
-const PH_SKIP = 'button:not(.gq-tile):not(.gq-htile):not(.gq-btile), input, textarea, select, script, style, svg, code, pre, .cm-editor, [contenteditable="true"], .gq-noph, .gq-abc, ruby.gq-pr, .gq-tour-tip';
-const PH_SCOPE = '[lang="el"], .markdown-rendered, .markdown-preview-view';
+const PH_SKIP = 'input, textarea, select, script, style, svg, code, pre, .cm-editor, [contenteditable="true"], .gq-noph, .gq-abc, ruby.gq-pr, .gq-tour-tip';
+// Everywhere the app shows Greek: notes, cards, buttons, pop-ups. One switch (More, Phonetics) turns it all off.
+const PH_SCOPE = '[lang="el"], .markdown-rendered, .markdown-preview-view, .workspace-leaf-content, .modal, .gq-pop';
 const PH_RE = /[\u0370-\u03ff\u1f00-\u1fff]+(?:['’][\u0370-\u03ff\u1f00-\u1fff]*)?/g;
 const PH_HAS = /[\u0370-\u03ff\u1f00-\u1fff]/;
 function phWrap(t) {
@@ -421,6 +430,29 @@ const sameW = (w, h) => w === h || near(w, h) || (w.length <= 4 && phonG(w) === 
 // Returns null for a miss, or the close-but-not-exact pairs [[heard, right], …] for a pass (an empty list when it was exact).
 // strict (the drill): words that must be heard as they are, by spelling or by sound, never as a near miss. A verb ending says who,
 // so θέλω does not pass for θέλεις. δε counts for δεν.
+// Everyday versions of a verb form that are just as right: έχουν and έχουνε, μιλάνε and μιλούν, μιλάει and μιλά, μιλάμε and μιλούμε.
+// show: the ones worth showing a student (one per form). hear: every version the spoken check takes as the same word.
+// Given the six present forms. Short verbs (πάω, λέω, τρώω) only get the clipped they-form (παν, λεν), heard and not shown.
+const verbAlts = forms => {
+  const out = forms.map(() => ({ show: [], hear: [] })); if (!forms || forms.length < 6 || forms.some(f => !f || / /.test(f))) return out;
+  const cut = (f, n) => f.slice(0, f.length - n), aw = /άει$/.test(forms[2]) && cut(forms[2], 3).length >= 3;
+  if (aw) {
+    const st = cut(forms[2], 3);
+    if (forms[0] === st + 'άω') out[0].show.push(st + 'ώ'); else if (forms[0] === st + 'ώ') out[0].show.push(st + 'άω');
+    out[2].show.push(st + 'ά');
+    if (forms[3] === st + 'άμε') out[3].show.push(st + 'ούμε');
+    if (forms[5] === st + 'άνε') { out[5].show.push(st + 'ούν'); out[5].hear.push(st + 'άν', st + 'ούνε'); }
+  } else {
+    const f = forms[5];
+    if (/ούν$/.test(f) && f.length > 4) out[5].show.push(f + 'ε');
+    else if (/ουν$/.test(f) && /[άέήίόύώ]/.test(f)) out[5].show.push(f + 'ε');
+    else if (/[άέήίόύώαεηιουω]νε$/.test(f)) out[5].hear.push(cut(f, 1));
+  }
+  for (const o of out) o.hear.push(...o.show);
+  return out;
+};
+const ALTW = {};   // folded form → its other versions, folded; filled from the verb tables when they load
+const altHas = (w, hw) => { const a = ALTW[w]; return !!a && a.some(x => hw.includes(x)); };
 const heardHow = (target, alts, word, strict) => {
   if (word) { const forms = String(target).split(/\s*[,/]\s*/).filter(Boolean); if (forms.length > 1) { let best = null; for (const f of forms) { const r = heardHow(f, alts, false, strict); if (r && (!best || r.length < best.length)) best = r; } return best; } }
   const orig = String(target).split(/\s+/).filter(Boolean), keyOf = {}; for (const o of orig) { const k = foldG(o); if (k && !keyOf[k]) keyOf[k] = o.replace(/[^\p{L}]/gu, ''); }
@@ -428,8 +460,8 @@ const heardHow = (target, alts, word, strict) => {
   let best = null;
   for (const a of alts || []) {
     const hw = foldG(digG(a)).split(' ').filter(Boolean).map(h => h === 'δε' && tw.includes('δεν') ? 'δεν' : h), raw = String(a || '').split(/\s+/).filter(Boolean), offs = [];
-    if (strict && !strict.every(x => hw.includes(x) || hw.some(h => phonG(h) === phonG(x)))) continue;
-    let n = 0; for (const w of tw) { if (hw.includes(w)) { n++; continue; } const h = hw.find(h => sameW(w, h) || (strict && phonG(w) === phonG(h))); if (h) { n++; const r = raw.find(x => foldG(digG(x)).split(' ').includes(h)) || h; offs.push([r, keyOf[w] || w]); } }
+    if (strict && !strict.every(x => hw.includes(x) || altHas(x, hw) || hw.some(h => phonG(h) === phonG(x)))) continue;
+    let n = 0; for (const w of tw) { if (hw.includes(w) || altHas(w, hw)) { n++; continue; } const h = hw.find(h => sameW(w, h) || (strict && phonG(w) === phonG(h))); if (h) { n++; const r = raw.find(x => foldG(digG(x)).split(' ').includes(h)) || h; offs.push([r, keyOf[w] || w]); } }
     if (tw.length <= 2 ? n === tw.length : n / tw.length >= 0.75) { if (!best || offs.length < best.length) best = offs; if (!offs.length) break; }
   }
   return best;
@@ -442,7 +474,7 @@ const spellNote = offs => offs && offs.length ? ' Close enough. It\u2019s spelle
 const listenGreek = () => new Promise((res, rej) => {
   const R = SRec(); if (!R) { rej('none'); return; }
   let r, out = null, over = false; try { r = new R(); } catch (e) { rej('none'); return; }
-  const end = (ok, v) => { if (over) return; over = true; clearTimeout(t1); clearTimeout(t2); r.onresult = r.onerror = r.onend = null; try { r.abort(); } catch (e) {} ok ? res(v) : rej(v); };
+  const end = (ok, v) => { if (over) return; over = true; clearTimeout(t1); clearTimeout(t2); r.onresult = r.onerror = r.onend = null; try { r.abort(); } catch (e) {} gqMic = 0; ok ? res(v) : rej(v); };
   r.lang = 'el-GR'; r.interimResults = false; r.maxAlternatives = 5; r.continuous = false;
   const t1 = setTimeout(() => { try { r.stop(); } catch (e) {} }, 6000);
   const t2 = setTimeout(() => end(false, out ? 'late' : 'hang'), 8000);
@@ -451,7 +483,7 @@ const listenGreek = () => new Promise((res, rej) => {
   r.onend = () => end(true, out || []);
   // Start right away, inside the tap: iPhones can refuse a microphone started later. Only if the voice is still talking,
   // wait a moment so the voice and the microphone don't fight over the audio.
-  const go = () => { if (over) return; try { r.start(); } catch (e) { end(false, 'busy'); } };
+  const go = () => { if (over) return; gqMic = 1; gqLoud(false); try { r.start(); } catch (e) { end(false, 'busy'); } };
   let busy = false; try { busy = !!(window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending)); } catch (e) {}
   if (busy) setTimeout(go, 250); else go();
 });
@@ -480,6 +512,10 @@ const LNAMES = [['α', 'άλφα', [], ['alpha', 'alfa']], ['β', 'βήτα', ['
   ['τ', 'ταυ', ['ταφ'], ['tau', 'taf']], ['υ', 'ύψιλον', ['ύψιλο'], ['upsilon', 'ypsilon', 'ipsilon']], ['φ', 'φι', [], ['phi', 'fi', 'fee']], ['χ', 'χι', [], ['chi', 'hi', 'khi']], ['ψ', 'ψι', [], ['psi']], ['ω', 'ωμέγα', [], ['omega']]]
   // sp: what the voice is given. A one-syllable name with no accent (ψι, ξι, μι...) can be read out as letters, so the voice gets it stressed (ψί).
   .map(([l, n, alt, en]) => ({ l, u: l === 'σ' ? 'Σ' : l.toUpperCase(), n, alt, en, sp: /^[^αεηιουωάέήίόύώ]*[αεηιουω][^αεηιουωάέήίόύώ]*$/.test(n) ? n.replace(/([αεηιουω])/, m => ({ α: 'ά', ε: 'έ', η: 'ή', ι: 'ί', ο: 'ό', υ: 'ύ', ω: 'ώ' })[m]) : n }));
+// The letter activity speaks the letter's name (άλφα) and nothing else: sample words are another layer, left out for now.
+const gqLName = l => { const r = LNAMES.find(q => q.l === l); return r ? r.n : ''; };
+const gqLSp = l => { const r = LNAMES.find(q => q.l === l); return r ? (r.sp || r.n) : ''; };
+const gqLSay = x => gqLSp(x.l) || x.say;
 const NAME_SETS = [0, 1, 2, 3].map(i => LNAMES.slice(i * 6, i * 6 + 6));
 // Spelled by sound, so a phone that writes βίτα for βήτα, or ταφ for ταυ, still counts.
 const phonG = t => foldG(t).replace(/αυ/g, 'αφ').replace(/ευ/g, 'εφ').replace(/ει|οι|υι|η|υ/g, 'ι').replace(/αι/g, 'ε').replace(/ω/g, 'ο').replace(/(.)\1/g, '$1').replace(/^γι(?=[αεο])/, 'ι');
@@ -568,9 +604,11 @@ class WordWebView extends ItemView {
   async onClose() { if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0; if (this.ro) this.ro.disconnect(); }
   file() { return this.path ? this.app.vault.getAbstractFileByPath(this.path) : null; }
   label(p) { return this.plugin.agreeLabel(p, this.centerG || ''); }
+  // The word and, under it, how to say it (shown when Phonetics is on, as everywhere else).
+  setLabel(m) { const l = this.label(m.k); m.t.textContent = l; if (m.ph) m.ph.textContent = String(l).split(/\s+/).map(x => gqPh(x.replace(/[;,.!?·]/g, '')) || '').filter(Boolean).join(' '); }
   // After the object switch: new labels on every word, the title and the strip.
   relabel() {
-    for (const m of this.nodes.values()) if (!m.dead) m.t.textContent = this.label(m.k);
+    for (const m of this.nodes.values()) if (!m.dead) this.setLabel(m);
     const s = this.titleEl.querySelector('span'); if (s && this.path) s.textContent = this.label(this.path);
     if (this.path) this.plugin.paintAgreeBox(this.agree, this.path, () => this.relabel());
   }
@@ -668,7 +706,7 @@ class WordWebView extends ItemView {
       if (!m || m.dead) { if (m) m.g.remove(); m = this.mk(x.k, x.w, ox + (Math.random() - .5) * 6, oy + (Math.random() - .5) * 6); }
       Object.assign(m, { dead: false, top: 1, tx: x.tx, ty: x.ty, free: false, x0: x });
     }
-    for (const m of this.nodes.values()) { m.g.classList.toggle('is-center', m === this.center); if (!m.dead) m.t.textContent = this.label(m.k); }
+    for (const m of this.nodes.values()) { m.g.classList.toggle('is-center', m === this.center); if (!m.dead) this.setLabel(m); }
     this.edges = list.map(x => ({ a: p, b: x.k, inter: false }));
     if (this.mode !== 'family') for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) if (this.linked(list[i].k, list[j].k)) this.edges.push({ a: list[i].k, b: list[j].k, inter: true });
     while (this.gE.firstChild) this.gE.firstChild.remove(); for (const e of this.edges) e.el = svgEl(this.gE, 'line', 'gq-ww-edge' + (e.inter ? ' is-inter' : ''));
@@ -679,9 +717,9 @@ class WordWebView extends ItemView {
     const g = svgEl(this.gN, 'g', 'gq-ww-node');
     svgEl(g, 'circle', 'gq-ww-ring', { r: 15 });
     svgEl(g, 'circle', 'gq-ww-dot gq-ww-' + w.t, { r: 9 });
-    const t = svgEl(g, 'text', '', { y: 28, lang: 'el' }); t.textContent = this.label(k);
+    const t = svgEl(g, 'text', '', { y: 28, lang: 'el' }), ph = svgEl(g, 'text', 'gq-ww-ph', { y: 41, 'aria-hidden': 'true' });
     svgEl(g, 'circle', 'gq-ww-hit', { r: 30 });
-    const m = { k, g, t, x, y, vx: 0, vy: 0, tx: 0, ty: 0, op: 0, top: 1, dead: false };
+    const m = { k, g, t, ph, x, y, vx: 0, vy: 0, tx: 0, ty: 0, op: 0, top: 1, dead: false }; this.setLabel(m);
     this.bind(m); this.nodes.set(k, m); return m;
   }
   kick() { this.quiet = 0; if (!this.raf) this.raf = requestAnimationFrame(() => this.tick()); }
@@ -1063,7 +1101,7 @@ let gqAC = null;
 function gqSound(kind) {
   if (gqQuiet()) return; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
   try {
-    gqAC = gqAC || new AC(); const c = gqAC; if (c.state !== 'running') c.resume();
+    if (!gqMic) gqLoud(true); gqAC = gqAC || new AC(); const c = gqAC; if (c.state !== 'running') c.resume();
     const tone = (hz, at, dur, type, vol, to) => { const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(hz, at); if (to) o.frequency.exponentialRampToValueAtTime(to, at + dur); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, at + dur); o.connect(g); g.connect(c.destination); o.start(at); o.stop(at + dur + 0.02); };
     const t = c.currentTime + 0.02;
     if (kind === 'step') tone(150, t, 0.11, 'sine', 0.35, 70);
@@ -1405,8 +1443,8 @@ class LookupModal extends Modal {
     if (w.cognates) t.createDiv({ cls: 'gq-hit-sub', text: `English cognates: ${w.cognates}${w.via ? '  (you typed a cousin: ' + w.via + ')' : ''}` });
     // A tap anywhere on the word opens its card. Word web is the smaller, second choice.
     t.addClass('gq-open'); t.onclick = () => { if (q) this.plugin.logLookup(q, w); this.close(); this.plugin.openCard(w); };
-    const g = row.createEl('button', { text: 'Word web', cls: 'gq-mini' });
-    g.onclick = e => { e.stopPropagation(); if (q) this.plugin.logLookup(q, w); this.close(); this.plugin.openGraph(w.path); };
+    const g = row.createEl('button', { text: 'Word card', cls: 'gq-mini' });
+    g.onclick = e => { e.stopPropagation(); t.onclick(); };
   }
   onClose() {
     clearTimeout(this.timer);
@@ -1471,12 +1509,12 @@ class AskModal extends Modal {
     c.createDiv({ cls: 'gq-hit-main', text: head });
     this.box = c.createEl('textarea', { attr: { rows: 4, placeholder: 'Your question (English or Greek)' } }); this.box.addClass('gq-input');
     const row = c.createDiv('gq-row');
-    const send = row.createEl('button', { text: 'Share to GroupMe', cls: 'mod-cta' });
+    const send = row.createEl('button', { text: 'Share', cls: 'mod-cta' });
     send.onclick = async () => { this.plugin.moAdd('did', 'ask', 2); await this.plugin.shareQuestion(head + '\n' + this.box.value.trim() + (this.file ? '\n' + this.plugin.noteUrl(this.file) : '')); this.close(); };
     const vid = row.createEl('button', { text: 'Ask on video instead' });
     vid.onclick = () => { const t = this.box.value.trim(); this.close(); new VideoAskModal(this.app, this.plugin, this.file, t).open(); };
     if (GROUPME_JOIN) { const j = row.createEl('button', { text: 'Join the class group' }); j.onclick = () => window.open(GROUPME_JOIN); }
-    c.createDiv({ cls: 'gq-hint', text: 'Pick GroupMe in the share menu. On a computer the message is copied: paste it into the class group.' });
+    c.createDiv({ cls: 'gq-hint', text: 'Pick your class chat in the share menu. On a computer the message is copied: paste it into the class chat.' });
     setTimeout(() => this.box.focus(), 50);
   }
   onClose() { this.contentEl.empty(); }
@@ -1510,7 +1548,7 @@ class VideoAskModal extends Modal {
     this.pub = ok('Add my video and first name to the public Greekquent question library (anyone online can watch it)');
     this.promo = ok('Use my clip in Greekquent promo videos');
     const send = c.createDiv('gq-row');
-    this.sendBtn = send.createEl('button', { text: 'Share to GroupMe', cls: 'mod-cta' }); this.sendBtn.disabled = true;
+    this.sendBtn = send.createEl('button', { text: 'Share', cls: 'mod-cta' }); this.sendBtn.disabled = true;
     c.createDiv({ cls: 'gq-hint', text: 'Your video goes to the class GroupMe so everyone learns from it. Your teacher answers there and, if you say yes above, adds both to the question library. You can change your mind any time: just tell your teacher.' });
     this.recBtn.onclick = () => this.rec && this.rec.state === 'recording' ? this.stop() : this.start();
     this.again.onclick = () => this.reset();
@@ -1522,6 +1560,7 @@ class VideoAskModal extends Modal {
   async camera() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || pickMime() === null) { this.noCamera(); return; }
     try {
+      gqMic = 1; gqLoud(false);
       this.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } }, audio: { echoCancellation: true, noiseSuppression: true } });
       this.vid.srcObject = this.stream; this.vid.muted = true; this.vid.controls = false;
       this.status.setText(`Look at the camera, say the word, and ask your question. It stops by itself at ${VIDEO_MAX_S} seconds.`);
@@ -1579,6 +1618,7 @@ class VideoAskModal extends Modal {
     if (await this.plugin.shareVideo(file, text)) this.close();
   }
   onClose() {
+    gqMic = 0;
     if (this.tick) window.clearInterval(this.tick);
     try { if (this.rec && this.rec.state !== 'inactive') { this.rec.onstop = null; this.rec.stop(); } } catch (e) {}
     if (this.stream) this.stream.getTracks().forEach(t => t.stop());
@@ -1780,7 +1820,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     this.registerMarkdownPostProcessor((el, ctx) => this.sideHide(el, ctx));
     this.registerMarkdownPostProcessor((el, ctx) => this.lessonTop(el, ctx));
     // Lesson pages: touch a Greek word and it says itself, as everywhere else in the app.
-    this.registerMarkdownPostProcessor((el, ctx) => { if (ctx && ctx.sourcePath && ctx.sourcePath.startsWith('Scripts/')) el.classList.add('gq-touch'); });
+    this.registerMarkdownPostProcessor((el, ctx) => { if (ctx && ctx.sourcePath && (ctx.sourcePath.startsWith('Scripts/') || ctx.sourcePath.startsWith('Words/'))) el.classList.add('gq-touch'); });
     this.registerDomEvent(document, 'click', e => this.wordTouch(e));
     this.registerMarkdownPostProcessor((el, ctx) => this.stackTables(el, ctx));
     this.addCommand({ id: 'more-on-page', name: 'Side panel', callback: () => this.showMore() });
@@ -1860,6 +1900,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
   async pairData() {
     if (this.pairs) return this.pairs;
     try { this.pairs = JSON.parse(await this.app.vault.adapter.read(this.manifest.dir + '/pairs.json')); } catch (e) { this.pairs = { v: {}, x: {} }; }
+    try { for (const k of Object.keys(this.pairs.v || {})) { const f = this.pairs.v[k].f || []; verbAlts(f).forEach((a, i) => { if (a.hear.length) ALTW[foldG(f[i])] = a.hear.map(foldG); }); } } catch (e) {}
     return this.pairs;
   }
   openPair(word, pre) { new PairModal(this.app, this, word, pre).open(); }
@@ -2254,8 +2295,9 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       mn.appendText(`${w.word}  ·  ${w.english}`); if (m.best) mn.createSpan({ cls: 'gq-close-best', text: 'Best fit' });
       t.createDiv({ cls: 'gq-hit-sub', text: m.note });
       if (lt && LT_FIRST[w.word]) { const n = LT_FIRST[w.word]; t.createDiv({ cls: 'gq-hit-sub gq-close-lt', text: n <= lt.lt_track ? `Heard in Language Transfer, track ${n}` : `Language Transfer track ${n}` }); }
+      // One clear button, the same as on a translated word: Word card. Touching the word does the same. Word web is on the card.
       t.addClass('gq-open'); t.onclick = () => onCard(w);
-      const g = row.createEl('button', { text: 'Word web', cls: 'gq-mini' }); g.onclick = e => { e.stopPropagation(); onWeb(w); };
+      const g = row.createEl('button', { text: 'Word card', cls: 'gq-mini' }); g.onclick = e => { e.stopPropagation(); onCard(w); };
     }
   }
   // Close words for what the student typed: an English word or description ("think about my trip"), a Greek word, or a Greek sentence.
@@ -2370,7 +2412,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     return out;
   }
   // A translation for a word that is not in the 1,500, drawn into box. Used by Look up and by the Words search.
-  bonusShow(box, q, tr, save, onWeb) {
+  bonusShow(box, q, tr, save, onCard) {
     if (!tr) {
       box.createDiv({ cls: 'gq-hit-sub', text: 'Could not translate right now (are you online?). It is saved to Words I looked up, and the Greek is added the next time you are online.' });
       if (save) this.logLookup(q, null, null);
@@ -2385,7 +2427,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     t.createDiv({ cls: 'gq-hit-sub', text: inList ? (this.isKids ? 'It is one of your words.' : `It is #${inList.rank} of the 1,500.`) : 'Bonus word. It goes in Words I looked up.' });
     const btns = box.createDiv('gq-btns');
     const h = btns.createEl('button', { text: 'Hear it' }); h.onclick = () => say(gr);
-    if (inList) { const g = btns.createEl('button', { text: 'Word card' }); g.onclick = () => { this.logLookup(q, inList); onWeb(inList); }; }
+    if (inList) { const g = btns.createEl('button', { text: 'Word card' }); g.onclick = () => { this.logLookup(q, inList); onCard(inList); }; }
     if (save) this.logLookup(q, inList || null, inList ? null : tr);
     return inList;
   }
@@ -2437,7 +2479,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     // Copy the message first: some apps drop the text when a video is attached, so it can be pasted as a caption.
     try { navigator.clipboard.writeText(text); } catch (e) {}
     if (mobile && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], text }); new Notice('If the message is missing in GroupMe, paste it: it is copied.', 8000); return true; }
+      try { await navigator.share({ files: [file], text }); new Notice('If the message is missing in the chat, paste it: it is copied.', 8000); return true; }
       catch (e) { if (e && e.name === 'AbortError') return false; }
     }
     if (mobile && !window.GQW) {
@@ -2527,7 +2569,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
   async shareQuestion(text) {
     const mobile = document.body.classList.contains('is-mobile') || /Android|iPhone|iPad/.test(navigator.userAgent);
     if (mobile && navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
-    try { await navigator.clipboard.writeText(text); new Notice('Copied. Open GroupMe and paste it into the class group.', 8000); }
+    try { await navigator.clipboard.writeText(text); new Notice('Copied. Open your class chat and paste it.', 8000); }
     catch (e) { new Notice('Could not copy. Select the text and copy it by hand.'); }
   }
   async feedback() {
@@ -4321,10 +4363,10 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       go.onclick = () => {
         go.remove(); alt.remove(); let words = 0, interim = '', on = true, rec = null, blocked = false; const t0 = Date.now(); const cnt = t => String(t).trim().split(/\s+/).filter(Boolean).length;
         const paint = () => { const left = Math.max(0, 60 - Math.floor((Date.now() - t0) / 1000)); clock.setText(`0:${String(left).padStart(2, '0')}`); live.setText(`${words + cnt(interim)} words`); };
-        const run = () => { if (!on) return; try { rec = new R(); } catch (e) { return; } rec.lang = 'el-GR'; rec.continuous = true; rec.interimResults = true;
+        const run = () => { if (!on) { gqMic = 0; return; } gqMic = 1; gqLoud(false); try { rec = new R(); } catch (e) { return; } rec.lang = 'el-GR'; rec.continuous = true; rec.interimResults = true;
           rec.onresult = e => { interim = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) words += cnt(t); else interim = t; } paint(); };
           rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { on = false; blocked = true; this.lsSet('sroff', 1); } };
-          rec.onend = () => { if (on && Date.now() - t0 < 60000) setTimeout(run, 80); };
+          rec.onend = () => { if (on && Date.now() - t0 < 60000) setTimeout(run, 80); else gqMic = 0; };
           try { rec.start(); } catch (e) {} };
         try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {}
         run(); const tick = setInterval(() => { if (blocked) { clearInterval(tick); clearTimeout(stop); kb('The microphone is blocked for this site, so use the keyboard\'s: tap the box, then its mic, and talk.'); return; } paint(); }, 250);
@@ -4491,7 +4533,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     });
     // The six forms for the pattern view; with a second verb (μπορώ να πάω) both change, so both are shown.
     const nf = v.w[o1][3];
-    return { verb, forms: v.f.map((f, k) => nf && nf[k] ? f + ' να ' + nf[k] : f), rounds };
+    return { verb, forms: v.f.map((f, k) => nf && nf[k] ? f + ' να ' + nf[k] : f), also: nf ? [] : verbAlts(v.f).map(a => a.show[0] || ''), rounds };
   }
   // Drill this verb, from its word card: the same pattern drill as the Say it step, for the verb the student chose. A new set of rounds each time.
   async drillVerb(verb) {
@@ -4544,7 +4586,9 @@ module.exports = class GreekquentStudentLayout extends Plugin {
         // Two columns, one person then many; with a second verb the forms are long, so one column in the usual order.
         const wide = o.drill.forms.some(f => / να /.test(f)), fg = top.createDiv({ cls: 'gq-cv-forms' + (wide ? ' is-wide' : ''), attr: { 'aria-label': 'The verb with each person' } });
         const PN = ['I', 'you', 'he, she', 'we', 'you all', 'they'];
-        (wide ? [0, 1, 2, 3, 4, 5] : [0, 3, 1, 4, 2, 5]).forEach(k => { const en = PN[k]; const f = o.drill.forms[k]; if (!f) return; const c = fg.createDiv({ cls: 'gq-cv-form gq-say', attr: { role: 'button' } }); c.createDiv({ cls: 'gq-cv-formg', text: f, attr: { lang: 'el' } }); c.createDiv({ cls: 'gq-cv-forme', text: en }); c.onclick = () => say(f); });
+        (wide ? [0, 1, 2, 3, 4, 5] : [0, 3, 1, 4, 2, 5]).forEach(k => { const en = PN[k]; const f = o.drill.forms[k]; if (!f) return; const c = fg.createDiv({ cls: 'gq-cv-form gq-say', attr: { role: 'button' } }); c.createDiv({ cls: 'gq-cv-formg', text: f, attr: { lang: 'el' } }); c.createDiv({ cls: 'gq-cv-forme', text: en }); const al = (o.drill.also || [])[k];
+          // Touch a form to hear it. If everyday Greek has a second version (έχουνε), it shows then, under the form, and can be touched too.
+          c.onclick = () => { say(f); if (al && !c.querySelector('.gq-cv-also')) { const a = c.querySelector('.gq-cv-formg').createDiv({ cls: 'gq-cv-also' }); a.appendText('also '); const g = a.createSpan({ text: al, attr: { lang: 'el' } }); a.onclick = e => { e.stopPropagation(); say(al); }; } }; });
         if (tapped && canHear) say(r.gr);
         this.hearBtn(row, r.gr, 'Hear it');
         const nx = row.createEl('button', { text: at + 1 >= L.length ? o.doneLabel : 'Next \u203a', cls: 'mod-cta' }); nx.onclick = () => { tapped = true; at++; save(); show(); };
@@ -5198,7 +5242,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     const play = row.createEl('button', { text: 'Sing the hello song', cls: 'mod-cta' });
     const slow = row.createEl('button', { text: 'Slower', cls: 'gq-mini' });
     const words = row.createEl('button', { text: 'Hear the words', cls: 'gq-mini' });
-    c.createDiv({ cls: 'gq-hint', text: 'No sound? Turn the phone volume up and check it is not on silent.' });
+    c.createDiv({ cls: 'gq-hint', text: 'No sound? Turn the phone volume up.' });
     const stop = () => { if (this.songStop) { this.songStop(); this.songStop = null; } };
     const run = async bpm => {
       stop();
@@ -5470,7 +5514,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       let n = this.letterSet; if (!n) { const i = LETTER_SETS.findIndex((x, k) => !done.includes(k + 1)); n = i < 0 ? 1 : i + 1; }
       const h = c.createDiv('gq-thead'); h.createEl('strong', { text: 'Letters and sounds' });
       h.createSpan({ cls: 'gq-hint', text: done.length >= all ? '  · all 24 letters done' : `  · set ${n} of ${all}` });
-      c.createDiv({ cls: 'gq-hint', text: 'Drag each letter onto its sound.' });
+      c.createDiv({ cls: 'gq-hint', text: 'Tap a letter to hear its name. Drag it onto its sound.' });
       LETTER_SETS.forEach((x, i) => { if (i + 1 !== n) this.addMore(c, [`Set ${i + 1}: ${x.map(y => y.l).join(' ')}` + (done.includes(i + 1) ? ' (done)' : ''), () => { this.letterSet = i + 1; draw(); }]); });
       const set = LETTER_SETS[n - 1], miss = new Map(); let left = set.length, sel = null;
       const bank = c.createDiv('gq-abc-bank'), grid = c.createDiv('gq-abc-grid');
@@ -5479,16 +5523,15 @@ module.exports = class GreekquentStudentLayout extends Plugin {
         k.createDiv({ cls: 'gq-abc-slot', attr: { lang: 'el' } });
         const t = k.createDiv('gq-abc-txt'); const tb = t.createDiv('gq-abc-top'); // English cue word, not a bare Latin letter (p looks like ρ, n like η, v like ν).
         tb.createEl('b', { text: x.h.replace(/^like /, '') }); tb.createSpan({ cls: 'gq-abc-hear', text: 'Hear' });
-        const act = () => { if (sel && !k.hasClass('is-ok')) { const s0 = sel; sel = null; s0.removeClass('is-sel'); match(s0, k); } else say(x.say); };
+        const act = () => { if (sel && !k.hasClass('is-ok')) { const s0 = sel; sel = null; s0.removeClass('is-sel'); match(s0, k); } else say(gqLSay(x)); };
         k.onclick = act; k.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } };
         return k;
       });
       const match = (tile, k) => {
         const x = tile.gqL;
         if (k.gqL === x) {
-          k.addClass('is-ok'); k.querySelector('.gq-abc-slot').setText(x.l); k.createDiv({ cls: 'gq-abc-word', text: `${x.w} · ${x.en}`, attr: { lang: 'el' } });
-          tile.addClass('gq-used'); say(x.say); if (!miss.get(x.l)) this.moAdd('recall', 'γράμμα:' + x.l);
-          const sw = k.createDiv('gq-abc-say'); this.sayIt(sw, x.w, 'said:' + x.w, `Say ${x.w}`); sw.onclick = e => e.stopPropagation();
+          k.addClass('is-ok'); k.querySelector('.gq-abc-slot').setText(x.l); if (gqLName(x.l)) k.createDiv({ cls: 'gq-abc-word gq-abc-lname', text: gqLName(x.l), attr: { lang: 'el' } });
+          tile.addClass('gq-used'); say(gqLSay(x)); if (!miss.get(x.l)) this.moAdd('recall', 'γράμμα:' + x.l);
           if (--left === 0) finish();
         } else {
           miss.set(x.l, (miss.get(x.l) || 0) + 1); k.addClass('is-no'); tile.addClass('is-no'); setTimeout(() => { k.removeClass('is-no'); tile.removeClass('is-no'); }, 500);
@@ -5503,7 +5546,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
         b.onpointermove = e => { if (id !== e.pointerId) return; const dx = e.clientX - sx, dy = e.clientY - sy; if (!drag && Math.hypot(dx, dy) > 8) { drag = true; b.addClass('gq-drag'); } if (drag) b.style.transform = `translate(${dx}px, ${dy}px)`; };
         b.onpointerup = e => {
           if (id !== e.pointerId) return; id = null;
-          if (!drag) { if (sel === b) { sel = null; b.removeClass('is-sel'); return; } if (sel) sel.removeClass('is-sel'); sel = b; b.addClass('is-sel'); return; }
+          if (!drag) { if (sel === b) { sel = null; b.removeClass('is-sel'); return; } if (sel) sel.removeClass('is-sel'); sel = b; b.addClass('is-sel'); say(gqLSay(b.gqL)); return; }
           drag = false; b.removeClass('gq-drag'); b.style.transform = '';
           const k = cards.find(q => { if (q.hasClass('is-ok')) return false; const r = q.getBoundingClientRect(); return e.clientX >= r.left - 6 && e.clientX <= r.right + 6 && e.clientY >= r.top - 6 && e.clientY <= r.bottom + 6; });
           if (k) { if (sel) { sel.removeClass('is-sel'); sel = null; } match(b, k); }
@@ -5517,7 +5560,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
         const step = () => {
           c.querySelectorAll('.is-demo').forEach(q => q.removeClass('is-demo')); if (i >= set.length) return;
           const x = set[i++], t = tiles.find(q => q.gqL === x), k = cards.find(q => q.gqL === x);
-          if (t) t.addClass('is-demo'); if (k) k.addClass('is-demo'); say(x.say); this.abcDemo = setTimeout(step, 2200);
+          if (t) t.addClass('is-demo'); if (k) k.addClass('is-demo'); say(gqLSay(x)); this.abcDemo = setTimeout(step, 2200);
         };
         step();
       };
@@ -5746,16 +5789,52 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     const dir = MY_WORK.slice(0, -1); if (!this.app.vault.getAbstractFileByPath(dir) && !(await this.app.vault.adapter.exists(dir))) { try { await this.app.vault.createFolder(dir); } catch (e) {} }
     const f = this.app.vault.getAbstractFileByPath(path); if (f) await this.app.vault.modify(f, text); else await this.app.vault.create(path, text);
   }
+  // Teacher: which classes this teacher has. One or more of Kids, Beginners, Intermediate; kept on the device.
+  // Each class keeps its own run sheet, its own plans (K06, L06, I06) and its own students, so nothing is mixed up.
+  teach() { const v = this.lsGet('teach', null); return Array.isArray(v) ? TEACH.map(x => x[0]).filter(k => v.includes(k)) : []; }
+  teachFile(k, n, student) {
+    const pre = TEACH_PRE[k] + String(n).padStart(2, '0') + ' ', re = student ? /-student$/ : /-teacher$/;
+    return this.app.vault.getMarkdownFiles().find(x => x.path.startsWith('Scripts/') && x.basename.startsWith(pre) && re.test(x.basename));
+  }
+  async teachCard(box, L) {
+    const g = this.teach(), c = box.createDiv('gq-tcard gq-teach'), h = c.createDiv('gq-thead');
+    const choosing = !g.length || this.teachOpen;
+    h.createEl('strong', { text: !g.length ? 'Which classes do you teach?' : L ? (L.now === false ? 'Next class' : 'This week') + ` \u00b7 Lesson ${L.n}` : 'My classes' });
+    if (choosing) {
+      c.createDiv({ cls: 'gq-hint', text: g.length ? 'Tap to add or take away a class.' : 'Tap one, or more than one. You can change it here later.' });
+      const r = c.createDiv('gq-row gq-teach-pick');
+      for (const [k, label] of TEACH) {
+        const on = g.includes(k), b = r.createEl('button', { text: label, cls: 'gq-teach-chip' + (on ? ' is-on' : ''), attr: { 'aria-pressed': on ? 'true' : 'false' } });
+        b.onclick = () => { const cur = this.teach(); this.lsSet('teach', on ? cur.filter(x => x !== k) : [...cur, k]); this.teachOpen = true; this.paintClass(); };
+      }
+    }
+    for (const k of g) {
+      const f = L ? this.teachFile(k, L.n) : null, sf = L ? this.teachFile(k, L.n, true) : null; if (!f && !sf) continue;
+      const row = c.createDiv('gq-teach-row gq-teach-' + k), tx = row.createDiv('gq-teach-tx');
+      tx.createDiv({ cls: 'gq-teach-g', text: TEACH_NAME[k] });
+      tx.createDiv({ cls: 'gq-teach-t', text: (f || sf).basename.replace(/-(student|teacher)$/, '').replace(/^[LIK]\d+\s*/, '') });
+      const br = row.createDiv('gq-row');
+      if (f) { const b = br.createEl('button', { text: 'Run sheet', cls: 'mod-cta' }); b.onclick = () => { this.classSeen(); this.openNote(f.path); }; }
+      if (sf) { const b = br.createEl('button', { text: k === 'kid' ? 'Kid page' : 'Student page' }); b.onclick = () => { this.classSeen(); this.openNote(sf.path); }; }
+    }
+    const r = c.createDiv('gq-row gq-teach-foot');
+    if (choosing && g.length) { const d = r.createEl('button', { text: 'Done', cls: 'mod-cta' }); d.onclick = () => { this.teachOpen = false; this.paintClass(); }; }
+    const mc = r.createEl('button', { text: 'My class' }); mc.onclick = () => this.openNote('Teacher/25 My class.md');
+    const cg = r.createEl('button', { text: 'Classroom Greek' }); cg.onclick = () => { this.classSeen(); this.popPhrases(); };
+    if (L && L.f && g.includes('beginner')) { const pairs = this.rallyPairs(await this.app.vault.cachedRead(L.f)); if (pairs.length) { const ra = r.createEl('button', { text: 'Rally' }); ra.onclick = () => this.classSeen() && this.popRally(L.n, pairs); } }
+    if (g.length && !choosing) { const a = c.createEl('a', { text: 'Change my classes', href: '#', cls: 'gq-quiet-link gq-teach-change' }); a.onclick = e => { e.preventDefault(); this.teachOpen = true; this.paintClass(); }; }
+  }
   classParse(t) {
     const out = []; let cur = null;
     for (const ln of String(t || '').split('\n')) {
       const h = ln.match(/^## (.+)$/); if (h) { cur = { name: h[1].trim(), notes: [] }; out.push(cur); continue; }
+      const gm = cur && ln.match(/^class: (kid|beginner|intermediate)$/); if (gm) { cur.group = gm[1]; continue; }
       const n = cur && ln.match(/^- (\d{4}-\d{2}-\d{2}): (.*)$/); if (n) cur.notes.push({ d: n[1], t: n[2] });
     }
     return out;
   }
   async classSave(list) {
-    const body = list.map(s => `## ${s.name}\n` + s.notes.map(n => `- ${n.d}: ${n.t}`).join('\n')).join('\n\n');
+    const body = list.map(s => `## ${s.name}\n` + (s.group ? `class: ${s.group}\n` : '') + s.notes.map(n => `- ${n.d}: ${n.t}`).join('\n')).join('\n\n');
     await this.noteWrite(CLASS_FILE, '# My class\n\nYour students and your notes on each one. This note stays on this device. Save a copy of my work includes it.\n\n' + body + '\n');
   }
   planParse(t) {
@@ -5773,7 +5852,12 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     const save = async () => { await this.classSave(list); this.classPage(el); };
     box.createDiv({ cls: 'gq-class-h', text: 'My students' });
     if (!list.length) box.createDiv({ cls: 'gq-hint', text: 'No students yet. Add the first name below.' });
-    for (const s of list) {
+    // A teacher with more than one class sees the students under each class. With one class, it is one plain list.
+    const tg = this.teach(), multi = tg.length > 1 || list.some(s => s.group && tg.length && !tg.includes(s.group));
+    const sets = !multi ? [['', list]] : [...TEACH.map(x => x[0]).filter(k => tg.includes(k) || list.some(s => s.group === k)).map(k => [k, list.filter(s => s.group === k)]), ['none', list.filter(s => !s.group)]];
+    for (const [gk, ss] of sets) {
+     if (multi && (gk !== 'none' || ss.length)) { box.createDiv({ cls: 'gq-class-g', text: gk === 'none' ? 'No class yet' : `${TEACH_NAME[gk]} \u00b7 ${ss.length}` }); if (!ss.length) box.createDiv({ cls: 'gq-hint', text: 'No students in this class yet.' }); }
+     for (const s of ss) {
       const d = box.createEl('details', { cls: 'gq-class-s' }); if (this.classOpen === s.name) d.open = true;
       d.addEventListener('toggle', () => { if (d.open) this.classOpen = s.name; else if (this.classOpen === s.name) this.classOpen = ''; });
       const sm = d.createEl('summary'); sm.createEl('strong', { text: s.name });
@@ -5788,12 +5872,19 @@ module.exports = class GreekquentStudentLayout extends Plugin {
         const x = r.createEl('button', { text: '\u00d7', cls: 'gq-class-x', attr: { 'aria-label': 'Remove this note' } });
         x.onclick = () => { if (x.dataset.sure) { s.notes.splice(i, 1); save(); } else { x.dataset.sure = '1'; x.setText('Remove?'); setTimeout(() => { if (x.isConnected) { delete x.dataset.sure; x.setText('\u00d7'); } }, 3000); } };
       });
+      if (multi) {
+        const mv = d.createDiv('gq-row gq-class-move'); mv.createSpan({ cls: 'gq-hint', text: 'Class:' });
+        for (const k of TEACH.map(x => x[0]).filter(k => tg.includes(k) || s.group === k)) { const b = mv.createEl('button', { text: TEACH_NAME[k], cls: 'gq-teach-chip gq-mini' + (s.group === k ? ' is-on' : ''), attr: { 'aria-pressed': s.group === k ? 'true' : 'false' } }); b.onclick = () => { if (s.group === k) return; s.group = k; this.classOpen = s.name; save(); }; }
+      }
       const rm = d.createEl('button', { text: `Remove ${s.name}`, cls: 'gq-ghost gq-class-rm' });
       rm.onclick = () => { if (rm.dataset.sure) { list.splice(list.indexOf(s), 1); save(); } else { rm.dataset.sure = '1'; rm.setText(`Tap again to remove ${s.name} and ${s.notes.length === 1 ? 'the note' : 'all ' + s.notes.length + ' notes'}`); setTimeout(() => { if (rm.isConnected) { delete rm.dataset.sure; rm.setText(`Remove ${s.name}`); } }, 4000); } };
+     }
     }
     const f = box.createDiv('gq-class-add'), nm = f.createEl('input', { type: 'text', attr: { placeholder: 'Student name', autocomplete: 'off', 'aria-label': 'Student name' } });
+    let sel = null;
+    if (tg.length > 1) { sel = f.createEl('select', { attr: { 'aria-label': 'Class for the new student' } }); for (const k of tg) sel.createEl('option', { text: TEACH_NAME[k], attr: { value: k } }); sel.value = tg.includes(this.classGroup) ? this.classGroup : tg[0]; sel.onchange = () => { this.classGroup = sel.value; }; f.addClass('has-sel'); }
     const ab = f.createEl('button', { text: 'Add student', cls: list.length ? 'gq-mini' : 'mod-cta' }), msg = box.createDiv('gq-hint');
-    const addS = () => { const n = nm.value.replace(/[#\n]/g, ' ').replace(/\s+/g, ' ').trim(); if (!n) { nm.focus(); return; } if (list.some(x => x.name.toLowerCase() === n.toLowerCase())) { msg.setText(`${n} is already on the list.`); return; } list.push({ name: n, notes: [] }); list.sort((a, b) => a.name.localeCompare(b.name)); this.classOpen = n; save(); };
+    const addS = () => { const n = nm.value.replace(/[#\n]/g, ' ').replace(/\s+/g, ' ').trim(); if (!n) { nm.focus(); return; } if (list.some(x => x.name.toLowerCase() === n.toLowerCase())) { msg.setText(`${n} is already on the list.`); return; } list.push({ name: n, notes: [], group: sel ? sel.value : (tg[0] || '') }); list.sort((a, b) => a.name.localeCompare(b.name)); this.classOpen = n; save(); };
     ab.onclick = addS; nm.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addS(); } });
     // The plans written on the run sheets, gathered in one list.
     const plans = this.planParse(await this.noteRead(PLAN_FILE)), keys = Object.keys(plans).sort();
@@ -5801,7 +5892,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     if (!keys.length) box.createDiv({ cls: 'gq-hint', text: 'None yet. Open a lesson\u2019s run sheet and write in My plan at the top.' });
     for (const k of keys) {
       const file = this.app.vault.getMarkdownFiles().find(x => x.path.startsWith('Scripts/') && x.basename.startsWith(k + ' ') && /-teacher$/.test(x.basename));
-      const b = box.createEl('button', { cls: 'gq-class-plan' }); b.createEl('strong', { text: file ? file.basename.replace(/-teacher$/, '') : k }); b.createSpan({ cls: 'gq-hint', text: plans[k].split('\n')[0].slice(0, 90) });
+      const b = box.createEl('button', { cls: 'gq-class-plan' }); b.createEl('strong', { text: `${TEACH_NAME[TEACH_KEY[k[0]]]} \u00b7 Lesson ${+k.slice(1)}${file ? ': ' + file.basename.replace(/-teacher$/, '').replace(/^[LIK]\d+\s*/, '') : ''}` }); b.createSpan({ cls: 'gq-hint', text: plans[k].split('\n')[0].slice(0, 90) });
       if (file) b.onclick = () => this.openNote(file.path); else b.disabled = true;
     }
   }
@@ -6196,14 +6287,15 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     const ex = l => { const w = [...ws].find(x => foldG(x.word).includes(l)); return w ? w.word : ''; };
     const steps = [{ label: 'Letters', build: (el, api) => {
-      el.addClass('gq-quiz'); el.createDiv({ cls: 'gq-hint', text: 'New letters. Tap one to hear it in a word you know.' });
+      el.addClass('gq-quiz'); el.createDiv({ cls: 'gq-hint', text: 'New letters. Tap one to hear its name.' });
       const g = el.createDiv('gq-lt-letters');
       for (const l of set[0]) {
         const L = LETTERS.find(x => x.l === l), p = LT_PAIR[l], w = ex(l), b = g.createEl('button', { cls: 'gq-lt-letter' });
         b.createDiv({ cls: 'gq-lt-l', text: l, attr: { lang: 'el' } });
         b.createDiv({ cls: 'gq-hint', text: L ? `${L.s}, ${L.h}` : p ? `${p[0]}, ${p[1]}` : '' });
+        const nm = gqLName(l); if (nm) b.createDiv({ cls: 'gq-hint gq-lt-nm', text: nm, attr: { lang: 'el' } });
         if (w) b.createDiv({ cls: 'gq-hint', text: w, attr: { lang: 'el' } });
-        b.onclick = () => { if (w) say(w); };
+        b.onclick = () => { const t = gqLSp(l) || w; if (t) say(t); };
       }
       el.createDiv({ cls: 'gq-hint', text: 'The accent mark shows the beat you already hear: μένω.' });
       const r = el.createDiv('gq-row'); const go = r.createEl('button', { text: 'Start the words', cls: 'mod-cta' }); go.onclick = () => api.next();
@@ -6299,7 +6391,6 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       { gr: 'Δεν ξέρω τι θέλει.', ok: 'I don\u2019t know what he wants.', no: ['I know what he wants.', 'He doesn\u2019t want to know.'], k: 'read' }
     ], sc = { ear: 0, read: 0 };
     el.empty(); const box = el.createDiv('gq-today gq-open'), c = box.createDiv('gq-tcard gq-open-card');
-    c.createDiv({ cls: 'gq-pop-big', text: 'Πάμε.', attr: { lang: 'el' } });
     const sub = c.createDiv({ cls: 'gq-hint', text: 'Hear it, then guess what it means. No wrong answers yet.' });
     const area = c.createDiv('gq-open-area'), dots = c.createDiv({ cls: 'gq-open-dots', attr: { 'aria-hidden': 'true' } });
     R.forEach(() => dots.createSpan('gq-open-dot'));
@@ -6844,7 +6935,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
         this.wvTrT = setTimeout(async () => {
           const tr = await this.translate(qq); if (st.q !== qq || !bx.isConnected) return;
           bx.empty(); if (rows.length) bx.createDiv({ cls: 'gq-hit-sub', text: 'Outside the 1,500:' });
-          const inList = this.bonusShow(bx, qq, tr, false, w => this.openGraph(w.path));
+          const inList = this.bonusShow(bx, qq, tr, false, w => this.openCard(w));
           this.wvTr = { q: qq, tr, inList };
           if (rows.length && page.length) bx.createDiv({ cls: 'gq-hit-sub', text: 'In the 1,500:' });
         }, 500);
@@ -7018,7 +7109,8 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     if (!this.classAuto) { this.classAuto = true; this.classWake(true); }
     box.createEl('h2', { text: 'Class' });
     const L = await this.classLesson(), pt = this.together();
-    const c = box.createDiv('gq-tcard gq-class'), h = c.createDiv('gq-thead');
+    if (this.isTeacher) await this.teachCard(box, L);
+    const c = (this.isTeacher ? createDiv() : box).createDiv('gq-tcard gq-class'), h = c.createDiv('gq-thead');
     if (!L) h.createEl('strong', { text: this.isKids ? 'This week' : 'The year is finished.' });
     else {
       h.createEl('strong', { text: (L.now === false ? 'Next class' : 'This week') + ` · Lesson ${L.n}` });

@@ -371,7 +371,7 @@ window.GQ_KIDS=[[1, "Mystery bag", [17, 313, 546, 632, 738]], [2, "Teddy's tea p
     r.onerror = e => done('err', e.error || 'error');
     r.onend = () => done('ok', alts || []);
     // Start inside the tap: iPhones refuse a microphone started later.
-    try { r.start(); } catch (e) { done('err', 'busy'); }
+    window.gqMic = Date.now() + 9000; try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) {} try { r.start(); } catch (e) { done('err', 'busy'); }
   };
 
   function openQuiz(n) {

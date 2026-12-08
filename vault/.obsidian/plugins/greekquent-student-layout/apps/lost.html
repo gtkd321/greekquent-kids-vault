@@ -419,7 +419,7 @@ details summary{font-weight:700;cursor:pointer;min-height:28px;list-style-positi
     };
     rec.onerror = () => { stopMic(); $('#micT').textContent = 'No mic here. Tap an answer.'; };
     rec.onend = () => { if (rec) stopMic(); };
-    try { rec.start(); } catch (e) { stopMic(); }
+    window.gqMic = Date.now() + 9000; try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) {} try { rec.start(); } catch (e) { stopMic(); }
   };
 
   $('#hear').onclick = () => say(G.say || '');

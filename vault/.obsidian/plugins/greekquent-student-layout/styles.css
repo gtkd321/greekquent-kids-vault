@@ -1295,3 +1295,39 @@ button.gq-daystep.is-skip.is-look { color: var(--text-normal); }
 
 /* A quiet place: swap a speaking or listening question for a silent one */
 .gq-quiet-link { display: block; text-align: center; margin-top: 14px; padding: 8px 0; font-size: 13px; color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Teacher: which classes I teach. Each class has its own row, so Kids and adults are never one list. */
+.gq-teach-row { display: flex; flex-direction: column; gap: 6px; padding: 12px 0 10px; border-top: 1px solid var(--background-modifier-border); }
+.gq-teach-g { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+.gq-teach-t { font-size: 1.05em; font-weight: 600; line-height: 1.25; }
+.gq-teach-foot { padding-top: 10px; border-top: 1px solid var(--background-modifier-border); margin-top: 2px; }
+button.gq-teach-chip { min-height: 44px; border-radius: 999px; padding: 6px 16px; }
+button.gq-teach-chip.gq-mini { min-height: 36px; padding: 4px 12px; }
+button.gq-teach-chip.is-on { background: var(--interactive-accent); color: var(--text-on-accent); border-color: transparent; }
+.gq-teach-change { text-align: left; margin-top: 6px; }
+.gq-class-g { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); margin-top: 12px; }
+.gq-class-move { align-items: center; margin: 4px 0 2px; }
+.gq-class-add.has-sel { flex-wrap: wrap; }
+.gq-class-add select { min-height: 44px; font-size: 16px; }
+
+/* The other everyday version of a verb form, shown only after the form is touched */
+.gq-cv-also { font-weight: 400; font-size: 0.82em; color: var(--text-muted); margin-top: 1px; }
+.gq-cv-also span { color: var(--text-normal); border-bottom: 1px dotted var(--text-faint); }
+
+/* Small charts inside a callout on a word card (the article chart): words never break in the middle, and the row labels stay narrow */
+.callout table td, .callout table th { overflow-wrap: normal; word-break: keep-all; padding: 6px 6px; vertical-align: top; }
+.callout table td:first-child { font-size: 0.8em; color: var(--text-muted); width: 4.6em; }
+.callout table td:first-child strong { color: var(--text-normal); font-size: 1.15em; }
+.callout table td:not(:first-child) { white-space: nowrap; }
+.callout ruby.gq-pr { white-space: nowrap; }
+
+/* Word web: how to say each word, under it (follows the Phonetics switch) */
+.gq-ww-node text.gq-ww-ph { font-size: 11px; font-weight: 400; fill: var(--text-muted); stroke-width: 4px; }
+.gq-ww-node.is-center text.gq-ww-ph { font-size: 12px; font-weight: 400; transform: translateY(4px); }
+body.gq-ph-off .gq-ww-ph { display: none; }
+
+/* Phonetics inside buttons and chips keep the button's own color, so they read on a dark or selected button */
+button rt.gq-prt, [role="button"] rt.gq-prt { color: inherit; opacity: .75; }
+
+.gq-abc-lname { font-weight: 700; font-size: 14px; }
+.gq-lt-nm { font-weight: 600; color: var(--text-normal); }
