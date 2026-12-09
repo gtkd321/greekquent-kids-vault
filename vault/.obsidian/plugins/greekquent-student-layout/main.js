@@ -8,7 +8,7 @@ const HIDE_RIBBON = ['graph:Open graph view', 'command-palette:Open command pale
 // Feedback goes to the teacher by text message. Change the number here if it ever changes.
 const FEEDBACK_SMS = '+18033990665';
 // © 2026 Daniel Houlis. All rights reserved. Greekquent™ and Frequent™ are trademarks of Daniel Houlis.
-const VAULT_RELEASE = '2026-12-09b';
+const VAULT_RELEASE = '2026-12-09c';
 // Weekly updates come from the teacher's GitHub repository (public, read-only for students).
 const UPDATE_BASE = 'https://raw.githubusercontent.com/gtkd321/greekquent-vault/main/';
 const MY_WORK = 'My Work/';
@@ -5102,6 +5102,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
           if (abcDue) { this.lettersCard(hold); this.abcEl = hold.lastElementChild; X.push({ id: 'abc', name: 'Letters', pos: 'pre', el: this.abcEl, auto: 0 }); }
           const wv = await this.watchStep(hold, col, wk); // The video closes the day. If today's story is already done (the card shows tomorrow's day early), it comes first instead of hiding behind it.
           if (wv) X.push({ id: 'watch', name: 'Watch', pos: this.doneToday('story') ? 'pre' : 'post', el: wv, auto: 1600 });
+          else { const pv = this.playStep(hold); if (pv) X.push({ id: 'play', name: 'Play', pos: this.doneToday('story') ? 'pre' : 'post', el: pv, auto: 0 }); }
           this.dayX = X;
         }
         if (cal) await this.storyCard(box, beats, cal, fdd >= 0 && fdow === 0, col);
@@ -5434,7 +5435,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     if (nxc) { nxc.addClass('is-slim'); delete nxc.dataset.tour; if (!nxc.querySelector('.gq-tour-line, .gq-next-back, .gq-week-line')) nxc.hide(); }
     wrap.dataset.tour = kids ? 'stack' : 'next'; this.stackOn = true; this.stackNx = st;
     const anchor = nxc || box.querySelector(':scope > .gq-knew') || box.querySelector(':scope > h2'); if (anchor) anchor.after(wrap); else box.prepend(wrap);
-    const name = c => c.dataset.kname ? c.dataset.kname : c.hasClass('gq-class-ask') ? 'Class days' : c.hasClass('gq-focus') ? 'This week' : c.hasClass('gq-watch') ? 'Watch this' : c.hasClass('gq-build') ? 'Build a sentence' : c.hasClass('gq-hear') ? 'Build what you heard' : c.hasClass('gq-cycle') ? (c.dataset.name || 'This week') : c.hasClass('gq-abc') ? (kids ? 'Letters' : 'Alphabet') : c.hasClass('gq-report') ? 'Your numbers' : c.hasClass('gq-story') ? (kids ? 'Story puzzle' : 'Today\'s story') : c.hasClass('gq-comeback') ? 'Review' : c.hasClass('gq-kscene') ? 'Listen and say' : c.hasClass('gq-ksay') ? 'Say it together' : c.hasClass('gq-kwordsc') ? 'Today\'s words' : c.hasClass('gq-kgame') ? 'The game' : c.hasClass('gq-kteach') ? 'You are the teacher' : c.hasClass('gq-kmoves') ? 'The moves' : c.hasClass('gq-fiay') ? 'Fluent in a Year' : c.hasClass('gq-mo') ? 'Πάρε φόρα' : c.hasClass('gq-song') ? 'Hello song' : c.hasClass('gq-kdone') ? 'All done' : (((c.querySelector('.gq-thead strong') || {}).textContent || 'Next').split(':')[0]);
+    const name = c => c.dataset.kname ? c.dataset.kname : c.hasClass('gq-class-ask') ? 'Class days' : c.hasClass('gq-focus') ? 'This week' : c.hasClass('gq-watch') ? 'Watch this' : c.hasClass('gq-play') ? 'Play' : c.hasClass('gq-build') ? 'Build a sentence' : c.hasClass('gq-hear') ? 'Build what you heard' : c.hasClass('gq-cycle') ? (c.dataset.name || 'This week') : c.hasClass('gq-abc') ? (kids ? 'Letters' : 'Alphabet') : c.hasClass('gq-report') ? 'Your numbers' : c.hasClass('gq-story') ? (kids ? 'Story puzzle' : 'Today\'s story') : c.hasClass('gq-comeback') ? 'Review' : c.hasClass('gq-kscene') ? 'Listen and say' : c.hasClass('gq-ksay') ? 'Say it together' : c.hasClass('gq-kwordsc') ? 'Today\'s words' : c.hasClass('gq-kgame') ? 'The game' : c.hasClass('gq-kteach') ? 'You are the teacher' : c.hasClass('gq-kmoves') ? 'The moves' : c.hasClass('gq-fiay') ? 'Fluent in a Year' : c.hasClass('gq-mo') ? 'Πάρε φόρα' : c.hasClass('gq-song') ? 'Hello song' : c.hasClass('gq-kdone') ? 'All done' : (((c.querySelector('.gq-thead strong') || {}).textContent || 'Next').split(':')[0]);
     if (!kids) {
       const tn = c => c !== done && !c.hasClass('gq-class-ask') && !c.hasClass('gq-focus') && !c.hasClass('gq-mo');
       this.useLog(list.filter(tn).map(name));
@@ -6016,8 +6017,24 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     const p = await this.watchPick(col, wk); if (!p) return null;
     this.watchCard(hold, p.v, p.ears); return hold.lastElementChild;
   }
+  // On the days without a video the day closes with a game instead, a different one each day, so no two days in a row end the same way.
+  // Every game here was already in the app; nothing new is stored but the day it was opened.
+  playStep(hold) {
+    const d = new Date(), k = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+    const G = [['Play today\u2019s scene', 'Type what you would say. The scene answers.', 'story', 'Play the scene'], ['\u0393\u03b9\u03b1\u03b3\u03b9\u03ac', 'Find the notebooks before \u03b3\u03b9\u03b1\u03b3\u03b9\u03ac feeds you.', 'giagia', 'Play'], ['\u03a3\u03c4\u03b1\u03c5\u03c1\u03cc\u03bb\u03b5\u03be\u03bf', 'A small crossword from the words you have met.', 'crossword', 'Open the crossword'], ['\u03a4\u03b9 \u03bb\u03ad\u03bc\u03b5;', 'What do we say? Pick the right thing for the moment.', 'hello', 'Play']];
+    let pos = 0; for (let j = k - (k % 7); j < k; j++) if (!this.watchDay(new Date(j * 864e5 + 432e5))) pos++;
+    const g = G[(pos + Math.floor(k / 7)) % G.length], c = hold.createDiv('gq-tcard gq-play');
+    c.createDiv('gq-thead').createEl('strong', { text: g[0], attr: /[\u0370-\u03ff]/.test(g[0]) ? { lang: 'el' } : {} });
+    if (this.doneToday('play')) { c.gqStepOnly = true; c.createDiv({ cls: 'gq-hint', text: 'Played today.' }); }
+    else c.createDiv({ cls: 'gq-hint', text: g[1] });
+    const b = c.createDiv('gq-row').createEl('button', { text: this.doneToday('play') ? 'Play again' : g[3], cls: this.doneToday('play') ? 'gq-mini' : 'mod-cta' });
+    b.onclick = async () => { this.markDone('play'); if (g[2] === 'story') { const tb = this.todayBeat, n = tb && tb.n <= SCENE_DAYS ? tb.n : await this.storyDayNow(); this.openApp('story', '#play&d=' + n); } else this.openApp(g[2]); };
+    c.gqMoreX = [['Greek videos to watch', () => this.app.workspace.openLinkText(WATCH, '', false)]];
+    return c;
+  }
   watchCard(box, v, ears) {
     const c = box.createDiv('gq-tcard gq-watch'), h = c.createDiv('gq-thead');
+    c.gqMoreX = [['More Greek videos', () => this.app.workspace.openLinkText(WATCH, '', false)]];
     h.createEl('strong', { text: 'Watch this' }); if (v.min) h.createSpan({ cls: 'gq-hint', text: `  · ${v.min} min` });
     c.createDiv({ cls: 'gq-watch-t', text: v.title }); if (v.ch) c.createDiv({ cls: 'gq-hint', text: v.ch + ' · free on YouTube' });
     if (ears) c.createDiv({ cls: 'gq-hint', text: 'Just listen. You don\u2019t need to understand it all.' });
