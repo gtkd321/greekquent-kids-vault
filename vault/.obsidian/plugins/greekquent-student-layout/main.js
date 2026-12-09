@@ -8,7 +8,7 @@ const HIDE_RIBBON = ['graph:Open graph view', 'command-palette:Open command pale
 // Feedback goes to the teacher by text message. Change the number here if it ever changes.
 const FEEDBACK_SMS = '+18033990665';
 // © 2026 Daniel Houlis. All rights reserved. Greekquent™ and Frequent™ are trademarks of Daniel Houlis.
-const VAULT_RELEASE = '2026-12-09a';
+const VAULT_RELEASE = '2026-12-09b';
 // Weekly updates come from the teacher's GitHub repository (public, read-only for students).
 const UPDATE_BASE = 'https://raw.githubusercontent.com/gtkd321/greekquent-vault/main/';
 const MY_WORK = 'My Work/';
@@ -1688,6 +1688,7 @@ class PairModal extends Modal {
   render() {
     const c = this.contentEl; c.empty();
     const v = this.data && this.data.v[this.word];
+    // One builder. A doing word gets its rows (who, what, how); anything else, or no word, gets the tray of ready-made pieces with this word's pieces first.
     if (v) this.verbView(c, v); else this.wordView(c);
     this.ownBox(c);
   }
@@ -1719,36 +1720,24 @@ class PairModal extends Modal {
     const sv = row.createEl('button', { text: 'Save to My sentences', cls: 'mod-cta' }); sv.onclick = () => this.plugin.savePair(gr, en, [this.word, it && it[2], a && a[2]].filter(Boolean), false);
   }
   wordView(c) {
-    this.titleEl.setText('Build with ' + this.word);
-    const x = this.data && this.data.x[this.word];
-    if (!x) { c.createDiv({ cls: 'gq-hint', text: 'No ready-made pieces for this word yet. Write your own below.' }); return; }
-    if (x.l.length) {
-      c.createDiv({ cls: 'gq-hint', text: 'Pick a verb to build with:' });
-      const box = c.createDiv('gq-chips');
-      for (const [verb, k, i] of x.l) {
+    this.titleEl.setText(this.word ? 'Build a sentence with ' + this.word : 'Build a sentence');
+    const x = this.word && this.data && this.data.x[this.word], lead = [];
+    if (x && x.l.length) {
+      const row = c.createDiv('gq-prow'); row.createDiv({ cls: 'gq-plabel', text: 'Start from a doing word' });
+      const box = row.createDiv('gq-chips');
+      for (const [verb, k, i] of x.l.slice(0, 4)) {
         const vv = this.data.v[verb]; if (!vv) continue;
         const part = k === 'w' ? vv.w[i][0] : vv.h[i][0];
         const b = box.createEl('button', { text: `${verb} ${part}`, cls: 'gq-chip' });
         b.onclick = () => { this.word = verb; this.pre = [k, i]; this.st = null; this.render(); };
       }
     }
-    if (x.c.length) {
-      c.createDiv({ cls: 'gq-hint', text: 'Chunks: tap to hear, then save the ones you can say.' });
-      const box = c.createDiv('gq-chips');
-      for (const [g, e] of x.c) {
-        const b = box.createEl('button', { text: g, cls: 'gq-chip', attr: { 'aria-label': e } });
-        b.onclick = () => { say(g); this.picked = [g, e]; this.render(); };
-      }
-      if (this.picked) {
-        const out = c.createDiv('gq-pout'); out.createDiv({ cls: 'gq-pgr', text: this.picked[0] }); out.createDiv({ cls: 'gq-pen', text: this.picked[1] });
-        const sv = c.createDiv('gq-row').createEl('button', { text: 'Save to My sentences', cls: 'mod-cta' }); sv.onclick = () => this.plugin.savePair(this.picked[0], this.picked[1], [this.word], false);
-      }
-    }
+    if (x) for (const [g, e] of x.c) lead.push({ gr: g, en: e, words: [this.word] });
+    this.plugin.buildUI(c.createDiv('gq-build'), null, lead, this.word);
   }
   ownBox(c) {
-    const box = c.createDiv('gq-pown');
-    box.createDiv({ cls: 'gq-tsub', text: 'Write your own' });
-    box.createDiv({ cls: 'gq-hint', text: `Use ${this.word} with any words you like. Three words or more earn more.` });
+    const det = c.createEl('details', { cls: 'gq-pown' }); det.createEl('summary', { text: 'Or write your own' }); if (this.ownText) det.open = true; const box = det;
+    box.createDiv({ cls: 'gq-hint', text: 'Any words you like. Three words or more earn more.' });
     const ta = box.createEl('textarea', { attr: { rows: '2', placeholder: 'Γράψε εδώ...', autocapitalize: 'sentences', spellcheck: 'false' } }); ta.addClass('gq-input');
     if (this.ownText) ta.value = this.ownText;
     const res = box.createDiv('gq-hint');
@@ -1764,7 +1753,7 @@ class PairModal extends Modal {
     ta.oninput = check; this.plugin.wordIndex().then(check);
     const row = box.createDiv('gq-row');
     const h = row.createEl('button', { text: 'Hear it' }); h.onclick = () => ta.value.trim() && say(ta.value.trim());
-    const sv = row.createEl('button', { text: 'Save to My sentences' }); sv.onclick = () => { const t = ta.value.trim(); if (!t) { new Notice('Write a sentence first.'); return; } const ws = check(); this.plugin.savePair(t, '', [this.word].concat(ws.filter(w => w !== this.word)), true); ta.value = ''; this.ownText = ''; check(); };
+    const sv = row.createEl('button', { text: 'Save to My sentences' }); sv.onclick = () => { const t = ta.value.trim(); if (!t) { new Notice('Write a sentence first.'); return; } const ws = check(); this.plugin.savePair(t, '', [this.word].concat(ws.filter(w => w !== this.word)).filter(Boolean), true); ta.value = ''; this.ownText = ''; check(); };
   }
   onClose() { this.contentEl.empty(); }
 }
@@ -5432,7 +5421,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       // One more is the die: it picks one of six things, so there is nothing to choose.
       const d = done.createDiv('gq-row gq-pillrow').createEl('button', { text: 'One more', cls: 'gq-die-btn gq-pill-w' }); d.onclick = () => this.rollDie();
       if (this.colors().red.length + this.colors().yellow.length + this.colors().green.length) this.addMore(done, ['Quiz my words', () => this.popQuizMine()]);
-      this.addMore(done, ['Build with your words', () => this.popBuild()]);
+      this.addMore(done, ['Build a sentence', () => this.popBuild()]);
       this.addMore(done, ['Back to the start', () => again.onclick({ preventDefault() {} })]);
       this.addMore(done, ['This week\u2019s focus: ' + this.focusName(), () => this.focusPop()]);
       again = {};
@@ -5445,7 +5434,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     if (nxc) { nxc.addClass('is-slim'); delete nxc.dataset.tour; if (!nxc.querySelector('.gq-tour-line, .gq-next-back, .gq-week-line')) nxc.hide(); }
     wrap.dataset.tour = kids ? 'stack' : 'next'; this.stackOn = true; this.stackNx = st;
     const anchor = nxc || box.querySelector(':scope > .gq-knew') || box.querySelector(':scope > h2'); if (anchor) anchor.after(wrap); else box.prepend(wrap);
-    const name = c => c.dataset.kname ? c.dataset.kname : c.hasClass('gq-class-ask') ? 'Class days' : c.hasClass('gq-focus') ? 'This week' : c.hasClass('gq-watch') ? 'Watch this' : c.hasClass('gq-build') ? 'Build with your words' : c.hasClass('gq-hear') ? 'Build what you heard' : c.hasClass('gq-cycle') ? (c.dataset.name || 'This week') : c.hasClass('gq-abc') ? (kids ? 'Letters' : 'Alphabet') : c.hasClass('gq-report') ? 'Your numbers' : c.hasClass('gq-story') ? (kids ? 'Story puzzle' : 'Today\'s story') : c.hasClass('gq-comeback') ? 'Review' : c.hasClass('gq-kscene') ? 'Listen and say' : c.hasClass('gq-ksay') ? 'Say it together' : c.hasClass('gq-kwordsc') ? 'Today\'s words' : c.hasClass('gq-kgame') ? 'The game' : c.hasClass('gq-kteach') ? 'You are the teacher' : c.hasClass('gq-kmoves') ? 'The moves' : c.hasClass('gq-fiay') ? 'Fluent in a Year' : c.hasClass('gq-mo') ? 'Πάρε φόρα' : c.hasClass('gq-song') ? 'Hello song' : c.hasClass('gq-kdone') ? 'All done' : (((c.querySelector('.gq-thead strong') || {}).textContent || 'Next').split(':')[0]);
+    const name = c => c.dataset.kname ? c.dataset.kname : c.hasClass('gq-class-ask') ? 'Class days' : c.hasClass('gq-focus') ? 'This week' : c.hasClass('gq-watch') ? 'Watch this' : c.hasClass('gq-build') ? 'Build a sentence' : c.hasClass('gq-hear') ? 'Build what you heard' : c.hasClass('gq-cycle') ? (c.dataset.name || 'This week') : c.hasClass('gq-abc') ? (kids ? 'Letters' : 'Alphabet') : c.hasClass('gq-report') ? 'Your numbers' : c.hasClass('gq-story') ? (kids ? 'Story puzzle' : 'Today\'s story') : c.hasClass('gq-comeback') ? 'Review' : c.hasClass('gq-kscene') ? 'Listen and say' : c.hasClass('gq-ksay') ? 'Say it together' : c.hasClass('gq-kwordsc') ? 'Today\'s words' : c.hasClass('gq-kgame') ? 'The game' : c.hasClass('gq-kteach') ? 'You are the teacher' : c.hasClass('gq-kmoves') ? 'The moves' : c.hasClass('gq-fiay') ? 'Fluent in a Year' : c.hasClass('gq-mo') ? 'Πάρε φόρα' : c.hasClass('gq-song') ? 'Hello song' : c.hasClass('gq-kdone') ? 'All done' : (((c.querySelector('.gq-thead strong') || {}).textContent || 'Next').split(':')[0]);
     if (!kids) {
       const tn = c => c !== done && !c.hasClass('gq-class-ask') && !c.hasClass('gq-focus') && !c.hasClass('gq-mo');
       this.useLog(list.filter(tn).map(name));
@@ -5670,7 +5659,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
   // ---------- Build with your words: your own sentence from ready-made pieces, picked by your colors ----------
   // Red and yellow pieces first (those from today's scene lead), one or two pieces with a new (black) word, little words to join them. No checking:
   // every piece is already right, so the sentence is yours. Building never changes a color. Saves to My pairs.
-  async buildPieces(col, seed) {
+  async buildPieces(col, seed, lead, word) {
     const bank = await this.chunkBank(), mine = new Set([...col.red, ...col.yellow, ...col.green]);
     const rk = { red: 0, yellow: 1, green: 2, new: 3 }, hsh = x => { let h = seed >>> 0; for (const ch of x) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
     // One thread: pieces that hold a word from today's scene (or the two before it) lead, so the sentence grows out of the story.
@@ -5685,12 +5674,15 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     for (const c of [...byC('red'), ...byC('yellow'), ...byC('green')]) if (pick.length < 7 && !pick.includes(c)) add(c);
     // New (black) pieces: up to two when the new word is one the story has just brought in, otherwise one.
     const nws = byC('new'), sc = nws.filter(c => c.words.every(w => mine.has(w) || scene.has(w))).slice(0, 2); for (const c of sc.length ? sc : nws.slice(0, 1)) pick.push(c);
-    return pick.sort((a, b) => rk[a.col] - rk[b.col]);
+    const rest = pick.sort((a, b) => rk[a.col] - rk[b.col]);
+    // Opened from a word: that word's own pieces come first.
+    const first = (lead || []).concat(word ? bank.filter(c => c.words.includes(word)) : []).filter((c, i, a) => a.findIndex(x => x.gr === c.gr) === i).slice(0, 5).map(c => ({ ...c, col: this.chunkColor(c, col) }));
+    return first.concat(rest.filter(c => !first.some(f => f.gr === c.gr))).slice(0, first.length ? 10 : 99);
   }
   async buildReady(col) { const mine = col.red.length + col.yellow.length + col.green.length; if (mine < 6) return false; return (await this.buildPieces(col, 1)).filter(c => c.col !== 'new').length >= 5; }
-  async buildUI(el, done) {
+  async buildUI(el, done, lead, word) {
     const col = this.colors(); let seed = Math.floor(Date.now() / 864e5);
-    el.createDiv({ cls: 'gq-hint', text: "Put two or three pieces together into your own sentence. Today's scene and your red and yellow words come first. There is no wrong answer." });
+    el.createDiv({ cls: 'gq-hint', text: 'Tap pieces to put a sentence together. There is no wrong answer.' });
     const ans = el.createDiv({ cls: 'gq-cv-ans gq-build-ans', attr: { 'aria-label': 'Your sentence', lang: 'el' } }), en = el.createDiv('gq-hint gq-build-en');
     const tray = el.createDiv({ cls: 'gq-build-tray', attr: { lang: 'el' } }), glue = el.createDiv({ cls: 'gq-build-glue', attr: { lang: 'el' } });
     const r = el.createDiv('gq-row'), hear = r.createEl('button', { text: 'Hear it' }), save = r.createEl('button', { text: 'Save to My sentences', cls: 'mod-cta' }), more = el.createDiv('gq-hint').createEl('a', { text: 'Other pieces', href: '#' });
@@ -5698,7 +5690,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     const text = () => { let g = parts.map(p => p.gr).join(' ').replace(/\s+([,.;!?])/g, '$1'); if (!g) return ['', '']; g = cap1(g); if (!/[.;!?]$/.test(g)) g += '.'; let e = parts.map(p => p.en).join(' '); e = cap1(e); if (!/[.?!]$/.test(e)) e += '.'; return [g, e]; };
     const paint = () => { ans.empty(); parts.forEach((p, i) => { const b = ans.createEl('button', { cls: 'gq-btile', text: p.gr, attr: { lang: 'el' } }); b.onclick = () => { parts.splice(i, 1); paint(); }; }); const [g, e] = text(); en.setText(g ? e : 'Tap pieces below.'); save.disabled = parts.filter(p => !p.glue).length < 1; };
     const tile = (parent, p) => { const b = parent.createEl('button', { cls: 'gq-btile' }); if (!p.glue) b.createSpan({ cls: 'gq-dot gq-' + p.col, attr: { 'aria-label': p.col === 'new' ? 'new word' : p.col } }); b.createSpan({ cls: 'gq-btile-gr', text: p.gr, attr: { lang: 'el' } }); b.createDiv({ cls: 'gq-btile-en', text: p.en }); b.onclick = () => { say(p.gr); if (parts.length < 8) { parts.push(p); paint(); } }; };
-    const fill = async () => { tray.empty(); for (const p of await this.buildPieces(col, seed)) tile(tray, p); };
+    const fill = async () => { tray.empty(); for (const p of await this.buildPieces(col, seed, lead, word)) tile(tray, p); };
     for (const [g, e] of GLUE) tile(glue, { gr: g, en: e, glue: true, words: [] });
     hear.onclick = () => { const [g] = text(); if (g) say(g); };
     more.onclick = e => { e.preventDefault(); seed += 7; fill(); };
@@ -5708,11 +5700,11 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     paint(); await fill();
   }
   async buildCard(box) {
-    const c = box.createDiv('gq-tcard gq-build'), h = c.createDiv('gq-thead'); h.createEl('strong', { text: 'Build with your words' }); h.createSpan({ cls: 'gq-hint', text: '  · 3 min' });
+    const c = box.createDiv('gq-tcard gq-build'), h = c.createDiv('gq-thead'); h.createEl('strong', { text: 'Build a sentence' }); h.createSpan({ cls: 'gq-hint', text: '  · 3 min' });
     await this.buildUI(c, () => this.markDone('build'));
     this.focusLine(c);
   }
-  popBuild() { this.pop('Build with your words', [{ label: '', build: el => this.buildUI(el, null) }]); }
+  popBuild() { this.openPair(''); }   // one builder everywhere
   // ---------- The week's focus and the Watch this card ----------
   // One question about once a week: the day after class, or every 7 days. Skipping keeps Mix it up.
   focusNow() { const v = this.progFm().focus; return FOCI.some(f => f[0] === v) ? v : 'mix'; }
@@ -7652,7 +7644,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       const todayWords = (wk && Object.values(await this.weekDays(wk.file)).flatMap(d => d.words).map(w => w.word)) || [];
       const pd = await this.pairData();
       const pickWord = () => { const pool = todayWords.filter(w => pd.v[w] || pd.x[w]); const all = Object.keys(pd.v); const p = pool.length ? pool : all; return p[Math.floor(Math.random() * p.length)] || 'θέλω'; };
-      const pb1 = prow.createEl('button', { text: todayWords.length ? 'Build with a word from this week' : 'Build with a word' }); pb1.onclick = () => this.openPair(pickWord());
+      const pb1 = prow.createEl('button', { text: 'Build a sentence' }); pb1.onclick = () => this.openPair(pickWord());
       const pb2 = prow.createEl('button', { text: 'My sentences' }); pb2.onclick = async () => { if (!(await this.app.vault.adapter.exists(PAIRS_NOTE))) { new Notice('Save a sentence first.'); return; } this.openNote(PAIRS_NOTE); };
     const n = { green: col.green.length, yellow: col.yellow.length, red: col.red.length }; const total = words.length || 1500;
     n.new = Math.max(0, total - n.green - n.yellow - n.red);

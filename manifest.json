@@ -1,5 +1,5 @@
 {
-"release": "2026-12-09a",
+"release": "2026-12-09b",
 "files": {
 ".obsidian/app.json": {
 "sha256": "f99c0a40bb98a4cf0f067ab50a14dc1cbfe91f78ee44047941cf16595c885443",
@@ -18,8 +18,8 @@
 "size": 596
 },
 ".obsidian/plugins/greekquent-student-layout/apps/buzzer.html": {
-"sha256": "e48dcc9a4b92d4b062c41a281e37685d830e194996f0aad5a430b37fe1679f73",
-"size": 129346
+"sha256": "c843cfccf7753daef4b6e49a5161f8f35f8c80ceb6e31e75455b6c91af0577ec",
+"size": 129345
 },
 ".obsidian/plugins/greekquent-student-layout/apps/cousins.html": {
 "sha256": "a17b5e4e1005a42a536161423f2f2340c65a26ec164fad44cab05af08aa16438",
@@ -34,8 +34,8 @@
 "size": 38086
 },
 ".obsidian/plugins/greekquent-student-layout/apps/giagia.html": {
-"sha256": "67235a2833e905aa92405611d0c2edd9e537c534ee23483da69d58e76af5ae10",
-"size": 97477
+"sha256": "55997c4183871ca13bccd62e8d458c3e452bf1548ab11458bc3f1a4ea99352c4",
+"size": 97476
 },
 ".obsidian/plugins/greekquent-student-layout/apps/hello.html": {
 "sha256": "78cb523fcba56bc70c2fa3e3bb4f1ecdd2a74d10427fb5d4763c40e98c5700a5",
@@ -46,19 +46,19 @@
 "size": 39095
 },
 ".obsidian/plugins/greekquent-student-layout/apps/storylines.html": {
-"sha256": "b904a6e212828d3e0502db5ee639670fb0fded77f2fd98f7fae0a30978592514",
-"size": 272210
+"sha256": "74b783baa3e5cb5c246c1a5f14c2579c0a5b16ac64768a8bb2d3d570fac349ad",
+"size": 272209
 },
 ".obsidian/plugins/greekquent-student-layout/lines.json": {
 "sha256": "92a98ff65b8f805d404f8794cb9d3e3d2821fea528486359134e839451782b67",
 "size": 95503
 },
 ".obsidian/plugins/greekquent-student-layout/main.js": {
-"sha256": "637c662d8cd05518210882d7c5452dbdccb38cd72c9b84d33ada2dfd5b2034c5",
-"size": 792336
+"sha256": "68b6203f88ae64b05eb46c948aed9e6386f014006c663175ad2613ca23c72b44",
+"size": 792165
 },
 ".obsidian/plugins/greekquent-student-layout/manifest.json": {
-"sha256": "6103ffdfe3f7deecf0fdee292cc9783668c4aba3ced203314a0012b2a07bbf3f",
+"sha256": "f13c07a50aa7e183a8c734881f0546b537d4038cbcb336225b8daf4427f2917c",
 "size": 374
 },
 ".obsidian/plugins/greekquent-student-layout/pairs.json": {
@@ -1174,8 +1174,8 @@
 "size": 1003
 },
 "Words/να.md": {
-"sha256": "e1cad3cb3f1890064e767aa5869847a729ac98275d148b4a104a823c280bfed8",
-"size": 1944
+"sha256": "9f56ca5198b004e2742ced8cda9c8316e6bb2300e92b8b98084c9b34ff82c7c0",
+"size": 2234
 },
 "Words/ναι.md": {
 "sha256": "4be3442df6578c46a9fca65cd52176cc59f3f180a77e4253f76e23ff21e3d808",
@@ -1230,8 +1230,8 @@
 "size": 1154
 },
 "Words/ο, η, το.md": {
-"sha256": "21f0a207480346c6312caa4d3b35f24d508381cf0e7ab0bb6c89607006b1f187",
-"size": 4130
+"sha256": "370bc74924b5e0442501b5dfcb80c8c6113780c45e2c80fb42be4d2c56b64e87",
+"size": 4422
 },
 "Words/οικογένεια.md": {
 "sha256": "dd22c7be56b07a898f96e5d75cadb94da0e20eef232a498c872452c21ef4f4dc",
