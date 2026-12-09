@@ -455,16 +455,16 @@ window.GQ_STORY={"weeks":[{"n":1,"title":"What's in your bag","days":[1,2,3,4,5,
       { see: 'Ask him: "What?" (What do you have?)', help: 'what = τι', ans: ['τι'], ok: 'He says: Έχω το κινητό σου.' },
       { see: 'Έχω το κινητό ___. Whose phone is it? (yours)', help: 'your = σου', ans: ['σου'], ok: 'It is YOUR phone.' },
       { see: 'Say "No!"', help: 'no = όχι', ans: ['όχι'], ok: 'He nods slowly.' },
-      { see: 'What does his nod mean? Say "yes".', help: 'yes = ναι', ans: ['ναι'], ok: 'line' } ],
+      { see: 'What does his nod mean? Say "yes".', help: 'yes = ναι', ans: ['ναι', 'μάλιστα'], ok: 'line' } ],
       line: 'Τι έχεις; — Έχω το κινητό σου. — Όχι! — Ναι!' },
     { title: 'DAY 3 · THE TEACHER', look: 'The teacher stops at your desk. She asks something fast: Πώς σε λένε;', steps: [
-      { see: 'Too fast. Politely ask her to repeat: "Please?"', help: 'please = παρακαλώ', ans: ['παρακαλώ'], ok: 'She smiles and says it slowly: Πώς σε λένε;' },
+      { see: 'Too fast. Politely ask her to repeat: "Please?"', help: 'please = παρακαλώ', ans: ['παρακαλώ', 'ορίστε', 'συγγνώμη', 'πάλι παρακαλώ'], ok: 'She smiles and says it slowly: Πώς σε λένε;' },
       { see: 'She wants your name. Type it.', help: 'Any name works. Try Μαρία.', any: true, ok: 'She writes it on the board.' },
-      { see: 'Say "thank you".', help: 'thank you = ευχαριστώ', ans: ['ευχαριστώ'], ok: 'line' } ],
+      { see: 'Say "thank you".', help: 'thank you = ευχαριστώ', ans: ['ευχαριστώ', 'ευχαριστώ πολύ', 'σας ευχαριστώ', 'ευχαριστούμε'], ok: 'line' } ],
       line: 'Πώς σε λένε, παρακαλώ; — Μαρία. — Ευχαριστώ.' },
     { title: 'DAY 4 · THE ERRAND', look: 'The teacher needs three things from your desk: water, a book and a key.', steps: [
-      { see: 'Greet her first.', help: 'hi = γεια', ans: ['γεια'], ok: 'She waves.' },
-      { see: 'Hand them over: "Here you are."', help: 'here you are = ορίστε', ans: ['ορίστε'], ok: 'She takes the water and the book.' },
+      { see: 'Greet her first.', help: 'hi = γεια  ·  to a teacher: γεια σας', ans: ['γεια', 'γεια σας', 'γεια σου', 'χαίρετε', 'καλημέρα', 'καλημέρα σας', 'καλησπέρα', 'καλησπέρα σας'], ok: 'She waves.' },
+      { see: 'Hand them over: "Here you are."', help: 'here you are = ορίστε', ans: ['ορίστε', 'να', 'πάρτε'], ok: 'She takes the water and the book.' },
       { see: 'One thing is still in your hand. The ___ (key)', help: 'key = κλειδί', ans: ['κλειδί', 'το κλειδί'], ok: 'line' } ],
       line: 'Γεια! Ορίστε το νερό, το βιβλίο και το κλειδί.' },
     { title: 'DAY 5 · THE BAG', look: 'After class. Your bag sits on the desk. Something is missing.', steps: [
@@ -475,9 +475,9 @@ window.GQ_STORY={"weeks":[{"n":1,"title":"What's in your bag","days":[1,2,3,4,5,
       { see: 'Τι ___; (do)', help: 'I do = κάνω', ans: ['κάνω'], ok: 'line' } ],
       line: 'Στην τσάντα έχω τετράδιο και στυλό. Το κινητό; Τι κάνω;' },
     { title: 'DAY 6 · THE GREEN BAG', look: 'The boy is packing up. His green bag is open.', steps: [
-      { see: 'Say what you want: "I want my phone."', help: 'I want = θέλω', ans: ['θέλω'], ok: 'You look around the room.' },
+      { see: 'Say what you want: "I want my phone."', help: 'I want = θέλω', ans: ['θέλω', 'θα ήθελα'], ok: 'You look around the room.' },
       { see: 'Something black in his green bag. Say "I see".', help: 'I see = βλέπω', ans: ['βλέπω'], ok: 'Νομίζω ότι το βλέπω. (I think I see it.)' },
-      { see: 'Ask him: "May I?"', help: 'I can, may I = μπορώ', ans: ['μπορώ'], ok: 'line' } ],
+      { see: 'Ask him: "May I?"', help: 'I can, may I = μπορώ', ans: ['μπορώ', 'μπορώ να δω', 'επιτρέπεται'], ok: 'line' } ],
       line: 'Θέλω το κινητό μου. Νομίζω ότι το βλέπω. Μπορώ;', cliff: 'He zips the bag shut. TO BE CONTINUED ON MONDAY.' },
   ];
 
@@ -503,6 +503,7 @@ window.GQ_STORY={"weeks":[{"n":1,"title":"What's in your bag","days":[1,2,3,4,5,
         steps.push({ pre: pre.join('\n'), see: nm(l) + ': ' + blank + '\n(' + k.e + ')', help: k.e + ' = ' + k.l + (k.f.toLowerCase() !== lem.toLowerCase() ? '  ·  here: ' + k.f : ''),
           // Words that change with gender (το, μία, μεγάλη) only open the scene in the form the line needs.
           alt: [k.l, lem, ...lem.split(',').map((x) => x.trim())],
+          only: /,/.test(k.l) || (/(ος|ός|ής)$/.test(k.l) && !/^(ο|η|το|οι|τα) /.test(k.l)),
           ans: (/,/.test(k.l) || (/(ος|ός|ής)$/.test(k.l) && !/^(ο|η|το|οι|τα) /.test(k.l))) ? [k.f] : [k.f, k.l, lem, ...lem.split(',').map((x) => x.trim())], ok: j === l.k.length - 1 ? nm(l) + ': ' + l.g : 'Yes. Keep going.' });
         pre = [];
       });
@@ -529,7 +530,17 @@ window.GQ_STORY={"weeks":[{"n":1,"title":"What's in your bag","days":[1,2,3,4,5,
     while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++e > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
     return e + (a.length - i) + (b.length - j) <= 1;
   };
-  const match = (input, ans) => ans.some((a) => deacc(a) === deacc(input) || loose(a) === loose(input) || near(loose(a), loose(input)));
+  const one = (a, input) => deacc(a) === deacc(input) || loose(a) === loose(input) || near(loose(a), loose(input));
+  // Flexible input: the right word still counts inside a fuller, natural answer (γεια σας for γεια, το κλειδί for κλειδί,
+  // θέλω το κινητό μου for θέλω). Other right ways to say the same thing are listed in each step's answers.
+  const toks = (t) => deacc(t).replace(/[^\p{L}\s']/gu, ' ').split(/\s+/).filter(Boolean);
+  const inside = (a, input) => {
+    const A = toks(a), I = toks(input); if (!A.length || I.length <= A.length || I.length > A.length + 3) return false;
+    if (I.some((w) => ['δεν', 'δε', 'μην', 'μη', 'οχι'].includes(w) && !A.includes(w))) return false;   // "δεν θέλω" is not "θέλω"
+    for (let i = 0; i + A.length <= I.length; i++) if (A.every((w, j) => one(w, I[i + j]))) return true;
+    return false;
+  };
+  const match = (input, ans, only) => ans.some((a) => one(a, input) || (!only && inside(a, input)));
 
   let day = 1, step = 0, misses = 0, busy = false;
   const out = $('out');
@@ -580,7 +591,7 @@ window.GQ_STORY={"weeks":[{"n":1,"title":"What's in your bag","days":[1,2,3,4,5,
     if (['help', 'hint', 'βοηθεια'].includes(cmd)) { await type('CLUE: ' + d.steps[step].help); return; }
     if (['look', 'l', 'κοιτα'].includes(cmd)) { await type(d.look, 'look'); await prompt(d.steps[step].see); return; }
     const s = d.steps[step];
-    if (s.any || match(v, s.ans)) {
+    if (s.any || match(v, s.ans, s.only)) {
       if (!s.any) speak(s.ans[0]);
       // In Greekquent, a right word earns φόρα like any word you get right.
       if (!s.any && window.parent !== window) try { window.parent.postMessage({ gq: 'mo', w: String(s.ans[0]) }, '*'); } catch (e) {}
