@@ -33,9 +33,9 @@ A certificate, colored and signed: Μπράβο!
 
 ## Do the moves
 
-Do the move every time you say it.
+Do the move every time you say it. One hand to yourself: I. One hand to the other person: you. One hand off to the side: he or she. Two hands: more than one.
 
-- **Γεια σας!**: Big wave to the whole room.
+- **Γεια σας!**: Big wave with both hands to the whole room.
 - **Με λένε**: Hand flat on your chest.
 - **Θέλετε νερό;**: Pour from a pretend teapot.
 - **Πού είναι**: Palms up, look left and right.

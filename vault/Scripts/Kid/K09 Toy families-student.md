@@ -36,14 +36,14 @@ A handprint family tree: each person is a colored handprint with their Greek tit
 
 ## Do the moves
 
-Do the move every time you say it.
+Do the move every time you say it. One hand to yourself: I. One hand to the other person: you. One hand off to the side: he or she. Two hands: more than one.
 
 - **Αυτή είναι η μητέρα**: Hold up the mommy toy.
 - **Αυτός είναι ο πατέρας**: Hold up the daddy toy.
 - **δύο παιδιά**: Two fingers up, then pat two small heads.
-- **Έχετε γάτα;**: Sweep a hand over the whole toy family, then claws: meow.
-- **έχουμε**: Circle a hand around you and your grown-up: we.
-- **Θέλουν**: Point at the toys, then reach out: gimme.
+- **Έχετε γάτα;**: Both hands toward the whole toy family (you, more than one), then claws: meow.
+- **έχουμε**: Both hands to your chest: we.
+- **Θέλουν**: Point off to the side at the toys with both hands (they), then reach out: gimme.
 - **Μπορούμε;**: Hands together, with a please-please face.
 
 ---

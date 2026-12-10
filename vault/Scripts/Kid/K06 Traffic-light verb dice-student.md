@@ -33,7 +33,7 @@ Build the die together and let the kid draw the four pictures. The colors match 
 
 ## Do the moves
 
-Do the move every time you say it.
+Do the move every time you say it. One hand to yourself: I. One hand to the other person: you. One hand off to the side: he or she. Two hands: more than one.
 
 - **Έχω**: Hug it to your chest.
 - **Δεν θέλω**: Push it away with both hands, nose wrinkled.

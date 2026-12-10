@@ -36,7 +36,7 @@ Each object gets a picture card the kid draws and colors. The cards become his f
 
 ## Do the moves
 
-Do the move every time you say it.
+Do the move every time you say it. One hand to yourself: I. One hand to the other person: you. One hand off to the side: he or she. Two hands: more than one.
 
 - **Τι έχω;**: Shake the bag next to your ear, eyebrows up.
 - **αυτοκίνητο**: Drive a tiny car through the air: vroom.

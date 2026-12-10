@@ -50,7 +50,7 @@ The kid draws a simple map of the room and sticks a small Spider-Man sticker whe
 
 ## Do the moves
 
-Do the move every time you say it.
+Do the move every time you say it. One hand to yourself: I. One hand to the other person: you. One hand off to the side: he or she. Two hands: more than one.
 
 - **Πού είναι**: Palms up, look left and right.
 - **πάνω**: Hold one flat hand up high.

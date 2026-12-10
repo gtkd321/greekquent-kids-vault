@@ -33,7 +33,7 @@ The kite, in bright colors, with a tail of tissue paper.
 
 ## Do the moves
 
-Do the move every time you say it.
+Do the move every time you say it. One hand to yourself: I. One hand to the other person: you. One hand off to the side: he or she. Two hands: more than one.
 
 - **Τι καιρό κάνει;**: Look up at the sky, palm up.
 - **Κάνει κρύο!**: Hug yourself and shiver.

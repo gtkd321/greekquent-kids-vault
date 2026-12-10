@@ -33,7 +33,7 @@ The fortune teller, colored on the outside with drawings of each plan inside.
 
 ## Do the moves
 
-Do the move every time you say it.
+Do the move every time you say it. One hand to yourself: I. One hand to the other person: you. One hand off to the side: he or she. Two hands: more than one.
 
 - **Τι θα κάνεις**: Roll one hand forward, eyebrows up.
 - **Σαββατοκύριακο**: Stretch out, hands behind your head.

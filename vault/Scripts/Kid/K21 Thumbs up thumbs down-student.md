@@ -33,7 +33,7 @@ A like / don't-like collage: two halves of a page, with pictures cut out or draw
 
 ## Do the moves
 
-Do the move every time you say it.
+Do the move every time you say it. One hand to yourself: I. One hand to the other person: you. One hand off to the side: he or she. Two hands: more than one.
 
 - **Σου αρέσει;**: Point at the other person, eyebrows up.
 - **Μου αρέσει!**: Thumbs up, big smile.

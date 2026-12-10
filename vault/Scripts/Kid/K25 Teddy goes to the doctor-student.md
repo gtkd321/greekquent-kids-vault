@@ -34,7 +34,7 @@ A paper outline of a body where the kid puts sticker band-aids on the part that 
 
 ## Do the moves
 
-Do the move every time you say it.
+Do the move every time you say it. One hand to yourself: I. One hand to the other person: you. One hand off to the side: he or she. Two hands: more than one.
 
 - **Τι έχεις;**: Doctor face: a hand on the teddy's forehead.
 - **το κεφάλι**: Both hands on your head: ouch.

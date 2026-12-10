@@ -34,11 +34,11 @@ A sticker chart with a strong-arm picture at the top. One sticker per Μπορώ
 
 ## Do the moves
 
-Do the move every time you say it.
+Do the move every time you say it. One hand to yourself: I. One hand to the other person: you. One hand off to the side: he or she. Two hands: more than one.
 
 - **Μπορείς;**: Point at the other person, eyebrows up.
 - **Ναι, μπορώ!**: Strong arms, fists up.
-- **Μπορεί!**: Point at him and clap.
+- **Μπορεί!**: Point off to the side with one hand (he), then clap.
 - **Θέλω, αλλά δεν μπορώ!**: Reach out with both hands, then let them flop down.
 - **Μπορώ;**: Hand up, like at school.
 - **Ναι, βέβαια.**: Thumbs up.

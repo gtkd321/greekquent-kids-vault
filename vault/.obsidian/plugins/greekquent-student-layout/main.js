@@ -8,7 +8,7 @@ const HIDE_RIBBON = ['graph:Open graph view', 'command-palette:Open command pale
 // Feedback goes to the teacher by text message. Change the number here if it ever changes.
 const FEEDBACK_SMS = '+18033990665';
 // © 2026 Daniel Houlis. All rights reserved. Greekquent™ and Frequent™ are trademarks of Daniel Houlis.
-const VAULT_RELEASE = '2026-12-10d';
+const VAULT_RELEASE = '2026-12-10e';
 // Weekly updates come from the teacher's GitHub repository (public, read-only for students).
 const UPDATE_BASE = 'https://raw.githubusercontent.com/gtkd321/greekquent-vault/main/';
 const MY_WORK = 'My Work/';
@@ -479,15 +479,26 @@ const heardIt = (target, alts, word) => !!heardHow(target, alts, word);
 const spellNote = offs => offs && offs.length ? ' Close enough. It\u2019s spelled ' + offs.map(([h, r]) => r + (h && foldG(h) !== foldG(r) && !/\d/.test(h) ? ' (heard ' + h + ')' : '')).join(', ') + '.' : '';
 // Listening always ends: a hard stop after 7 seconds even when the phone never reports back (some phones and home-screen apps hang there).
 // A hang is reported as 'hang', and the caller switches that device to the keyboard microphone.
-const listenGreek = () => new Promise((res, rej) => {
+// A sentence (ok given): keeps listening through pauses, reads what is heard as it comes, stops the moment it is right,
+// after 3 seconds of quiet once something was heard, or at 11 seconds. A word keeps the short 6 second window.
+const listenGreek = ok => new Promise((res, rej) => {
   const R = SRec(); if (!R) { rej('none'); return; }
-  let r, out = null, over = false; try { r = new R(); } catch (e) { rej('none'); return; }
-  const end = (ok, v) => { if (over) return; over = true; clearTimeout(t1); clearTimeout(t2); r.onresult = r.onerror = r.onend = null; try { r.abort(); } catch (e) {} gqMic = 0; ok ? res(v) : rej(v); };
-  r.lang = 'el-GR'; r.interimResults = false; r.maxAlternatives = 5; r.continuous = false;
-  const t1 = setTimeout(() => { try { r.stop(); } catch (e) {} }, 6000);
-  const t2 = setTimeout(() => end(false, out ? 'late' : 'hang'), 8000);
-  r.onresult = e => { out = []; for (const x of e.results) for (const y of x) out.push(y.transcript); end(true, out); };
-  r.onerror = e => end(false, e.error || 'error');
+  let r, out = null, over = false, quiet = 0; try { r = new R(); } catch (e) { rej('none'); return; }
+  const end = (good, v) => { if (over) return; over = true; clearTimeout(t1); clearTimeout(t2); clearTimeout(quiet); r.onresult = r.onerror = r.onend = null; try { r.abort(); } catch (e) {} gqMic = 0; good ? res(v) : rej(v); };
+  r.lang = 'el-GR'; r.interimResults = !!ok; r.maxAlternatives = 5; r.continuous = !!ok;
+  const t1 = setTimeout(() => { try { r.stop(); } catch (e) {} }, ok ? 11000 : 6000);
+  const t2 = setTimeout(() => out && out.length ? end(true, out) : end(false, out ? 'late' : 'hang'), ok ? 13000 : 8000);
+  r.onresult = e => {
+    const all = [], parts = []; for (const x of e.results) { if (x[0]) parts.push(x[0].transcript); for (const y of x) all.push(y.transcript); }
+    if (parts.length > 1) all.unshift(parts.join(' '));
+    if (!ok) { out = all; end(true, out); return; }
+    if (all.some(a => a && a.trim())) out = all;
+    let hit = false; try { hit = !!ok(all); } catch (er) {}
+    if (hit) { end(true, out); return; }
+    clearTimeout(quiet); quiet = setTimeout(() => { try { r.stop(); } catch (er) {} setTimeout(() => end(true, out || []), 700); }, 3000);
+  };
+  // What was heard so far still counts when the phone ends the turn with an error or early.
+  r.onerror = e => out && out.length ? end(true, out) : end(false, e.error || 'error');
   r.onend = () => end(true, out || []);
   // Start right away, inside the tap: iPhones can refuse a microphone started later. Only if the voice is still talking,
   // wait a moment so the voice and the microphone don't fight over the audio.
@@ -556,9 +567,9 @@ const CLASS_FILE = MY_WORK + 'My class.md', PLAN_FILE = MY_WORK + 'My plans.md';
 const MO_CAP = 40, MO_KEEP = 6 / 7;
 const CARD_DIR = MY_WORK + 'Card photos/';
 const HELLO_SONG = [
-  { gr: 'Γεια σας, γεια σας, φίλοι!', en: 'Hi, hi, friends!', move: 'Big wave to everyone', chords: [60, 65],
+  { gr: 'Γεια σας, γεια σας, φίλοι!', en: 'Hi, hi, friends!', move: 'Big wave with both hands to everyone', chords: [60, 65],
     notes: [['Γεια ', 67, 1], ['σας, ', 67, 1], ['γεια ', 64, 1], ['σας, ', 64, 1], ['φί', 69, 1], ['λοι!', 67, 2], [null, 0, 1]] },
-  { gr: 'Γεια σου, γεια σου, εσύ!', en: 'Hi, hi, you!', move: 'Small wave, then point to one person', chords: [60, 67],
+  { gr: 'Γεια σου, γεια σου, εσύ!', en: 'Hi, hi, you!', move: 'Small wave with one hand, then point to one person', chords: [60, 67],
     notes: [['Γεια ', 67, 1], ['σου, ', 67, 1], ['γεια ', 64, 1], ['σου, ', 64, 1], ['ε', 60, 1], ['σύ!', 62, 2], [null, 0, 1]] },
   { gr: 'Τι έχεις; Τι έχεις;', en: 'What do you have? What do you have?', move: 'Palms up, shoulders up', chords: [60, 65],
     notes: [['Τι ', 64, 1], ['έ', 67, 1], ['χεις; ', 67, 2], ['Τι ', 64, 1], ['έ', 69, 1], ['χεις;', 65, 2]] },
@@ -827,7 +838,7 @@ class WordWebView extends ItemView {
     else { const mm = wwMany(this.label(m.k), w);
       if (mm) { this.chip.createEl('b', { text: mm.gr, attr: { lang: 'el' } }); this.chip.appendText(`  · more than one: ${mm.en}`); say(mm.gr); }
       else this.chip.appendText(w.t === 'n' ? 'This one usually has no plural.' : 'Double-tap a thing, a person, a doing word or εγώ to hear more than one.'); }
-    this.chipPlace(); this.chip.addClass('is-on'); this.plTimer = setTimeout(() => { if (!this.held) this.chip.removeClass('is-on'); }, 2200);
+    this.chipPlace(); this.chip.addClass('is-on'); this.plTimer = setTimeout(() => { if (!this.held) this.chip.removeClass('is-on'); }, 3000);
   }
   unhold() {
     if (this.held) this.held.g.classList.remove('is-held'); this.held = null;
@@ -6718,11 +6729,12 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {}
       b.addClass('is-live'); b.setText('Listening…'); fb.setText('Say it now.');
       try {
-        const alts = await listenGreek(); b.removeClass('is-live');
+        const long = !wd && String(target).trim().split(/\s+/).length >= 3;
+        const alts = await listenGreek(long ? al => !!heardHow(target, al, wd, strict) : null); b.removeClass('is-live');
         const how = heardHow(target, alts, wd, strict);
         if (how) win(spellNote(how));
         else if (!alts.length && ++fails >= 2) toKb(false);
-        else { b.setText(label || 'Say it · +2'); fb.setText(miss(alts) || almost(alts) || (alts.length ? ` Heard "${alts[0]}". Try again.` : ' Nothing heard. Try again, a little louder.')); }
+        else { b.setText(label || 'Say it · +2'); fb.setText(miss(alts) || almost(alts) || (alts.length ? ` Heard "${alts[0]}". Try again.` : ' Nothing heard. Try again with the phone closer, about a hand from your mouth.')); }
       } catch (e) {
         b.removeClass('is-live'); b.setText(label || 'Say it · +2');
         if (e === 'no-speech' || e === 'aborted' || e === 'late') { if (++fails >= 2) toKb(false); else fb.setText(' Nothing heard. Try again.'); }
@@ -6771,7 +6783,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     };
     const tell = (alts, fresh) => {
       if (fresh.length) fb.setText(fresh.map(l => set.find(y => y.l === l).n).join(', ') + (got.size < set.length ? `. ${set.length - got.size} to go.` : '.'));
-      else fb.setText(alts && alts.length && alts[0] ? `Heard "${alts[0]}". Try again, or tap a letter to hear its name.` : 'Nothing heard. Try again, a little louder.');
+      else fb.setText(alts && alts.length && alts[0] ? `Heard "${alts[0]}". Try again, or tap a letter to hear its name.` : 'Nothing heard. Try again with the phone closer, about a hand from your mouth.');
     };
     const ctl = c.createDiv('gq-row gq-abc-nctl');
     // The keyboard way: the keyboard's microphone (or typing άλφα, or alpha) fills letters in as you go.

@@ -35,7 +35,7 @@ Make a menu with drawings of each dish, and play-dough food to go with it.
 
 ## Do the moves
 
-Do the move every time you say it.
+Do the move every time you say it. One hand to yourself: I. One hand to the other person: you. One hand off to the side: he or she. Two hands: more than one.
 
 - **Τι θέλετε;**: Hold up the notepad and pencil.
 - **Θα ήθελα**: Hand on your chest, polite smile.

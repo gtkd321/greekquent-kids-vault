@@ -34,7 +34,7 @@ The telescope itself: stripes, stars, his name in Greek letters he knows so far.
 
 ## Do the moves
 
-Do the move every time you say it.
+Do the move every time you say it. One hand to yourself: I. One hand to the other person: you. One hand off to the side: he or she. Two hands: more than one.
 
 - **Τι βλέπεις;**: Lift the telescope to your eye.
 - **Βλέπω**: Point through the telescope.

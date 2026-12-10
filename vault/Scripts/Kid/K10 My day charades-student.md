@@ -34,7 +34,7 @@ A paper-plate clock with the sun on one side and the moon on the other. The kid 
 
 ## Do the moves
 
-Do the move every time you say it.
+Do the move every time you say it. One hand to yourself: I. One hand to the other person: you. One hand off to the side: he or she. Two hands: more than one.
 
 - **Τι κάνεις;**: Palms up, head tilted.
 - **Θέλω να φάω!**: Fingers to your mouth: munch.

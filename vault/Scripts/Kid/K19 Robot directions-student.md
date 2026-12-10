@@ -34,7 +34,7 @@ Make the Greek flag together for the 25th of March: blue and white stripes, with
 
 ## Do the moves
 
-Do the move every time you say it.
+Do the move every time you say it. One hand to yourself: I. One hand to the other person: you. One hand off to the side: he or she. Two hands: more than one.
 
 - **Πού είναι η σημαία;**: Robot arms, head turning stiffly.
 - **Ευθεία!**: Both arms point straight ahead.

@@ -36,7 +36,7 @@ The kid draws a little picture menu (water, milk, tea, a sweet) for the toy caf�
 
 ## Do the moves
 
-Do the move every time you say it.
+Do the move every time you say it. One hand to yourself: I. One hand to the other person: you. One hand off to the side: he or she. Two hands: more than one.
 
 - **Θέλεις νερό;**: Pour from a pretend teapot, eyebrows up.
 - **θέλω**: Reach out with both hands and open and close them: gimme.

@@ -33,7 +33,7 @@ Clue cards drawn by the teacher (or older kids), each with a picture from that l
 
 ## Do the moves
 
-Do the move every time you say it.
+Do the move every time you say it. One hand to yourself: I. One hand to the other person: you. One hand off to the side: he or she. Two hands: more than one.
 
 - **ένα κλειδί**: Turn a pretend key: click.
 - **Θέλεις νερό;**: Pour from a pretend teapot.
