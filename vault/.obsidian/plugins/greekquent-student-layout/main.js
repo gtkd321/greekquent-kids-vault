@@ -8,7 +8,7 @@ const HIDE_RIBBON = ['graph:Open graph view', 'command-palette:Open command pale
 // Feedback goes to the teacher by text message. Change the number here if it ever changes.
 const FEEDBACK_SMS = '+18033990665';
 // © 2026 Daniel Houlis. All rights reserved. Greekquent™ and Frequent™ are trademarks of Daniel Houlis.
-const VAULT_RELEASE = '2026-12-09e';
+const VAULT_RELEASE = '2026-12-10a';
 // Weekly updates come from the teacher's GitHub repository (public, read-only for students).
 const UPDATE_BASE = 'https://raw.githubusercontent.com/gtkd321/greekquent-vault/main/';
 const MY_WORK = 'My Work/';
@@ -2413,23 +2413,41 @@ module.exports = class GreekquentStudentLayout extends Plugin {
   }
   // A sentence typed into the search: English to Greek or Greek to English. Every Greek word can be touched to hear it;
   // the words that are in the 1,500 are listed under it with their color buttons, so the sentence leads back to the list.
+  // Greeklish: a sentence typed in English letters the way Greek sounds (thelo na pao spiti). Each word is matched by sound to a word or form in the list.
+  // It counts as Greeklish when most of its words match, so plain English is left for the translator.
+  greeklish(q) {
+    if (!this.words || isGreek(q)) return null;
+    const sq = s => s.replace(/(.)\1/g, '$1');
+    const lat = s => sq(latF(s).replace(/ou/g, 'u').replace(/ei|oi|y/g, 'i').replace(/ai/g, 'e').replace(/w/g, 'o').replace(/ch/g, 'h').replace(/gh/g, 'g').replace(/dh/g, 'd').replace(/ks/g, 'x').replace(/mp/g, 'b').replace(/nt/g, 'd').replace(/gk/g, 'g'));
+    const M = { α: 'a', β: 'v', γ: 'g', δ: 'd', ε: 'e', ζ: 'z', η: 'i', θ: 'th', ι: 'i', κ: 'k', λ: 'l', μ: 'm', ν: 'n', ξ: 'x', ο: 'o', π: 'p', ρ: 'r', σ: 's', ς: 's', τ: 't', υ: 'i', φ: 'f', χ: 'h', ψ: 'ps', ω: 'o' };
+    const grk = s => sq(fold(s).replace(/ου/g, 'u').replace(/ει|οι|υι/g, 'i').replace(/αι/g, 'e').replace(/αυ/g, 'av').replace(/ευ/g, 'ev').replace(/μπ/g, 'b').replace(/ντ/g, 'd').replace(/γκ|γγ/g, 'g').replace(/[α-ως]/g, c => M[c] || ''));
+    if (!this.glIdx) { const ix = this.glIdx = new Map(); for (const w of [...this.words].sort((a, b) => a.rank - b.rank)) for (const f of [...w.word.split(/,\s*/), ...(w.forms || [])]) { if (/\s/.test(f.trim())) continue; const k = grk(f.trim()); if (k && !ix.has(k)) ix.set(k, { w, form: f.trim() }); } }
+    const toks = latF(q).split(' ').filter(Boolean); if (toks.length < 3) return null;
+    const got = toks.map(x => this.glIdx.get(lat(x)) || null), n = got.filter(Boolean).length;
+    if (n < Math.ceil(toks.length * 0.6)) return null;
+    return { greek: toks.map((x, i) => got[i] ? got[i].form : x).join(' ') + (/[?;]\s*$/.test(q) ? ';' : ''), hits: got.filter(Boolean).map(x => x.w) };
+  }
   sentBox(list, st, words, redraw) {
     const qq = st.q, bx = list.createDiv('gq-sent');
     bx.createDiv({ cls: 'gq-hint', text: 'Translating\u2026' });
     clearTimeout(this.wvTrT); this.wvTr = null;
     this.wvTrT = setTimeout(async () => {
-      const tr = await this.translate(qq); if (st.q !== qq || !bx.isConnected) return;
+      const gl = this.greeklish(qq);
+      let tr = await this.translate(gl ? gl.greek : qq); if (st.q !== qq || !bx.isConnected) return;
+      if (!tr && gl) tr = { q: gl.greek, text: '', fromGreek: true, greek: gl.greek, say: '', alts: [] };
       bx.empty();
       if (!tr) { bx.createDiv({ cls: 'gq-hint', text: 'Could not translate right now (are you online?).' }); return; }
       this.wvTr = { q: qq, tr, inList: null };
+      if (gl) bx.createDiv({ cls: 'gq-hint', text: 'Read as Greek from your letters:' });
       const gr = tr.greek, g = bx.createDiv({ cls: 'gq-sent-gr', attr: { lang: 'el' } });
       for (const part of gr.split(/(\s+)/)) { if (!part.trim()) { g.appendText(part); continue; } const s = g.createSpan({ cls: 'gq-say', text: part, attr: { role: 'button', tabindex: '0' } }); s.onclick = () => say(part.replace(/[^\p{L}'\u2019]/gu, '')); }
-      bx.createDiv({ cls: 'gq-sent-en', text: tr.fromGreek ? tr.text : qq });
+      if (!tr.fromGreek || tr.text) bx.createDiv({ cls: 'gq-sent-en', text: tr.fromGreek ? tr.text : qq });
       const r = bx.createDiv('gq-row'), h = r.createEl('button', { text: 'Hear it', cls: 'mod-cta' }); h.onclick = () => say(gr);
       let lem = null; try { lem = await this.lemmaFn(); } catch (e) {}
       if (st.q !== qq || !bx.isConnected || !lem) return;
       const seen = new Set(), hits = [];
-      for (const tok of gr.split(/\s+/)) { const raw = tok.replace(/[^\p{L}]/gu, ''); if (!raw) continue; const k = lem(raw) || (words.find(w => fold(w.word) === fold(raw)) || {}).word; const w = k && words.find(x => x.word === k); if (w && !seen.has(w.word)) { seen.add(w.word); hits.push(w); } }
+      if (gl) for (const w of gl.hits) { if (!seen.has(w.word)) { seen.add(w.word); hits.push(w); } }
+      else for (const tok of gr.split(/\s+/)) { const raw = tok.replace(/[^\p{L}]/gu, ''); if (!raw) continue; const k = lem(raw) || (words.find(w => fold(w.word) === fold(raw)) || {}).word; const w = k && words.find(x => x.word === k); if (w && !seen.has(w.word)) { seen.add(w.word); hits.push(w); } }
       if (!hits.length) return;
       bx.createDiv({ cls: 'gq-hit-sub gq-sent-sub', text: this.isKids ? 'Your words in it' : 'Words in it from the 1,500' });
       const tb = bx.createEl('table', { cls: 'gq-sheet' }), body = tb.createEl('tbody');
