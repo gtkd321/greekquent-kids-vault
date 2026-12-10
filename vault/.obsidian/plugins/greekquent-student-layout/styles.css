@@ -1331,3 +1331,28 @@ button rt.gq-prt, [role="button"] rt.gq-prt { color: inherit; opacity: .75; }
 
 .gq-abc-lname { font-weight: 700; font-size: 14px; }
 .gq-lt-nm { font-weight: 600; color: var(--text-normal); }
+
+/* A sentence in the search: the Greek large, each word touchable, the English under it, then its words from the list. */
+.gq-sent { padding: 6px 2px 10px; }
+.gq-sent-gr { font-size: 22px; font-weight: 650; line-height: 1.9; }
+.gq-sent-gr .gq-say { cursor: pointer; border-bottom: 1px dotted var(--text-faint); }
+.gq-sent-en { color: var(--text-muted); margin: 2px 0 10px; }
+.gq-sent-sub { margin: 14px 0 4px; }
+
+/* Concept groups: the Topics pop and the "goes with" line on a word card. */
+.gq-topics { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.gq-topic { text-align: left; }
+.gq-topic-h { margin: 4px 0 8px; }
+.gq-goes { margin: 6px 4px; line-height: 1.9; }
+.gq-lvl { font-weight: 650; }
+
+/* Alphabet chart: four across on a phone, the letter large, its name and sound small underneath. */
+.gq-abcchart { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0; }
+.gq-abcc { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; height: auto; min-height: 72px; padding: 6px 2px; border: 1px solid var(--background-modifier-border); border-radius: 12px; background: var(--background-secondary); box-shadow: none; text-align: center; }
+.gq-abcc-l { font-size: 22px; font-weight: 650; color: var(--text-normal); line-height: 1.2; }
+.gq-abcc-n { font-size: 12px; color: var(--text-muted); line-height: 1.2; white-space: normal; }
+.gq-abcc-s { font-size: 12px; color: var(--text-normal); line-height: 1.2; }
+.gq-abcc-tap { cursor: pointer; }
+.gq-abcc-l rt, .gq-abcc-l .gq-ph { display: none; }
+.gq-goes a { white-space: nowrap; display: inline-block; }
+.gq-goes { line-height: 2.2; }

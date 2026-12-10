@@ -8,7 +8,7 @@ const HIDE_RIBBON = ['graph:Open graph view', 'command-palette:Open command pale
 // Feedback goes to the teacher by text message. Change the number here if it ever changes.
 const FEEDBACK_SMS = '+18033990665';
 // © 2026 Daniel Houlis. All rights reserved. Greekquent™ and Frequent™ are trademarks of Daniel Houlis.
-const VAULT_RELEASE = '2026-12-09d';
+const VAULT_RELEASE = '2026-12-09e';
 // Weekly updates come from the teacher's GitHub repository (public, read-only for students).
 const UPDATE_BASE = 'https://raw.githubusercontent.com/gtkd321/greekquent-vault/main/';
 const MY_WORK = 'My Work/';
@@ -254,6 +254,10 @@ const WEB = 'greekquent-word-web';
 const WEB_MAX = 9;
 // Word families (Word web, Family): words built on one root, hand-checked. A | marks where a prefix ends, for "περι (around) + μένω".
 const FAMILIES = [["stay",["μένω","περι|μένω","παρα|μένω"]],["carry, bring",["φέρνω","κατα|φέρνω","ανα|φέρω","μετα|φέρω","προσ|φέρω","προ|φέρω","υπο|φέρω","φορά","ανα|φορά","δια|φορά","μετα|φορά","προσ|φορά","προ|φορά"]],["put, place",["θέση","υπο|θέτω","υπό|θεση","έκ|θεση","διά|θεση","επί|θεση","επί|θετο","απο|θήκη","συν|θήκη"]],["stand",["στάση","στέκομαι","από|σταση","κατά|σταση","παρά|σταση","κατά|στημα","σύ|στημα","διά|στημα","προ|στατεύω","προ|στασία","εργοστάσιο"]],["way, road",["οδός","είσ|οδος","έξ|οδος","περί|οδος","οδηγώ","οδηγία"]],["being",["ουσία","παρ|ουσία","περι|ουσία","εξ|ουσία"]],["call",["καλώ","παρα|καλώ","προ|καλώ","απο|καλώ","καλεσμένος","κλήση","εκ|κλησία"]],["take",["λαμβάνω","ανα|λαμβάνω","επανα|λαμβάνω","κατα|λαβαίνω"]],["have, hold",["έχω","προσ|έχω","αντ|έχω","συν|έχεια","συν|εχίζω","σχέση","υπό|σχεση","υπό|σχομαι","έν|οχος"]],["come",["έρχομαι","προ|έρχομαι"]],["follow",["ακολουθώ","εξ|ακολουθώ","παρα|κολουθώ"]],["write, draw",["γράφω","γράμμα","γραμμή","πρό|γραμμα","γραφείο","έγ|γραφο","αντί|γραφο","φωτογραφία","δημοσιογράφος","συγ|γραφέας","ζωγραφική"]],["step, put",["βάζω","δια|βάζω"]],["know",["γνωρίζω","ανα|γνωρίζω","γνωστός","γνώμη","συγ|γνώμη"]],["seek, ask for",["ζητάω","ζήτημα","συ|ζητάω","συ|ζήτηση"]],["ask",["ρωτάω","ερώτηση","ανα|ρωτιέμαι"]],["luck, chance",["τύχη","τυχερός","α|τύχημα","επι|τυχία","πετυχαίνω","ευ|τυχία","ευ|τυχώς","δυσ|τυχώς","ευ|τυχισμένος"]],["voice, sound",["φωνή","φωνάζω","συμ|φωνώ","συμ|φωνία","σύμ|φωνα με","τηλέ|φωνο","τηλε|φωνώ","τηλε|φώνημα"]],["common, shared",["κοινός","κοινωνία","κοινωνικός","κοινότητα","επι|κοινωνία","επι|κοινωνώ"]],["danger",["κίνδυνος","επι|κίνδυνος"]],["law",["νόμος","νόμιμος","νομικός","παρά|νομος"]],["foreign, guest",["ξένος","παρά|ξενος","ξενοδοχείο"]],["sleep",["ύπνος","ξυπνάω","έξ|υπνος"]],["middle",["μέσα","μέσος","μέσω","ανά|μεσα","αμέσως"]],["other",["άλλος","αλλού","εξ|άλλου"]],["show",["δείχνω","δείγμα","παρά|δειγμα"]],["give",["δίνω","δόση","παρά|δοση"]],["send",["στέλνω","στολή","απο|στολή"]],["sign, mark",["σήμα","σημάδι","σημείο","σημείωμα","σημαίνει","σημασία","σημαντικός","διά|σημος","επί|σημος"]],["appear, show",["φαίνομαι","εμ|φανίζομαι","εξ|αφανίζομαι","επι|φάνεια","προ|φανώς","φαντάζομαι","φαντασία","φανταστικός"]],["space, place",["χώρος","χώρα","χωριό","χωράφι","χωρίζω","χωρίς","ξεχωριστός","προ|χωράω"]],["friend, love",["φίλος","φίλη","φιλί","φιλία"]],["light",["φως","φώτα","φωτιά","φωτογραφία"]],["joy, grace",["χαρά","χαρούμενος","χάρη","χαριτωμένος","ευ|χαριστώ","ευ|χαρίστηση","συγ|χαρητήρια"]],["sibling",["αδερφός","αδερφή","αδέρφια"]],["look, think",["σκέφτομαι","σκέψη","επί|σκεψη","επι|σκέπτης"]],["spirit, mind",["θυμάμαι","θυμίζω","θυμωμένος","επι|θυμία"]],["trust, faith",["πίστη","πιστεύω","πιστός","α|πίστευτος","εμ|πιστεύομαι","εμ|πιστοσύνη"]],["turn",["επι|στρέφω","επι|στροφή","κατα|στρέφω","κατα|στροφή"]],["value, honor",["τιμή","πολύ|τιμος","προ|τιμώ","εκ|τιμώ","τιμωρία"]],["begin, lead",["αρχή","αρχίζω","αρχαίος","αρχηγός","δήμαρχος","υπ|άρχω"]],["facing",["απ|αντάω","απ|άντηση","συν|αντάω","συν|άντηση","εν|άντια","εν|αντίον","απ|έναντι"]],["run, way",["δρόμος","διά|δρομος","αεροδρόμιο"]],["ground",["πεδίο","επί|πεδο"]],["taste, meal",["γεύμα","από|γευμα"]],["feel, suffer",["παθαίνω","συμ|παθώ","προσ|παθώ","προσ|πάθεια"]],["cause, claim",["αιτία","απ|αιτώ"]],["decide",["απόφαση","αποφασίζω"]],["word, reason",["λόγος","λόγω","λογικός","λογική","επι|λογή","δικαιολογία","λογαριασμός","υπο|λογιστής"]],["more",["πλέον","επι|πλέον"]],["up",["πάνω","παρα|πάνω"]],["little",["λίγο","παρα|λίγο"]],["accuse",["κατηγορώ","κατηγορία"]],["direct",["δι|εύθυνση","κατ|εύθυνση"]],["advise",["συμβουλή","συμβούλιο"]],["fall",["περί|πτωση","σύμ|πτωση"]],["quiet",["ησυχία","αν|ησυχώ"]],["patience",["υπομονή","αν|υπομονώ"]],["turn, around",["γύρω","γυρίζω"]],["eye",["μάτι","ματιά"]],["measure",["μέτρο","μετράω"]],["love",["αγάπη","αγαπάω"]],["help",["βοήθεια","βοηθάω"]],["work",["δουλειά","δουλεύω"]],["wish",["ευχή","εύχομαι"]],["heat",["ζέστη","ζεσταίνω"]],["theory, view",["θεωρία","θεωρώ"]],["hunt",["κυνήγι","κυνηγάω"]],["function",["λειτουργία","λειτουργώ"]],["win",["νίκη","νικάω"]],["travel",["ταξίδι","ταξιδεύω"]],["sing",["τραγούδι","τραγουδάω"]],["clean",["καθαρά","καθαρίζω","καθαρός"]],["calm",["ήρεμα","ηρεμώ"]],["gather",["μαζί","μαζεύω"]]];
+// Concept groups: words of the 1,500 that belong together by meaning (family, home, food), each group in frequency order. [name, what to type to find it, words]. Hand-checked.
+const CONCEPTS = [["I, you, he, she",["pronouns"],["εγώ","εσύ","αυτός","εμείς","εσείς","αυτοί"]],["My, your, his, her",["possessives"],["μου","σου","του","της","μας","σας","τους","δικός μου"]],["Family",["family"],["παιδί","γυναίκα","μαμά","μπαμπάς","άντρας","μητέρα","οικογένεια","πατέρας","μωρό","γιος","κόρη","γονείς","αδερφή","αδερφός","σύζυγος","μάνα","γιαγιά","θεία","παππούς","οικογενειακός","θείος","ξάδερφος","ξαδέρφη","εγγονός","εγγονή","νονός","νονά"]],["People",["people"],["κύριος","άνθρωπος","γυναίκα","φίλος","άντρας","κόσμος","κυρία","κορίτσι","αγόρι","άτομο","κοπέλα","πρόσωπο","φίλη","γέρος","ξένος","λαός","καλεσμένος","γείτονας"]],["Home",["home"],["σπίτι","πόρτα","δωμάτιο","μπάνιο","κλειδί","κτίριο","διαμέρισμα","παράθυρο","κουζίνα","αίθουσα","τοίχος","πάτωμα","κήπος","σκάλα","όροφος","αυλή"]],["Things at home",["furniture","things at home"],["γραφείο","τηλέφωνο","κρεβάτι","τηλεόραση","τραπέζι","τσάντα","υπολογιστής","κινητό","κουτί","μαχαίρι","καρέκλα","ποτήρι","ρολόι","μπουκάλι","πιάτο","πίνακας","καναπές","φούρνος"]],["Food and drink",["food","drink","food and drink"],["νερό","φαγητό","γλυκός","καφές","ποτό","δείπνο","μπίρα","πρωινό","κρασί","τσάι","ψάρι","γεύμα","γάλα","κρέας","πάγος","ψωμί","αυγό","κοτόπουλο","σοκολάτα","πατάτα","τυρί","ελιά","λάδι","ελαιόλαδο","σαλάτα","ντομάτα","φρούτο","λαχανικό","μήλο","ζάχαρη","αλάτι","γιαούρτι","μέλι","κουλούρι","πορτοκάλι"]],["Body",["body"],["χέρι","μάτι","κεφάλι","καρδιά","πόδι","αίμα","σώμα","πρόσωπο","μαλλιά","στόμα","λαιμός","γλώσσα","δόντι","μύτη","εγκέφαλος","στήθος","δέρμα","στομάχι","αυτί","ώμος","δάχτυλο","πλάτη","γόνατο"]],["Time",["time"],["τώρα","χρόνος","ποτέ","τότε","μετά","πριν","πάντα","ώρα","μέρα","σήμερα","λεπτό","στιγμή","καιρός","αργά","βράδυ","αύριο","απόψε","μήνας","πρωί","νύχτα","εβδομάδα","χθες","βδομάδα","έτος","συχνά","νωρίς","εποχή","δευτερόλεπτο","απόγευμα","βραδιά","αιώνας","χρονιά","Σαββατοκύριακο","μεσάνυχτα","φέτος"]],["Days, months and seasons",["days","months","seasons"],["Παρασκευή","καλοκαίρι","Δευτέρα","Σάββατο","Κυριακή","χειμώνας","άνοιξη","φθινόπωρο","Τρίτη","Τετάρτη","Πέμπτη"]],["Numbers",["numbers"],["ένας, μία, ένα","δύο","πρώτος","τρία","πέντε","δεύτερος","μισός","έξι","αριθμός","εκατομμύριο","δέκα","τρίτος","χιλιάδα","τέσσερα","νούμερο","τέσσερις","επτά","οκτώ","εκατό","είκοσι","εκατοντάδα","εννιά","έντεκα","δώδεκα","τριάντα","πενήντα","χίλια","μισό"]],["Colors",["colors","colours"],["λευκός","μπλε","κόκκινος","μαύρος","χρώμα","πράσινος","ροζ","άσπρος","κίτρινος","καφέ","γκρι","πορτοκαλί"]],["Places in town",["places","town","places in town"],["πόλη","δρόμος","αστυνομία","γραφείο","σχολείο","φυλακή","νοσοκομείο","κέντρο","ξενοδοχείο","μπαρ","τράπεζα","εκκλησία","μαγαζί","σταθμός","χωριό","εστιατόριο","αγορά","οδός","σχολή","πάρκο","αεροδρόμιο","θέατρο","λύκειο","κατάστημα","πλατεία","φαρμακείο","φούρνος","πανηγύρι"]],["Getting around",["travel","transport","getting around"],["αμάξι","αυτοκίνητο","ταξίδι","πλοίο","αεροπλάνο","οδηγός","τρένο","λεωφορείο","εισιτήριο","ταξί","χάρτης","βαλίτσα","βάρκα","λιμάνι","καράβι","διαβατήριο"]],["Nature and weather",["nature","weather"],["καιρός","φωτιά","αέρας","δέντρο","ήλιος","θάλασσα","δάσος","νησί","ουρανός","λουλούδι","κρύο","πέτρα","βουνό","παραλία","λίμνη","ποτάμι","βροχή","ζέστη","φεγγάρι","αστέρι","ελιά","γη","κρύος"]],["Animals",["animals"],["ζώο","σκυλί","πουλί","άλογο","ψάρι","γάτα","σκύλος","λύκος","γουρούνι","αρκούδα"]],["Clothes",["clothes"],["ρούχα","παπούτσι","καπέλο","ρολόι","φόρεμα","δαχτυλίδι","γυαλιά","παντελόνι","παλτό"]],["Greetings and polite words",["greetings","polite words"],["όχι","ναι","εντάξει","ευχαριστώ","παρακαλώ","γεια","συγγνώμη","λυπάμαι","ορίστε","αντίο","καλημέρα","με συγχωρείτε","εμπρός","καλώς ήρθες","μπράβο","καληνύχτα","συγχαρητήρια","καλησπέρα","χρόνια πολλά"]],["Question words",["questions","question words"],["τι","γιατί","ποιος","πώς","πού","πόσο","πότε","πόσος","ποιο"]],["Feelings",["feelings","emotions"],["αγάπη","χαρά","ευτυχισμένος","χαρούμενος","ήσυχος","ελπίδα","πόνος","φόβος","έρωτας","κουρασμένος","θυμωμένος","νευρικός","ερωτευμένος","περήφανος"]],["Work and school",["work","school","work and school"],["δουλειά","σχολείο","αφεντικό","βιβλίο","επιχείρηση","συνάντηση","εταιρεία","τάξη","εργασία","έργο","μάθημα","καθηγητής","χαρτί","πανεπιστήμιο","μαθητής","σχολή","εξέταση","δάσκαλος","λύκειο","συνάδελφος","μαθήτρια","τετράδιο","μολύβι","στυλό"]],["Church and feasts",["church","feasts"],["θεός","ψυχή","εκκλησία","Χριστούγεννα","γιορτή","ιερέας","χρόνια πολλά","πανηγύρι","Πάσχα"]]];
+// Exam levels (Certificate of Attainment in Greek). Greek has no official word list by level, so a word's level is an estimate from how frequent it is.
+const LEVELS_NOTE = 'Extras/15 Levels.md', wordLevel = rank => rank <= 600 ? 'A1' : 'A2';
 // Language Transfer: the track where each of the 1,500 is first heard (matched from the course transcripts by form and stem, so close, not exact). Track numbers only.
 const LT_FIRST = {"περιμένω":2,"μένω":2,"δεν":2,"με":2,"τι":3,"για":3,"που":3,"γιατί":3,"πού":3,"ξέρω":4,"εγώ":4,"κανείς":4,"καλά":4,"κάνω":4,"τώρα":4,"αλάτι":5,"νερό":5,"να":5,"θέλω":5,"εδώ":6,"σε":6,"κινητό":7,"όχι":8,"σύστημα":8,"έχω":8,"αυτοκίνητο":8,"είμαι":8,"αυτός":8,"πρόγραμμα":8,"βιβλίο":8,"πρόβλημα":8,"προσπαθώ":9,"προς":9,"πάθος":9,"προσέχω":9,"προσπάθεια":9,"μπορώ":10,"εσύ":10,"βλέπω":11,"και":11,"ψυχή":13,"από":13,"δρόμος":13,"άντρας":13,"καφές":13,"μεγάλος":14,"κόσμος":14,"πόλη":14,"ή":14,"καλημέρα":16,"σήμερα":16,"σπίτι":16,"μετά":16,"καλός":16,"μέρα":16,"εκεί":16,"πράγμα":17,"παράδειγμα":17,"κάτι":17,"πάλι":17,"ναι":18,"νικάω":18,"λαός":18,"κατά":19,"καταφέρνω":19,"τρένο":19,"φέρνω":19,"πίνω":19,"κάτω":19,"καταλαβαίνω":19,"καταστροφή":19,"εμείς":19,"αύριο":20,"μου":20,"επιστρέφω":20,"σοφία":20,"φίλη":20,"σου":20,"φίλος":20,"μάθημα":21,"μαθαίνω":21,"αρχίζω":21,"αρχή":21,"υπάρχω":21,"υπομονή":21,"μα":21,"αίμα":21,"παιδί":21,"καφέ":21,"εκείνος":22,"παρά":22,"καλώ":22,"άτομο":22,"παρακαλώ":22,"μας":22,"βράδυ":22,"παραμένω":22,"πώς":23,"θα":23,"ευχαριστώ":23,"πως":23,"χαρά":23,"γραφείο":24,"γράφω":24,"δύο":25,"λίγος":26,"λίγο":26,"παίρνω":27,"παρέα":27,"τηλεφωνώ":27,"τηλέφωνο":27,"αλλά":28,"ώρα":28,"ακόμη":28,"πέντε":28,"ακόμα":28,"επιστροφή":28,"μαγεία":29,"συχνά":29,"αν":29,"άποψη":29,"μαγειρεύω":29,"απόψε":29,"ταξιδεύω":29,"πιο":29,"ψάρι":30,"δουλεύω":30,"δουλειά":30,"φυτεύω":30,"ταξίδι":30,"σύντομα":31,"αγορά":31,"φόβος":31,"ζω":31,"αγοράζω":31,"αλλάζω":32,"αλλού":32,"άλλος":32,"νομίζω":32,"παίζω":32,"φτάνω":33,"ποτέ":33,"τέλεια":33,"τελειώνω":33,"πότε":33,"κρύο":33,"τέλειος":33,"κρύος":33,"τελείως":33,"αυτοί":35,"χάνω":36,"μαγαζί":36,"κλείνω":36,"ξεχνάω":36,"ταινία":37,"έλα":38,"ας":38,"τρώω":38,"λέω":39,"όταν":40,"δίνω":40,"ήδη":40,"πρέπει":41,"νωρίς":41,"λέξη":42,"του":43,"αφήνω":43,"μήνυμα":43,"ψέμα":44,"τους":44,"της":44,"επειδή":45,"στέλνω":45,"γρήγορα":45,"τότε":46,"μέχρι":46,"βάζω":46,"σχολή":47,"έτος":47,"οκτώ":47,"χρονιά":47,"εβδομάδα":47,"χρόνος":47,"χαρακτήρας":48,"ήχος":48,"σχολείο":48,"χρώμα":48,"μήλο":48,"χορεύω":48,"στομάχι":49,"πουλάω":49,"στόμα":49,"μόνος":49,"πονάω":49,"μόνο":49,"μακριά":50,"πολύς":51,"πολύ":51,"έξω":52,"Ελλάδα":52,"νέος":52,"βρίσκομαι":53,"βρίσκω":53,"λογαριασμός":53,"γιαγιά":55,"χθες":56,"μεγαλύτερος":56,"προτιμώ":56,"φθηνός":56,"ότι":56,"τιμή":56,"όρεξη":57,"καλύτερος":57,"δείχνω":58,"καιρός":58,"λείπω":59,"ζωή":59,"ζώο":59,"είσοδος":61,"μέρος":61,"έξοδος":61,"πόρτα":61,"γάλα":62,"σαλάτα":62,"διότι":62,"μουσική":62,"λεφτά":63,"καν":63,"Δευτέρα":63,"Πέμπτη":63,"ρούχα":63,"τύχη":66,"ευτυχισμένος":66,"κουρασμένος":66,"ευτυχία":66,"όλος":67,"γύρος":67,"ωραία":68,"αγαπημένος":68,"ωραίος":68,"πάντα":69,"ψωμί":69,"όλο":69,"εισιτήριο":69,"πεινάω":70,"πριν":71,"φεύγω":71,"εσείς":72,"ποιος":73,"ρωτάω":73,"γεια":73,"υγεία":73,"αγάπη":73,"ποιο":73,"ξυπνάω":73,"ούτε":73,"σας":73,"αγαπάω":73,"μιλάω":73,"μήνας":74,"ζητάω":74,"είτε":74,"περπατάω":75,"πάτωμα":75,"ελληνικά":75,"οδός":76,"εξηγώ":76,"θεωρώ":76,"ακούω":76,"οδηγώ":76,"μόλις":76,"σύμφωνος":76,"συμφωνώ":76,"εννοώ":76,"σίγουρος":77,"εύκολα":77,"βασικός":77,"βασικά":77,"σωστός":77,"εύκολος":77,"σωστά":77,"σίγουρα":77,"γλώσσα":77,"καθαρίζω":77,"σωστό":77,"γενικός":77,"καθαρά":77,"δύσκολα":78,"καινούργιος":78,"δύσκολος":78,"ελληνικός":79,"φύση":79,"κοντά":79,"φυσικός":79,"φυσικά":79,"σημαντικός":79,"κεντρικός":79,"μυστικός":79,"κέντρο":79,"ζάχαρη":80,"μισώ":81,"γυναίκα":81,"χρησιμοποιώ":82,"χρήση":82,"μαλλιά":82,"χρήσιμος":82,"απλά":84,"τελικά":84,"απλός":84,"όπου":85,"απάντηση":85,"συγγνώμη":85,"απαντάω":85,"σκάλα":86,"ιός":87,"φτιάχνω":87,"κάθε":88,"πάω":88,"πηγαίνω":88,"δάσκαλος":88,"άνθρωπος":89,"άνοιξη":90,"πάμε":90,"καταπληκτικός":91,"τόσος":91,"παιχνίδι":91,"όσο":91,"θέμα":91,"τόσο":91,"μένα":92,"ίδιος":94,"πολίτης":94,"κοστίζω":94,"πορτοκαλί":94,"φιλία":94,"πόσο":94,"ποσό":94,"πόσος":94,"φιλί":94,"πορτοκάλι":94,"φοράω":94,"φορά":94,"πιθανότητα":95,"προσωπικό":95,"αδερφός":95,"αδερφή":95,"πρόσωπο":95,"πιθανός":95,"προσωπικός":95,"δυνατός":95,"σημαίνει":96,"όνομα":96,"όποτε":97,"όπως":97,"οπότε":97,"δέκα":97,"ευρώ":97,"μην":98,"τίποτα":99,"θέατρο":99,"περίπου":100,"τηλεόραση":101,"έρχομαι":101,"οδηγός":101,"όμορφος":102,"μορφή":102,"γάτα":103,"καρδιά":103,"άρα":103,"έτσι":104,"βρέχει":104,"πάρτι":105,"όποιος":105,"οποίος":105,"κοπέλα":105,"γνωρίζω":105,"μαζί":105,"Αθήνα":106,"σκέψη":106,"σκέφτομαι":106,"φαντάζομαι":107,"καλεσμένος":107,"καθόλου":107,"πουλί":108,"ενοίκιο":108,"νοικιάζω":108,"σαν":109,"κοιμάμαι":109,"φαίνομαι":109,"φάρμα":109,"φοβάμαι":109,"χρειάζομαι":109,"κύκλος":109,"φαρμακείο":109,"θυμάμαι":109,"φάρμακο":109,"διαμέρισμα":110,"αισθάνομαι":110,"τρέλα":112,"τρελός":112,"βρε":112,"εκατό":113,"εργάζομαι":113,"κάθομαι":113,"γίνομαι":113,"μισός":114,"έτοιμος":116,"ετοιμάζω":116,"εαυτός":117,"πλένω":117,"λόγος":118,"άρρωστος":119,"τραγουδάω":119};
 // Each track's SoundCloud page (free, no account). Five tracks have their own address.
@@ -1800,6 +1804,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     this.addCommand({ id: 'send-homework', name: 'Send homework', callback: () => this.sendHomework() });
     this.addCommand({ id: 'update-vault', name: 'Update vault', callback: () => this.updateVault(false) });
     this.addCommand({ id: 'resources', name: 'Resources: verb tables and more', callback: () => this.resourcesPop() });
+    this.addCommand({ id: 'alphabet', name: 'Alphabet chart', callback: () => this.alphabetPop() });
     this.addCommand({ id: 'look-up-word', name: 'Look up a word', callback: () => new LookupModal(this.app, this).open() });
     this.addCommand({ id: 'ask-group', name: 'Ask the class', callback: () => this.ask() });
     this.addCommand({ id: 'ask-video', name: 'Ask on video about this note', callback: () => this.askVideo() });
@@ -1861,6 +1866,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     this.app.workspace.onLayoutReady(async () => {
       this.pruneEmpty(['Scripts/Kid variants/x', 'Scripts/Student/x']);
       setTimeout(() => this.fillBlankLookups().catch(() => {}), 4000);
+      this.loadLooks();
       this.isTeacher = await this.app.vault.adapter.exists(TEACHER_MARK);
       this.isKids = !!(await this.kidsInfo()); document.body.classList.toggle('gq-kids', this.isKids);
       setTimeout(() => this.classInit(), 1500);
@@ -2405,6 +2411,50 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     if (out) this.trCache.set(q, out);
     return out;
   }
+  // A sentence typed into the search: English to Greek or Greek to English. Every Greek word can be touched to hear it;
+  // the words that are in the 1,500 are listed under it with their color buttons, so the sentence leads back to the list.
+  sentBox(list, st, words, redraw) {
+    const qq = st.q, bx = list.createDiv('gq-sent');
+    bx.createDiv({ cls: 'gq-hint', text: 'Translating\u2026' });
+    clearTimeout(this.wvTrT); this.wvTr = null;
+    this.wvTrT = setTimeout(async () => {
+      const tr = await this.translate(qq); if (st.q !== qq || !bx.isConnected) return;
+      bx.empty();
+      if (!tr) { bx.createDiv({ cls: 'gq-hint', text: 'Could not translate right now (are you online?).' }); return; }
+      this.wvTr = { q: qq, tr, inList: null };
+      const gr = tr.greek, g = bx.createDiv({ cls: 'gq-sent-gr', attr: { lang: 'el' } });
+      for (const part of gr.split(/(\s+)/)) { if (!part.trim()) { g.appendText(part); continue; } const s = g.createSpan({ cls: 'gq-say', text: part, attr: { role: 'button', tabindex: '0' } }); s.onclick = () => say(part.replace(/[^\p{L}'\u2019]/gu, '')); }
+      bx.createDiv({ cls: 'gq-sent-en', text: tr.fromGreek ? tr.text : qq });
+      const r = bx.createDiv('gq-row'), h = r.createEl('button', { text: 'Hear it', cls: 'mod-cta' }); h.onclick = () => say(gr);
+      let lem = null; try { lem = await this.lemmaFn(); } catch (e) {}
+      if (st.q !== qq || !bx.isConnected || !lem) return;
+      const seen = new Set(), hits = [];
+      for (const tok of gr.split(/\s+/)) { const raw = tok.replace(/[^\p{L}]/gu, ''); if (!raw) continue; const k = lem(raw) || (words.find(w => fold(w.word) === fold(raw)) || {}).word; const w = k && words.find(x => x.word === k); if (w && !seen.has(w.word)) { seen.add(w.word); hits.push(w); } }
+      if (!hits.length) return;
+      bx.createDiv({ cls: 'gq-hit-sub gq-sent-sub', text: this.isKids ? 'Your words in it' : 'Words in it from the 1,500' });
+      const tb = bx.createEl('table', { cls: 'gq-sheet' }), body = tb.createEl('tbody');
+      for (const w of hits) {
+        const row = body.createEl('tr', { cls: 'gq-sheet-row' }), k = this.colorOf(w.word);
+        row.onclick = e => { if (e.target.closest('button')) return; e.preventDefault(); this.openCard(w); };
+        row.createEl('td', { cls: 'gq-sheet-n', text: this.isKids ? '' : String(w.rank) });
+        row.createEl('td', { cls: 'gq-sheet-gr', attr: { lang: 'el' } }).createEl('a', { text: w.word, href: '#' });
+        row.createEl('td', { cls: 'gq-sheet-en', text: w.english });
+        const cb = row.createEl('td', { cls: 'gq-sheet-c' }).createEl('button', { cls: 'gq-cell gq-' + (k || 'new'), attr: { 'aria-label': `${w.word}: ${k || 'no color'}. Tap to change.` } }); cb.setText(k ? COLORS.find(x => x[0] === k)[1] : 'Tap');
+        cb.onclick = async () => { const O = ['red', 'yellow', 'green'], nx = O[(O.indexOf(k) + 1) % 3]; await this.setColor(w.word, nx); setTimeout(redraw, 150); };
+      }
+    }, 500);
+  }
+  // Concept groups: the group a search names (family, food and drink), and the groups a word belongs to.
+  conceptByName(q) { const k = String(q || '').trim().toLowerCase(); return k ? CONCEPTS.find(c => c[0].toLowerCase() === k || c[1].includes(k)) || null : null; }
+  conceptsOf(word) { return CONCEPTS.filter(c => c[2].includes(word)); }
+  async openConcept(c) { this.wv = this.wv || null; if (this.wv) { this.wv.q = c[1][0]; this.wv.block = 0; } else this.wvQ0 = c[1][0]; const hs = document.getElementById('gq-hsearch'); if (hs) hs.value = c[1][0]; await this.openWords(); const el = document.querySelector('.gq-words'); if (el && this.wv && el.isConnected) { this.wv.q = c[1][0]; this.renderWords(el); } }
+  conceptPop(st, el) {
+    this.pop('Topics', [{ label: '', build: box => {
+      box.createDiv({ cls: 'gq-hint', text: 'Words that belong together, most frequent first.' });
+      const g = box.createDiv('gq-topics');
+      for (const c of CONCEPTS) { const b = g.createEl('button', { cls: 'gq-topic' }); b.createSpan({ text: c[0] }); b.createSpan({ cls: 'gq-hint', text: ' ' + c[2].length }); b.onclick = () => { const o = document.querySelector('.gq-pop'); if (o) o.remove(); st.q = c[1][0]; st.block = 0; const hs = document.getElementById('gq-hsearch'); if (hs) hs.value = st.q; this.renderWords(el); }; }
+    } }]);
+  }
   // A translation for a word that is not in the 1,500, drawn into box. Used by Look up and by the Words search.
   bonusShow(box, q, tr, save, onCard) {
     if (!tr) {
@@ -2447,7 +2497,10 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     if (!w && !tr && today.some(l => l.startsWith(`- ${q} → bonus word: `) && l.trim() !== blank)) return;
     if (!(await ad.exists(MY_WORK.slice(0, -1)))) await ad.mkdir(MY_WORK.slice(0, -1));
     await ad.write(LOOKUPS, txt.replace(/\s*$/, '\n') + line + '\n');
+    if (w && !(this.lookRecent = this.lookRecent || []).includes(w.word)) this.lookRecent.unshift(w.word);
   }
+  // Words from the 1,500 looked up in the last 30 days. They join Quiz my words, so a looked-up word starts to climb red, yellow, green.
+  async loadLooks() { try { this.lookRecent = [...new Set(await this.recentWords(LOOKUPS, 30))]; } catch (e) { this.lookRecent = []; } return this.lookRecent; }
   async fillBlankLookups() {
     // Older look-ups saved only the English. Add the Greek to those lines; nothing else in the note changes.
     const f = this.app.vault.getAbstractFileByPath(LOOKUPS); if (!f || !f.extension) return;
@@ -2757,6 +2810,22 @@ module.exports = class GreekquentStudentLayout extends Plugin {
   }
   // ---------- More menu (left toolbar) ----------
   // Resources: verb tables and the other reference pages, one tap away from any screen (not only from a word card).
+  // The alphabet on one screen: each letter, its name, how the name is said, and the sound it makes. A touch says the name.
+  alphabetPop() {
+    const ABC_SAY = { α: 'álfa', β: 'víta', γ: 'gháma', δ: 'dhélta', ε: 'épsilon', ζ: 'zíta', η: 'íta', θ: 'thíta', ι: 'yóta', κ: 'kápa', λ: 'lámdha', μ: 'mi', ν: 'ni', ξ: 'ksi', ο: 'ómikron', π: 'pi', ρ: 'ro', σ: 'sígma', τ: 'taf', υ: 'ípsilon', φ: 'fi', χ: 'hi', ψ: 'psi', ω: 'omégha' };
+    const o = document.querySelector('.gq-pop'); if (o) o.remove();
+    const snd = Object.fromEntries(LETTERS.map(x => [x.l, [x.s, x.h]])); snd['δ'] = ['th (this)']; snd['θ'] = ['th (think)'];
+    this.pop('Alphabet', [{ label: '', build: el => {
+      el.createDiv({ cls: 'gq-hint', text: 'Touch a letter to hear its name. Under each letter: how to say its name, then the sound it makes.' });
+      const g = el.createDiv('gq-abcchart');
+      for (const r of LNAMES) { const s = snd[r.l] || ['', ''], c = g.createDiv({ cls: 'gq-abcc gq-abcc-tap', attr: { role: 'button', tabindex: '0', 'aria-label': r.n } });
+        c.createDiv({ cls: 'gq-abcc-l', text: r.u + ' ' + r.l + (r.l === 'σ' ? ' ς' : '') }); c.createDiv({ cls: 'gq-abcc-n', text: ABC_SAY[r.l] || r.en[0] });
+        c.createDiv({ cls: 'gq-abcc-s', text: s[0] ? 'sound: ' + s[0] : '' }); c.onclick = () => say(r.sp); }
+      el.createDiv({ cls: 'gq-tsub', text: 'Two letters, one sound' });
+      const g2 = el.createDiv('gq-abcchart');
+      for (const [k, v] of Object.entries(LT_PAIR)) { const c = g2.createDiv('gq-abcc'); c.createDiv({ cls: 'gq-abcc-l', text: k }); c.createDiv({ cls: 'gq-abcc-s', text: 'sound: ' + v[0] }); c.createDiv({ cls: 'gq-abcc-n', text: v[1] }); }
+    } }]);
+  }
   resourcesPop() {
     const go = path => { const o = document.querySelector('.gq-pop'); if (o) o.remove(); this.openNote(path); };
     const has = p => !!this.app.vault.getAbstractFileByPath(p);
@@ -2764,6 +2833,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     this.pop('Resources', [{ label: '', build: el => {
       const top = el.createDiv('gq-row gq-res-top');
       const b = (t, fn) => { const x = top.createEl('button', { text: t }); x.onclick = fn; };
+      b('Alphabet', () => this.alphabetPop());
       if (has(EXTRAS + '02 Verb Tables.md')) b('Verb tables', () => go(EXTRAS + '02 Verb Tables.md'));
       if (has(EXTRAS + '11 Classroom Greek.md')) b('Classroom Greek', () => go(EXTRAS + '11 Classroom Greek.md'));
       b('Look up a word', () => { const o = document.querySelector('.gq-pop'); if (o) o.remove(); new LookupModal(this.app, this).open(); });
@@ -3552,6 +3622,13 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     const tn = !this.isKids && LT_FIRST[word];
     if (tn) { const l = createDiv('gq-hint gq-lt-card'); photo.after(l); l.appendText('Hear it taught: '); const a = l.createEl('a', { text: `Language Transfer, track ${tn}`, href: ltTrackUrl(tn) });
       a.onclick = e => { e.preventDefault(); this.ltOpen(tn); }; l.appendText(' (free audio)'); }
+    // Goes with: the word's concept group, most frequent first, so a word arrives with its family. Each one opens its card; the name opens the whole group.
+    const cgs = this.conceptsOf(word);
+    if (cgs.length) { const c = cgs[0], l = createDiv('gq-hint gq-goes'); photo.after(l); const nm = l.createEl('a', { text: c[0], href: '#' }); nm.onclick = e => { e.preventDefault(); this.openConcept(c); }; l.appendText(': ');
+      c[2].filter(x => x !== word).slice(0, 8).forEach((x, i) => { if (i) l.appendText(' \u00b7 '); const a = l.createEl('a', { text: x, href: '#', attr: { lang: 'el' } }); a.onclick = e => { e.preventDefault(); this.openNote('Words/' + x + '.md'); }; }); }
+    // Exam level, an estimate from frequency. It opens the page that explains the six exams.
+    if (!this.isKids && this.app.vault.getAbstractFileByPath(LEVELS_NOTE)) { const lf = this.app.vault.getAbstractFileByPath(ctx.sourcePath), fm = (lf && this.app.metadataCache.getFileCache(lf) || {}).frontmatter || {}, rk = Number(fm.rank) || 0;
+      if (rk) { p.appendText(' \u00b7 level about '); const a = p.createEl('a', { text: wordLevel(rk), href: '#', cls: 'gq-lvl' }); a.onclick = e => { e.preventDefault(); this.openNote(LEVELS_NOTE); }; } }
   }
   // "Appears in scripts" on a word: each lesson's book reading on its own line under it.
   bookUnits(el, ctx) {
@@ -4261,7 +4338,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
   dieFaces() {
     return [
       this.cbList && this.cbList.length ? { t: 'Spaced review', b: 'Earlier lines and your red and yellow words.', go: () => this.popComebacks(this.cbList) }
-        : (c => c.red.length + c.yellow.length + c.green.length)(this.colors()) ? { t: 'Quiz my words', b: 'Ten of your words. The ones that are due come first.', go: () => this.popQuizMine() }
+        : (c => c.red.length + c.yellow.length + c.green.length + (this.lookRecent || []).length)(this.colors()) ? { t: 'Quiz my words', b: 'Ten of your words. The ones that are due come first.', go: () => this.popQuizMine() }
         : { t: 'Spaced review', b: 'Earlier lines and your red and yellow words.', go: () => this.popRepeat() },
       { t: 'Repeat after me', b: 'Hear a line, say it back. They get longer.', go: () => this.popRepeat() },
       { t: 'One-minute talk', b: 'Talk for one minute. The phone counts your words.', go: () => this.popTalk() },
@@ -5421,7 +5498,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     if (!kids) {
       // One more is the die: it picks one of six things, so there is nothing to choose.
       const d = done.createDiv('gq-row gq-pillrow').createEl('button', { text: 'One more', cls: 'gq-die-btn gq-pill-w' }); d.onclick = () => this.rollDie();
-      if (this.colors().red.length + this.colors().yellow.length + this.colors().green.length) this.addMore(done, ['Quiz my words', () => this.popQuizMine()]);
+      if (this.colors().red.length + this.colors().yellow.length + this.colors().green.length + (this.lookRecent || []).length) this.addMore(done, ['Quiz my words', () => this.popQuizMine()]);
       this.addMore(done, ['Build a sentence', () => this.popBuild()]);
       this.addMore(done, ['Back to the start', () => again.onclick({ preventDefault() {} })]);
       this.addMore(done, ['This week\u2019s focus: ' + this.focusName(), () => this.focusPop()]);
@@ -6896,7 +6973,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
   async openClass() { await this.tabReveal('class'); await this.openTab(CLASSV); }
   // ---------- Words: find a word, then the list like a spreadsheet you color in ----------
   async renderWords(el) {
-    const st = this.wv = this.wv || { q: '', show: (() => { const c = this.colors(); return c.green.length + c.yellow.length + c.red.length + this.stars().length ? 'mine' : 'all'; })(), block: 0, cover: false };
+    const st = this.wv = this.wv || { q: this.wvQ0 || '', show: (() => { const c = this.colors(); return c.green.length + c.yellow.length + c.red.length + this.stars().length + (this.lookRecent || []).length ? 'mine' : 'all'; })(), block: 0, cover: false };
     el.empty(); el.addClass('gq-words'); const box = el.createDiv('gq-words-in');
     const words = await this.wordIndex(); const total = words.length, BL = 100;
     const head = box.createDiv('gq-words-head');
@@ -6913,9 +6990,10 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       bar.empty(); for (const [k, n] of [['green', g], ['yellow', y], ['red', r]]) if (n) bar.createDiv({ cls: 'gq-' + k, attr: { style: `width:${(100 * n / total).toFixed(2)}%` } });
     };
     const chip = (k, label) => { const b = filt.createEl('button', { text: label, cls: 'gq-mini' + (st.show === k ? ' is-on' : '') }); b.onclick = () => { st.show = k; st.block = 0; this.renderWords(el); }; };
-    { const c = this.colors(); if (c.green.length + c.yellow.length + c.red.length + this.stars().length || st.show === 'mine') chip('mine', 'Mine'); }
+    { const c = this.colors(); if (c.green.length + c.yellow.length + c.red.length + this.stars().length + (this.lookRecent || []).length || st.show === 'mine') chip('mine', 'Mine'); }
     chip('all', 'All'); chip('none', 'No color'); chip('red', 'Red'); chip('yellow', 'Yellow'); chip('green', 'Green');
     if (this.stars().length || st.show === 'star') chip('star', '★ Starred');
+    { const tb = filt.createEl('button', { text: 'Topics', cls: 'gq-mini gq-topics-btn' + (st.q && this.conceptByName(st.q) ? ' is-on' : '') }); tb.onclick = () => this.conceptPop(st, el); }
     const cv = filt.createEl('label', { cls: 'gq-cover' }); const cb = cv.createEl('input', { type: 'checkbox' }); cb.checked = st.cover; cv.appendText(' Cover English');
     cb.onchange = () => { st.cover = cb.checked; draw(); };
     const ORDER = ['red', 'yellow', 'green'];
@@ -6925,24 +7003,28 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       // Quiz me: one button for the color you picked. Up to 10 of its words, in a pop.
       const stars = new Set(this.stars());
       // Mine (the default) leads with the two things to do with your colors: a quiz (red and yellow first) and the sentence builder.
-      if (st.show === 'mine' && c.red.length + c.yellow.length + c.green.length) {
+      if (st.show === 'mine' && c.red.length + c.yellow.length + c.green.length + this.quizPool(words).length) {
         const pool = this.quizPool(words), b = qz.createEl('button', { text: `Quiz my words (${pool.length})`, cls: 'mod-cta gq-pill' }); b.onclick = () => this.quizMe(pool, words, null, () => this.renderWords(el));
         const bb = qz.createEl('button', { text: 'Build a sentence', cls: 'gq-ghost' }); bb.onclick = () => this.popBuild();
       }
       if (c[st.show] && c[st.show].length) { const pool = words.filter(w => of(w) === st.show), n = Math.min(10, pool.length); const b = qz.createEl('button', { text: `Quiz me on these (${n})`, cls: 'mod-cta' }); b.onclick = () => this.quizMe(pool, words, st.show, () => this.renderWords(el)); }
-      let rows = st.q ? this.findWords(st.q) : words;
-      const close = st.q && !this.isKids ? this.closeWords(st.q) : [];
+      // A whole sentence (three words or more): the translation is the answer, with its words from the 1,500 under it. No word list, no close-word boxes.
+      if (st.q && st.q.split(/\s+/).length >= 3 && !/[*_…]/.test(st.q) && !this.ltTrackQ(st.q)) { this.sentBox(list, st, words, draw); return; }
+      const cg = st.q ? this.conceptByName(st.q) : null;
+      if (cg) list.createDiv({ cls: 'gq-hint gq-topic-h', text: `Topic: ${cg[0]} \u00b7 ${cg[2].length} words, most frequent first` });
+      let rows = cg ? cg[2].map(x => words.find(w => w.word === x)).filter(Boolean) : st.q ? this.findWords(st.q) : words;
+      const close = st.q && !this.isKids && !cg ? this.closeWords(st.q) : [];
       close.forEach((cs, i) => this.closeSet(list, cs, i === 0, w => this.openGraph(w.path)));
       if (st.show === 'star') rows = rows.filter(w => stars.has(w.word));
       // A search looks through all 1,500, not just the student's colored words, so a word they have not rated yet shows up with its color button.
-      else if (st.show === 'mine') { if (!st.q) rows = rows.filter(w => of(w) || stars.has(w.word)); }
+      else if (st.show === 'mine') { if (!st.q) { const lk = new Set(this.lookRecent || []); rows = rows.filter(w => of(w) || stars.has(w.word) || lk.has(w.word)); } }
       else if (st.show !== 'all') rows = rows.filter(w => (of(w) || 'none') === st.show);
       const pages = Math.max(1, Math.ceil(rows.length / BL)); if (st.block >= pages) st.block = 0;
       const page = rows.slice(st.block * BL, st.block * BL + BL);
       if (!page.length && close.length) { /* a Greek sentence: the close words are the answer */ } else if (!page.length && !st.q) list.createDiv({ cls: 'gq-hint', text: st.show === 'star' ? 'No starred words yet. Open a word card and tap ☆ Star.' : 'No words here yet.' });
       else if (!page.length && /[*_…]/.test(st.q)) list.createDiv({ cls: 'gq-hint', text: 'No word in the 1,500 has those letters. * stands for any missing letters.' });
       // Not in the 1,500 (or only a loose match): translate right here, under the search. Saved to Words I looked up when the student moves on.
-      if (st.q && !this.ltTrackQ(st.q) && !/[*_…]/.test(st.q) && !close.length && rows.length) { const tb2 = list.createDiv('gq-row gq-words-bonus').createEl('button', { text: `Not the one? Translate ${st.q}`, cls: 'gq-mini' }); tb2.onclick = () => { st.forceTr = st.q; draw(); }; }
+      if (st.q && !this.ltTrackQ(st.q) && !/[*_…]/.test(st.q) && !close.length && !cg && rows.length) { const tb2 = list.createDiv('gq-row gq-words-bonus').createEl('button', { text: `Not the one? Translate ${st.q}`, cls: 'gq-mini' }); tb2.onclick = () => { st.forceTr = st.q; draw(); }; }
       if (st.q && !this.ltTrackQ(st.q) && !/[*_…]/.test(st.q) && !(close.length && !rows.length) && (!rows.length || st.forceTr === st.q)) {
         const bx = list.createDiv('gq-bonus gq-words-bonus'), qq = st.q;
         bx.createDiv({ cls: 'gq-hit-sub', text: rows.length ? `Translating ${qq}...` : `Not in the 1,500. Translating ${qq}...` });
@@ -6963,7 +7045,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       for (const w of page) {
         const tr = body.createEl('tr', { cls: 'gq-sheet-row' }), k = of(w);
         // A tap anywhere on the row opens the word card (the color button and Tap to check keep their own jobs).
-        tr.onclick = e => { if (e.target.closest('button, .gq-sheet-c, .gq-sheet-had')) return; e.preventDefault(); this.openCard(w); };
+        tr.onclick = e => { if (e.target.closest('button, .gq-sheet-c, .gq-sheet-had')) return; e.preventDefault(); if (st.q && !cg && !this.isKids) this.logLookup(st.q, w); this.openCard(w); };
         tr.createEl('td', { cls: 'gq-sheet-n', text: this.isKids ? '' : String(w.rank) });
         const g = tr.createEl('td', { cls: 'gq-sheet-gr', attr: { lang: 'el' } }); if (stars.has(w.word)) g.createSpan({ cls: 'gq-star-mark', text: '★ ', attr: { 'aria-label': 'starred' } }); g.createEl('a', { text: w.word, href: '#' });
         const en = tr.createEl('td', { cls: 'gq-sheet-en' });
@@ -6999,7 +7081,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
   sameMeaning(w, all) { return all.filter(o => o.word !== w.word && o.english === w.english); }
   alsoNote(f, w, all) { const k = this.sameMeaning(w, all).filter(o => this.colorOf(o.word)); if (!k.length) return; f.appendText(' · also '); k.forEach((o, i) => { if (i) f.appendText(', '); f.createSpan({ text: o.word, attr: { lang: 'el' } }); }); }
   // Ten colored words for a quiz: what the schedule says is due first, then red, yellow and green.
-  quizPool(words) { const due = this.dueWords(0).map(x => x.w), isDue = new Set(due), m = new Map(words.map(w => [w.word, w])); const by = { red: [], yellow: [], green: [] }; for (const w of words) { const k = this.colorOf(w.word); if (by[k] && !isDue.has(w.word)) by[k].push(w); } const mix = a => a.sort(() => Math.random() - 0.5); return [...due.map(w => m.get(w)).filter(Boolean), ...mix(by.red), ...mix(by.yellow), ...mix(by.green)].slice(0, 10); }
+  quizPool(words) { const due = this.dueWords(0).map(x => x.w), isDue = new Set(due), m = new Map(words.map(w => [w.word, w])); const by = { red: [], yellow: [], green: [] }; for (const w of words) { const k = this.colorOf(w.word); if (by[k] && !isDue.has(w.word)) by[k].push(w); } const mix = a => a.sort(() => Math.random() - 0.5); const look = (this.lookRecent || []).filter(x => !isDue.has(x) && !this.colorOf(x)).map(x => m.get(x)).filter(Boolean).slice(0, 5); return [...due.map(w => m.get(w)).filter(Boolean), ...look, ...mix(by.red), ...mix(by.yellow), ...mix(by.green)].slice(0, 10); }
   async popQuizMine() { const words = await this.wordIndex(); const pool = this.quizPool(words); if (!pool.length) { this.openWords(); return; } this.quizMe(pool, words, null, () => {}); }
   quizMe(pool, all, color, done) {
     const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
