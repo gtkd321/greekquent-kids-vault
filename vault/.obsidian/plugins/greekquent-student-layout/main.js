@@ -8,7 +8,7 @@ const HIDE_RIBBON = ['graph:Open graph view', 'command-palette:Open command pale
 // Feedback goes to the teacher by text message. Change the number here if it ever changes.
 const FEEDBACK_SMS = '+18033990665';
 // © 2026 Daniel Houlis. All rights reserved. Greekquent™ and Frequent™ are trademarks of Daniel Houlis.
-const VAULT_RELEASE = '2026-12-10b';
+const VAULT_RELEASE = '2026-12-10c';
 // Weekly updates come from the teacher's GitHub repository (public, read-only for students).
 const UPDATE_BASE = 'https://raw.githubusercontent.com/gtkd321/greekquent-vault/main/';
 const MY_WORK = 'My Work/';
@@ -779,7 +779,9 @@ class WordWebView extends ItemView {
       this.lastTap = { k: m.k, t: now, go: m === this.center ? 0 : setTimeout(() => { this.lastTap = null; this.go(m.k); }, 320) };
       if (m === this.center) { m.vy -= 6; this.kick(); }
     });
-    m.g.addEventListener('pointercancel', () => { if (this.down) clearTimeout(this.down.t); this.down = null; this.drag = null; this.unhold(); this.kick(); });
+    // A phone may take the touch back during a long press (its own press menu). The links already showing stay up until the next touch.
+    m.g.addEventListener('pointercancel', () => { if (this.down) clearTimeout(this.down.t); this.down = null; this.drag = null; if (!this.held) this.unhold(); this.kick(); });
+    m.g.addEventListener('contextmenu', e => e.preventDefault());
   }
   hold(m) {
     this.held = m; m.g.classList.add('is-held'); if (navigator.vibrate) try { navigator.vibrate(10); } catch (e) {}
@@ -4018,6 +4020,8 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       return out;
     };
     const wrap = card.createDiv('gq-convo');
+    // For the student who wants a change from the routine: one quiet button under the day. The day's steps stay as they are.
+    if (!this.isKids) { const nb = card.createDiv('gq-daynew').createEl('button', { cls: 'gq-quiet-link gq-daynew-b', text: 'Show me something new' }); nb.onclick = () => this.somethingNew(); }
     // Keep drags and swipes on the tiles from opening Obsidian's side panels on phones.
     const stopT = e => { if (e.target && e.target.closest && e.target.closest('.gq-tile, .gq-cv-ans, .gq-cv-bank, button')) e.stopPropagation(); };
     for (const ev of ['touchstart', 'touchend', 'pointerdown', 'pointermove', 'pointerup']) wrap.addEventListener(ev, stopT, { passive: true });
@@ -4395,6 +4399,27 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       { t: 'Word web', b: 'Follow one word to the words it goes with.', go: () => this.openGraph() },
       { t: 'Story puzzle', b: 'One line of the story.', go: () => this.storyEl && this.storyEl.isConnected ? this.focusCard(this.storyEl) : this.openApp('story', '') }
     ];
+  }
+  // Show me something new: one activity outside today's steps, never the one shown last, and the ones not seen lately first.
+  somethingNew() {
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    const topic = pick(CONCEPTS.filter(c => c[2].length >= 9));
+    const A = [...this.dieFaces().map((f, i) => ({ id: 'die' + i, ...f })),
+      { id: 'scene', t: 'Play today\u2019s scene', b: 'Type what you would say. The scene answers.', go: async () => { const tb = this.todayBeat, n = tb && tb.n <= SCENE_DAYS ? tb.n : await this.storyDayNow(); this.openApp('story', '#play&d=' + n); } },
+      { id: 'cross', t: '\u03a3\u03c4\u03b1\u03c5\u03c1\u03cc\u03bb\u03b5\u03be\u03bf', b: 'A small crossword from the words you have met.', go: () => this.openApp('crossword') },
+      { id: 'hello', t: '\u03a4\u03b9 \u03bb\u03ad\u03bc\u03b5;', b: 'What do we say? Pick the right thing for the moment.', go: () => this.openApp('hello') },
+      { id: 'topic', t: 'Topic: ' + topic[0], b: topic[2].length + ' words that belong together, most frequent first.', go: () => this.openConcept(topic) },
+      { id: 'build', t: 'Build a sentence', b: 'Start from a verb and make your own.', go: () => this.popBuild() },
+      { id: 'watch', t: 'Watch something Greek', b: 'Short videos, picked for your level.', go: () => this.app.workspace.openLinkText(WATCH, '', false) }];
+    let seen = this.lsGet('newSeen', []); if (!Array.isArray(seen)) seen = [];
+    const next = () => { let pool = A.filter(a => !seen.includes(a.id)); if (!pool.length) { seen = seen.slice(-1); pool = A.filter(a => !seen.includes(a.id)); } const a = pick(pool); seen.push(a.id); this.lsSet('newSeen', seen.slice(-A.length)); return a; };
+    this.pop('', [{ label: '', build: (el, api) => {
+      const t = el.createDiv({ cls: 'gq-pop-big gq-new-t' }), b = el.createDiv({ cls: 'gq-hint gq-new-b' }), r = el.createDiv('gq-row gq-pillrow');
+      const show = () => { const a = next(); r.empty(); t.setText(a.t); if (/[\u0370-\u03ff]/.test(a.t)) t.setAttr('lang', 'el'); else t.removeAttribute('lang'); b.setText(a.b);
+        const go = r.createEl('button', { text: 'Go', cls: 'mod-cta gq-pill' }); go.onclick = () => { api.close(); this.moAdd('did', 'new', 1); setTimeout(() => a.go(), 220); };
+        const o = r.createEl('button', { text: 'Something else', cls: 'gq-ghost' }); o.onclick = show; };
+      show();
+    } }]);
   }
   rollDie() {
     const F = this.dieFaces(), PIPS = [[4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
@@ -5632,7 +5657,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       this.addMore(c, [mode === 'names' ? 'Back to letter sounds' : 'Letter names: άλφα, βήτα\u2026', () => { this.lsSet('abcmode', mode === 'names' ? 'sounds' : 'names'); this.letterSet = 0; draw(); }]);
       if (mode === 'names') { this.namesPane(c, draw); return; }
       const done = this.lettersDone(), all = LETTER_SETS.length;
-      let n = this.letterSet; if (!n) { const i = LETTER_SETS.findIndex((x, k) => !done.includes(k + 1)); n = i < 0 ? 1 : i + 1; }
+      let n = this.letterSet; if (!n) n = this.abcTurn('abcAt', LETTER_SETS.length, done);
       const h = c.createDiv('gq-thead'); h.createEl('strong', { text: 'Letters and sounds' });
       h.createSpan({ cls: 'gq-hint', text: done.length >= all ? '  · all 24 letters done' : `  · set ${n} of ${all}` });
       c.createDiv({ cls: 'gq-hint', text: 'Tap a letter to hear its name. Drag it onto its sound.' });
@@ -5707,6 +5732,15 @@ module.exports = class GreekquentStudentLayout extends Plugin {
   }
   abcOff() { return this.abcKnown() || !!this.lsGet('abcoff', 0); }
   // Said at setup that they read the alphabet: letter practice is gone, with no way back in except Setup again.
+  // Which letter set opens today: the first one not done. If that set was shown on an earlier day and left unfinished, the next unfinished one takes its turn, so the same letters do not open every day.
+  abcTurn(key, all, done) {
+    const und = []; for (let k = 1; k <= all; k++) if (!done.includes(k)) und.push(k);
+    if (!und.length) return 1;
+    const s = this.lsGet(key, null), today = ymd(new Date()); let n = und[0];
+    if (s && und.includes(s.n)) n = s.d === today ? s.n : und[(und.indexOf(s.n) + 1) % und.length];
+    if (!s || s.n !== n || s.d !== today) this.lsSet(key, { n, d: today });
+    return n;
+  }
   abcKnown() { return this.progFm().knows_abc === true; }
   // ---------- Class days and the week between classes ----------
   // ---------- Ready-made pieces: the chunks in each word note's Pair it with (Little words, Use it with, Describe it) ----------
@@ -6681,7 +6715,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
   namesDone() { const v = this.namesNow || this.progFm().letter_names; return Array.isArray(v) ? v.map(Number).filter(n => n >= 1 && n <= NAME_SETS.length) : []; }
   namesPane(c, redraw) {
     const done = this.namesDone(), all = NAME_SETS.length;
-    let n = this.letterSet; if (!n) { const i = NAME_SETS.findIndex((x, k) => !done.includes(k + 1)); n = i < 0 ? 1 : i + 1; }
+    let n = this.letterSet; if (!n) n = this.abcTurn('nameAt', NAME_SETS.length, done);
     const h = c.createDiv('gq-thead'); h.createEl('strong', { text: 'Letter names' });
     h.createSpan({ cls: 'gq-hint', text: done.length >= all ? '  · all 24 names done' : `  · set ${n} of ${all}` });
     c.createDiv({ cls: 'gq-hint', text: 'Say a letter\'s name, like άλφα or βήτα, and it fills in. You can say several at once. Tap a letter to hear its name.' });
