@@ -1367,3 +1367,14 @@ button rt.gq-prt, [role="button"] rt.gq-prt { color: inherit; opacity: .75; }
 .gq-new-t { text-align: center; } .gq-new-b { text-align: center; margin: 6px 0 14px; }
 .gq-daynew-b, .gq-daynew-b:hover { background: transparent !important; text-decoration: none !important; box-shadow: none !important; }
 .gq-ww-stage, .gq-ww-stage * { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+/* Five sentences a day */
+.gq-cv-wrow.gq-cv-srow { display: block; padding: 10px 0; }
+.gq-cv-stop { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.gq-cv-step { font-size: .75em; text-transform: uppercase; letter-spacing: .04em; color: var(--text-accent); border: 1px solid var(--background-modifier-border); border-radius: 999px; padding: 0 8px; }
+.gq-cv-sword { font-weight: 600; cursor: pointer; }
+.gq-cv-sgr { font-size: 1.2em; margin: 6px 0 2px; cursor: pointer; }
+.gq-cv-sgr strong { color: var(--text-accent); }
+.gq-cv-srow .gq-cv-wsay { display: block; margin-top: 4px; }
+.gq-cv-web { margin-top: 8px; }
+.gq-cv-watch{display:flex;justify-content:flex-end;margin:-2px 0 6px}

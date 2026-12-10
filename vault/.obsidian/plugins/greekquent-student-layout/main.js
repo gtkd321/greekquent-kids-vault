@@ -8,7 +8,7 @@ const HIDE_RIBBON = ['graph:Open graph view', 'command-palette:Open command pale
 // Feedback goes to the teacher by text message. Change the number here if it ever changes.
 const FEEDBACK_SMS = '+18033990665';
 // © 2026 Daniel Houlis. All rights reserved. Greekquent™ and Frequent™ are trademarks of Daniel Houlis.
-const VAULT_RELEASE = '2026-12-10c';
+const VAULT_RELEASE = '2026-12-10d';
 // Weekly updates come from the teacher's GitHub repository (public, read-only for students).
 const UPDATE_BASE = 'https://raw.githubusercontent.com/gtkd321/greekquent-vault/main/';
 const MY_WORK = 'My Work/';
@@ -3753,7 +3753,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     return null;
   }
   async weekDays(file) {
-    const txt = await this.app.vault.cachedRead(file), days = {};
+    const txt = await this.app.vault.cachedRead(file), days = {}, pat = /^\*\*Pattern:\*\*/m.test(txt);
     let cur = null;
     for (const line of txt.split('\n')) {
       const h = line.match(/^> \[!todo\]-?\s*(Mon|Tue|Wed|Thu|Fri|Sat)\b(.*)$/); if (h) { cur = h[1]; const dn = h[2].match(/day (\d+)/); days[cur] = { label: (h[1] + h[2]).trim(), n: dn ? +dn[1] : 0, words: [] }; continue; }
@@ -3761,7 +3761,9 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       const tl = cur && line.match(/^> \*\*Today's line:\*\*\s*(.+?)\s*\(([^()]*)\)\s*$/);
       if (tl) { days[cur].line = { gr: tl[1].trim(), en: tl[2].trim() }; continue; }
       const w = cur && line.match(/^> - \[\[([^\]|]+)(?:\|([^\]]+))?\]\] \*\*([^*]+)\*\*/);
-      if (w) days[cur].words.push({ word: w[1].trim(), label: (w[2] || w[1]).trim(), en: w[3].trim() });
+      // Weeks with a Pattern line teach each word inside a sentence: "(#n): Greek. (English.) · step", the step being what changed.
+      const sx = w && pat && line.match(/\(#\d+\):\s*(.+?)\s*\(([^()]*)\)\s*·\s*([^·()]+?)\s*$/);
+      if (w) days[cur].words.push(Object.assign({ word: w[1].trim(), label: (w[2] || w[1]).trim(), en: w[3].trim() }, sx ? { sg: sx[1], se: sx[2], step: sx[3] } : {}));
     }
     return days;
   }
@@ -3787,6 +3789,25 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       li.createSpan({ cls: 'gq-dot gq-' + (c || 'new') });
       const a = li.createEl('a', { text: w.label || w.word, cls: 'internal-link', href: '#' }); a.onclick = e => { e.preventDefault(); this.app.workspace.openLinkText(w.word, TODAY, false); };
       if (w.en) li.appendText('  ' + w.en);
+    }
+  }
+  // Five sentences: each of today's words inside a sentence, one thing changed from the line before (the step tag).
+  // The new word is marked; touching the sentence plays it, Say it checks the whole sentence.
+  fiveSentences(el, nw, say) {
+    el.createDiv({ cls: 'gq-hint', text: 'Five sentences, one new word in each. Each one changes one thing. Hear it, then say it.' });
+    const stem = w => fold((w.label || w.word).replace(/^(ο|η|το)\s+/i, '').split(/[ ,]/)[0]);
+    for (const w of nw) {
+      const row = el.createDiv('gq-cv-wrow gq-cv-srow'), top = row.createDiv('gq-cv-stop');
+      if (w.step) top.createSpan({ cls: 'gq-cv-step', text: w.step });
+      const nb = top.createSpan({ cls: 'gq-cv-sword gq-say', text: w.label || w.word, attr: { lang: 'el', role: 'button' } }); nb.onclick = () => say(w.label || w.word);
+      top.createSpan({ cls: 'gq-cv-wen', text: w.en });
+      if (!w.sg) { this.sayIt(row.createSpan('gq-cv-wsay'), w.label || w.word, 'w:' + w.word, 'Say it'); continue; }
+      const st = stem(w), k = Math.max(2, Math.min(st.length - 1, 4)), g = row.createDiv({ cls: 'gq-cv-sgr gq-say', attr: { lang: 'el', role: 'button' } });
+      let hit = false;
+      for (const part of w.sg.split(/(\s+)/)) { const f = fold(part.replace(/[^\p{L}]/gu, '')); if (!hit && f && st && f.slice(0, k) === st.slice(0, k)) { g.createEl('strong', { text: part }); hit = true; } else g.appendText(part); }
+      g.onclick = () => say(w.sg);
+      row.createDiv({ cls: 'gq-hint gq-cv-sen', text: w.se });
+      this.sayIt(row.createDiv('gq-cv-wsay'), w.sg, 's:' + w.word, 'Say it');
     }
   }
   // Verb forms after να: the one-time form (δω) mapped to the form learners know (βλέπω). From Wiktionary data, in verbs.json.
@@ -4069,6 +4090,8 @@ module.exports = class GreekquentStudentLayout extends Plugin {
           else if (k === stepNow && look !== null) { const b = strip.createEl('button', { cls: cls + ' is-home', text: t, attr: { 'aria-label': 'Back to ' + t } }); b.onclick = () => { look = null; paint(); }; }
           else strip.createSpan({ cls, text: t, attr: { 'aria-label': t } });
         });
+        // The cartoon is always one tap away, whatever step you are on.
+        if ((nowId !== 'scene' || look !== null) && n <= SCENE_DAYS) { const cw = wrap.createDiv('gq-cv-watch'); cw.createEl('button', { text: '\u25b6 Watch the cartoon', cls: 'gq-mini', attr: { 'aria-label': 'Watch today\'s cartoon' } }).onclick = () => this.openApp('story', '#d=' + n + '&today'); }
         if (look !== null && xOf(look)) { mountX(xOf(look), true); return; }
         if (look !== null) {
           const lv = wrap.createDiv('gq-cv-look');
@@ -4078,6 +4101,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
           } else if (look === 'recall') {
             lv.createDiv({ cls: 'gq-hint', text: 'What came back today. Touch one to hear it.' });
             for (const it of RC.items) { const row = lv.createDiv('gq-cv-wrow'), gr = it.line ? it.gr : it.word; const g = row.createSpan({ cls: 'gq-cv-wgr gq-say', text: gr, attr: { lang: 'el', role: 'button' } }); g.onclick = () => say(gr); row.createSpan({ cls: 'gq-cv-wen', text: it.line ? it.en : it.english }); if (!it.line) row.createSpan({ cls: 'gq-dot gq-' + (this.colorOf(it.word) || 'new') }); }
+          } else if (look === 'words' && nw.some(w => w.sg)) { this.fiveSentences(lv, nw, say);
           } else if (look === 'words') {
             lv.createDiv({ cls: 'gq-hint', text: `The ${nw.length === 1 ? 'new word' : nw.length + ' new words'}. Touch each to hear it.` });
             for (const w of nw) { const row = lv.createDiv('gq-cv-wrow'); const g = row.createSpan({ cls: 'gq-cv-wgr gq-say', text: w.label || w.word, attr: { lang: 'el', role: 'button' } }); g.onclick = () => say(w.label || w.word); row.createSpan({ cls: 'gq-cv-wen', text: w.en }); const sb = row.createSpan('gq-cv-wsay'); this.sayIt(sb, w.label || w.word, 'w:' + w.word, 'Say it'); }
@@ -4101,8 +4125,9 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       }
       if (!wordsSeen && nw.length) {
         const intro = wrap.createDiv('gq-cv-words');
-        intro.createDiv({ cls: 'gq-hint', text: S ? `The ${nw.length === 1 ? 'new word' : nw.length + ' new words'}. Touch each to hear it, then say it.` : `First, the ${nw.length === 1 ? 'new word' : nw.length + ' new words'} in this part. Touch each one to hear it.` });
-        for (const w of nw) { const row = intro.createDiv('gq-cv-wrow'); const g = row.createSpan({ cls: 'gq-cv-wgr gq-say', text: w.label || w.word, attr: { lang: 'el', role: 'button' } }); g.onclick = () => say(w.label || w.word); row.createSpan({ cls: 'gq-cv-wen', text: w.en }); if (S) { const sb = row.createSpan('gq-cv-wsay'); this.sayIt(sb, w.label || w.word, 'w:' + w.word, 'Say it'); } }
+        if (S && nw.some(w => w.sg)) { this.fiveSentences(intro, nw, say); }
+        else intro.createDiv({ cls: 'gq-hint', text: S ? `The ${nw.length === 1 ? 'new word' : nw.length + ' new words'}. Touch each to hear it, then say it.` : `First, the ${nw.length === 1 ? 'new word' : nw.length + ' new words'} in this part. Touch each one to hear it.` });
+        if (!(S && nw.some(w => w.sg))) for (const w of nw) { const row = intro.createDiv('gq-cv-wrow'); const g = row.createSpan({ cls: 'gq-cv-wgr gq-say', text: w.label || w.word, attr: { lang: 'el', role: 'button' } }); g.onclick = () => say(w.label || w.word); row.createSpan({ cls: 'gq-cv-wen', text: w.en }); if (S) { const sb = row.createSpan('gq-cv-wsay'); this.sayIt(sb, w.label || w.word, 'w:' + w.word, 'Say it'); } }
         const go = intro.createDiv('gq-row').createEl('button', { text: S ? (RC && !RC.done ? 'Next ›' : 'Build it ›') : 'Start the puzzle', cls: 'mod-cta' });
         go.onclick = () => { wordsSeen = true; try { if (store) store.setItem(wkey, '1'); } catch (e) {} paint(); };
         return;
@@ -4122,6 +4147,8 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       if (S && i >= order().length) {
         const dd = wrap.createDiv('gq-cv-dayend');
         dd.createDiv({ cls: 'gq-cv-dayendt', text: `Day ${S.day} done. Θα τα πούμε.` });
+        // Optional, never a step: today's words in the Word Web, for anyone who wants more.
+        if (!this.isKids && nw.length) { const ww = dd.createDiv('gq-hint gq-cv-web'), l = ww.createEl('a', { text: 'Explore today\u2019s words in the Word Web', href: '#' }); l.onclick = e => { e.preventDefault(); this.openGraph('Words/' + nw[0].word + '.md'); }; }
         if (S.weekEnd) {
           dd.createDiv({ cls: 'gq-hint', text: 'The end of the week: watch it all as one scene, then play Γιαγιά with the week\'s words.' });
           const wr = dd.createDiv('gq-row');
