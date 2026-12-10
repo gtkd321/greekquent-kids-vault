@@ -1356,3 +1356,7 @@ button rt.gq-prt, [role="button"] rt.gq-prt { color: inherit; opacity: .75; }
 .gq-abcc-l rt, .gq-abcc-l .gq-ph { display: none; }
 .gq-goes a { white-space: nowrap; display: inline-block; }
 .gq-goes { line-height: 2.2; }
+/* Check my sentence: the three free chats under the buttons. */
+.gq-checkbox { margin: 4px 0 6px; }
+.gq-checkbox .gq-row { gap: 6px; margin: 4px 0; }
+.gq-checkbox textarea { width: 100%; font-size: 12px; }

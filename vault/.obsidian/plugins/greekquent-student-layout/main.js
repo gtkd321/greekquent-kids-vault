@@ -8,7 +8,7 @@ const HIDE_RIBBON = ['graph:Open graph view', 'command-palette:Open command pale
 // Feedback goes to the teacher by text message. Change the number here if it ever changes.
 const FEEDBACK_SMS = '+18033990665';
 // © 2026 Daniel Houlis. All rights reserved. Greekquent™ and Frequent™ are trademarks of Daniel Houlis.
-const VAULT_RELEASE = '2026-12-10a';
+const VAULT_RELEASE = '2026-12-10b';
 // Weekly updates come from the teacher's GitHub repository (public, read-only for students).
 const UPDATE_BASE = 'https://raw.githubusercontent.com/gtkd321/greekquent-vault/main/';
 const MY_WORK = 'My Work/';
@@ -25,6 +25,10 @@ const GROUPME_JOIN = '';
 // Video questions: the public question library (GitHub Pages). Only the teacher adds clips, with the student's OK.
 const QUESTIONS_URL = 'https://gtkd321.github.io/greekquent-questions/';
 const VIDEO_MAX_S = 45;
+// Check my sentence: the prompt a student pastes into a free AI chat. The tutor gives hints and asks again; it does not hand over the answer.
+// {sentence} is the Greek; {meant} becomes " (I meant: ...)" when the screen has the English, and is left out when it doesn't.
+const CHECK_PROMPT = "You are my Greek tutor. I'm a beginner. Check this Greek sentence: «{sentence}»{meant}. Don't correct it for me and don't rewrite it. If it's right, say so in one short line and ask me one follow-up question in simple Greek. If something is wrong, tell me only which word has the problem and give one short hint, then ask me to try again. Give me up to 3 tries; after the third, show the correct sentence. Keep every reply under 3 lines and end each one with a question so we keep going.";
+const CHECK_CHATS = [['ChatGPT', q => 'https://chatgpt.com/?q=' + encodeURIComponent(q)], ['Gemini', () => 'https://gemini.google.com/app'], ['Claude', q => 'https://claude.ai/new?q=' + encodeURIComponent(q)]];
 const VIDEO_MAX_MB = 48;   // GroupMe takes videos up to about 50 MB
 const NAME_KEY = 'greekquent-first-name';
 const LOOKUPS = MY_WORK + 'Words I looked up.md';
@@ -1374,6 +1378,7 @@ class SparkModal extends Modal {
     const h = row.createEl('button', { text: 'Hear it' }); h.onclick = () => ta.value.trim() && say(ta.value.trim());
     const sv = row.createEl('button', { text: 'Save to My sentences', cls: 'mod-cta' });
     sv.onclick = () => { const t = ta.value.trim(); if (!t) { new Notice('Write a sentence first.'); return; } this.plugin.savePair(t, '', names, true); this.close(); };
+    checkButton(row, () => [ta.value, '']);
   }
   onClose() { this.contentEl.empty(); }
 }
@@ -1682,6 +1687,30 @@ function pairLine(v, st, fem) {
   const en = cap1(`${ew} ${really ? 'really ' : ''}${enVerb(pred, p, st.neg)}${a && !really ? ' ' + a[1] : ''}`) + '.';
   return { gr, en, pron, gw, it, a, p, vf };
 }
+function checkPrompt(gr, en) {
+  return CHECK_PROMPT.replace('{sentence}', gr.trim()).replace('{meant}', en && en.trim() ? ' (I meant: ' + en.trim().replace(/\s*\(word by word, roughly\)/, '') + ')' : '');
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+  try { const ta = document.body.createEl('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; } catch (e) { return false; }
+}
+// One button, "Check my sentence": copies the prompt, then shows the three free chats. get() returns [greek, english].
+// Not in the kids vault: children don't use AI chats here.
+function checkButton(row, get) {
+  if (document.body.classList.contains('gq-kids')) return null;
+  const b = row.createEl('button', { text: 'Check my sentence', cls: 'gq-check' });
+  let box = null;
+  b.onclick = async () => {
+    const [gr, en] = get(); if (!gr || !gr.trim()) { new Notice('Make a sentence first.'); return; }
+    const q = checkPrompt(gr, en), ok = await copyText(q);
+    if (box) box.remove();
+    box = createDiv('gq-checkbox'); row.after(box); const r = box.createDiv('gq-row');
+    for (const [name, url] of CHECK_CHATS) { const c = r.createEl('button', { text: name, cls: 'gq-mini' + (name === 'ChatGPT' ? ' mod-cta' : '') }); c.onclick = () => window.open(url(q), '_blank'); }
+    box.createDiv({ cls: 'gq-hint', text: ok ? 'Copied. Pick a free AI chat. If your sentence is not filled in, paste it.' : 'Pick a free AI chat and paste this:' });
+    if (!ok) box.createEl('textarea', { cls: 'gq-input', attr: { rows: '3', readonly: '' } }).value = q;
+  };
+  return b;
+}
 class PairModal extends Modal {
   constructor(app, plugin, word, pre) { super(app); this.plugin = plugin; this.word = word; this.pre = pre || null; }
   async onOpen() {
@@ -1722,6 +1751,7 @@ class PairModal extends Modal {
     const h = row.createEl('button', { text: 'Hear it' }); h.onclick = () => say(gr);
     const sh = row.createEl('button', { text: 'Surprise me' }); sh.onclick = () => { st.who = Math.floor(Math.random() * who.length); st.w = v.w.length ? 1 + Math.floor(Math.random() * v.w.length) : 0; st.h = v.h.length ? 1 + Math.floor(Math.random() * v.h.length) : 0; st.neg = !!(st.h && v.h[st.h - 1][3]); this.render(); };
     const sv = row.createEl('button', { text: 'Save to My sentences', cls: 'mod-cta' }); sv.onclick = () => this.plugin.savePair(gr, en, [this.word, it && it[2], a && a[2]].filter(Boolean), false);
+    checkButton(row, () => [gr, en]);
   }
   wordView(c) {
     this.titleEl.setText(this.word ? 'Build a sentence with ' + this.word : 'Build a sentence');
@@ -1758,6 +1788,7 @@ class PairModal extends Modal {
     const row = box.createDiv('gq-row');
     const h = row.createEl('button', { text: 'Hear it' }); h.onclick = () => ta.value.trim() && say(ta.value.trim());
     const sv = row.createEl('button', { text: 'Save to My sentences' }); sv.onclick = () => { const t = ta.value.trim(); if (!t) { new Notice('Write a sentence first.'); return; } const ws = check(); this.plugin.savePair(t, '', [this.word].concat(ws.filter(w => w !== this.word)).filter(Boolean), true); ta.value = ''; this.ownText = ''; check(); };
+    checkButton(row, () => [ta.value, '']);
   }
   onClose() { this.contentEl.empty(); }
 }
@@ -5782,6 +5813,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     const ans = el.createDiv({ cls: 'gq-cv-ans gq-build-ans', attr: { 'aria-label': 'Your sentence', lang: 'el' } }), en = el.createDiv('gq-hint gq-build-en');
     const tray = el.createDiv({ cls: 'gq-build-tray', attr: { lang: 'el' } }), glue = el.createDiv({ cls: 'gq-build-glue', attr: { lang: 'el' } });
     const r = el.createDiv('gq-row'), hear = r.createEl('button', { text: 'Hear it' }), save = r.createEl('button', { text: 'Save to My sentences', cls: 'mod-cta' }), more = el.createDiv('gq-hint').createEl('a', { text: 'Other pieces', href: '#' });
+    checkButton(r, () => text());
     const out = el.createDiv('gq-build-out'); let parts = [];
     const text = () => { let g = parts.map(p => p.gr).join(' ').replace(/\s+([,.;!?])/g, '$1'); if (!g) return ['', '']; g = cap1(g); if (!/[.;!?]$/.test(g)) g += '.'; let e = parts.map(p => p.en).join(' '); e = cap1(e); if (!/[.?!]$/.test(e)) e += '.'; return [g, e]; };
     const paint = () => { ans.empty(); parts.forEach((p, i) => { const b = ans.createEl('button', { cls: 'gq-btile', text: p.gr, attr: { lang: 'el' } }); b.onclick = () => { parts.splice(i, 1); paint(); }; }); const [g, e] = text(); en.setText(g ? e : 'Tap pieces below.'); save.disabled = parts.filter(p => !p.glue).length < 1; };
