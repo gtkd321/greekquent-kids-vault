@@ -1421,3 +1421,15 @@ button.gq-cs-tile { width: 48px; height: 52px; padding: 0; font-size: 24px; font
 button.gq-cs-tile:disabled { visibility: hidden; }
 button.gq-cs-tile.is-no { border-color: #c62828; background: rgba(198,40,40,.10); }
 button.gq-cs-tile.is-hint { border-color: var(--interactive-accent); border-width: 2px; }
+
+/* Free steps: any step opens; the heading opens the week picker; the letter set is chosen on the step */
+button.gq-daystep.is-next { color: var(--text-faint); border-bottom-color: var(--background-modifier-border); }
+.gq-daysteps.is-snug { gap: 4px; }
+.gq-daysteps.is-snug .gq-daystep { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+.gq-daysteps.is-snug .gq-daystep.is-done::before { content: ''; }
+.gq-thead-tap { cursor: pointer; }
+.gq-thead-tap::after { content: ' \25be'; color: var(--text-faint); font-size: 12px; }
+button.gq-setpick { all: unset; cursor: pointer; margin-left: 8px; padding: 6px 10px; border-radius: 999px; font-size: 13px; color: var(--text-muted); border: 1px solid var(--background-modifier-border); }
+.gq-daynew.has-back { display: flex; justify-content: space-between; align-items: center; flex-direction: row-reverse; }
+.gq-daysteps button.gq-daystep.is-next { border-bottom-color: var(--background-modifier-border) !important; color: var(--text-faint); }
+.gq-daynew.has-back .gq-quiet-link { display: inline-block; margin-top: 0; background: transparent !important; border: 0 !important; box-shadow: none !important; text-decoration: none; padding: 8px 12px; min-height: 40px; font-size: 14px; }

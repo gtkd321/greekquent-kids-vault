@@ -8,7 +8,7 @@ const HIDE_RIBBON = ['graph:Open graph view', 'command-palette:Open command pale
 // Feedback goes to the teacher by text message. Change the number here if it ever changes.
 const FEEDBACK_SMS = '+18033990665';
 // © 2026 Daniel Houlis. All rights reserved. Greekquent™ and Frequent™ are trademarks of Daniel Houlis.
-const VAULT_RELEASE = '2026-12-10f';
+const VAULT_RELEASE = '2026-12-11a';
 // Weekly updates come from the teacher's GitHub repository (public, read-only for students).
 const UPDATE_BASE = 'https://raw.githubusercontent.com/gtkd321/greekquent-vault/main/';
 const MY_WORK = 'My Work/';
@@ -3982,12 +3982,17 @@ module.exports = class GreekquentStudentLayout extends Plugin {
   async storyCard(box, beats, cal, isSun, col) {
     this.storyBeats = beats;
     const days = Object.keys(beats).map(Number).sort((a, b) => a - b); if (!days.length) return;
-    const at = col.story_at || 0;
+    let at = col.story_at || 0;
+    // The story moves with the calendar: the day shown on an earlier date is behind you, finished or not. One step per visit, so time away skips nothing.
+    if (!this.isKids) { const tc = this.lsGet('dayTouch', null); if (tc && Number.isInteger(tc.n) && beats[tc.n] && String(tc.d) < ymd(new Date())) { if (tc.n > at) { await this.setStory(tc.n); at = tc.n; try { col.story_at = tc.n; } catch (e) {} } this.lsSet('dayTouch', null); } }
     let idx = days.findIndex(k => k > at); const finished = idx < 0; if (finished) idx = days.length - 1;
     const n = days[idx], b = beats[n], doneN = days.filter(k => k <= at).length;
+    if (!this.isKids && !finished) this.lsSet('dayTouch', { n, d: ymd(new Date()) });
+    this.dayBack = !this.isKids && idx > 0 ? async () => { await this.setStory(idx > 1 ? days[idx - 2] : 0); this.refreshToday(); } : null;
     const card = box.createDiv('gq-tcard gq-story'); card.dataset.tour = 'story';
     const head = card.createDiv('gq-thead');
     const wk = this.storyWeeks(beats).find(w => w.week === b.week), wt = wk && wk.title ? wk.title.replace(/\bWhats\b/g, "What's") : '';
+    head.addClass('gq-thead-tap'); head.setAttr('role', 'button'); head.setAttr('tabindex', '0'); head.setAttr('aria-label', 'Move to another week'); head.onclick = () => this.startMenu(null, beats);
     head.createEl('strong', { text: `Day ${idx + 1}` });
     head.createSpan({ cls: 'gq-hint', text: `  · Week ${b.week}${wt ? ': ' + wt : ''}` });
     this.storyEl = card; this.storyInfo = { due: !finished && at < cal, part: idx + 1 };
@@ -4054,13 +4059,15 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     const dayKey = ymd(new Date());
     const skipped = id => { const v = this.lsGet('dayskip', null); return !!(v && v.d === dayKey && Array.isArray(v.ids) && v.ids.includes(id)); };
     const skip = id => { const v = this.lsGet('dayskip', null), ids = v && v.d === dayKey && Array.isArray(v.ids) ? v.ids : []; if (!ids.includes(id)) ids.push(id); this.lsSet('dayskip', { d: dayKey, ids }); };
+    const unskip = id => { const v = this.lsGet('dayskip', null); if (v && v.d === dayKey && Array.isArray(v.ids)) this.lsSet('dayskip', { d: dayKey, ids: v.ids.filter(z => z !== id) }); };
+    const touch = () => { if (S) this.lsSet('dayTouch', { n, d: dayKey }); };
     const xOpen = x => !x.done() && !skipped(x.id);
     let curX = null, shownX = null, footBtn = null;
     const has = k => { try { return !!(store && store.getItem(k)); } catch (e) { return false; } };
     const put = k => { try { if (store) store.setItem(k, '1'); } catch (e) {} };
     const skey = key + '-s', ykey = key + '-say';
     let sceneSeen = !S || saved !== null || done || has(skey), said = !S || done || has(ykey);
-    if (S) this.sceneWait = { n, go: () => { put(skey); sceneSeen = true; this.sceneSkip = null; if (wrap.isConnected) paint(); } };
+    if (S) this.sceneWait = { n, go: () => { put(skey); touch(); sceneSeen = true; this.sceneSkip = null; if (wrap.isConnected) paint(); } };
     const finish = () => { if (!S || said) onDone(); };
     const toks = s => String(s).replace(/[“”"«»]/g, '').split(/\s+/).map(w => w.replace(/^[^\p{L}\p{N}']+|[^\p{L}\p{N}']+$/gu, '')).filter(Boolean);
     const norm = w => w.toLowerCase().replace(/’/g, "'");
@@ -4123,7 +4130,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     };
     const wrap = card.createDiv('gq-convo');
     // For the student who wants a change from the routine: one quiet button under the day. The day's steps stay as they are.
-    if (!this.isKids) { const nb = card.createDiv('gq-daynew').createEl('button', { cls: 'gq-quiet-link gq-daynew-b', text: 'Show me something new' }); nb.onclick = () => this.somethingNew(); }
+    if (!this.isKids) { const nb = card.createDiv('gq-daynew').createEl('button', { cls: 'gq-quiet-link gq-daynew-b', text: 'Show me something new' }); nb.onclick = () => this.somethingNew(); if (this.dayBack) { const bk = nb.parentElement.createEl('button', { cls: 'gq-quiet-link gq-dayback-b', text: '\u2039 Back a day' }); bk.onclick = this.dayBack; nb.parentElement.addClass('has-back'); } }
     // Keep drags and swipes on the tiles from opening Obsidian's side panels on phones.
     const stopT = e => { if (e.target && e.target.closest && e.target.closest('.gq-tile, .gq-cv-ans, .gq-cv-bank, button')) e.stopPropagation(); };
     for (const ev of ['touchstart', 'touchend', 'pointerdown', 'pointermove', 'pointerup']) wrap.addEventListener(ev, stopT, { passive: true });
@@ -4152,23 +4159,34 @@ module.exports = class GreekquentStudentLayout extends Plugin {
         const CORE = RC ? ['scene', 'words', 'recall', 'build', 'say'] : ['scene', 'words', 'build', 'say'];
         const pre = X.filter(x => x.pos === 'pre'), post = X.filter(x => x.pos !== 'pre');
         const IDS = [...pre.map(x => x.id), ...CORE, ...post.map(x => x.id)];
-        const coreNow = !sceneSeen ? 'scene' : !wordsSeen && nw.length ? 'words' : RC && !RC.done ? 'recall' : i < order().length ? 'build' : !said ? 'say' : '';
+        const coreNow = !sceneSeen ? 'scene' : !wordsSeen && nw.length ? 'words' : RC && !RC.done && !skipped('c:recall') ? 'recall' : i < order().length && !skipped('c:build') ? 'build' : !said && !skipped('c:say') ? 'say' : '';
         // A step before the scene waits only until the scene is started; one after Say it waits only once the story is done.
         const xNow = (!sceneSeen && pre.find(xOpen)) || (!coreNow && post.find(xOpen)) || null;
         const nowId = xNow ? xNow.id : coreNow; curX = xNow;
         const stepNow = nowId ? IDS.indexOf(nowId) : IDS.length;
-        const strip = wrap.createDiv({ cls: 'gq-daysteps' + (IDS.length > 5 ? ' is-tight' : ''), attr: { 'aria-label': 'Today\'s steps' } });
+        const strip = wrap.createDiv({ cls: 'gq-daysteps' + (IDS.length > 6 ? ' is-tight' : IDS.length > 4 ? ' is-snug' : ''), attr: { 'aria-label': 'Today\'s steps' } });
         const NM = { scene: 'Scene', words: 'Words', recall: 'Recall', build: 'Build', say: 'Say it' }, NAMES = IDS.map(k => NM[k] || xOf(k).name);
         // done: finished. skip: passed without doing it (still opens). now: where you are.
-        const stOf = k => { const x = xOf(IDS[k]); if (k === stepNow) return 'now'; if (x) return x.done() ? 'done' : (k < stepNow || skipped(x.id)) ? 'skip' : ''; return k < stepNow ? 'done' : ''; };
+        const stOf = k => { const x = xOf(IDS[k]); if (k === stepNow) return 'now'; if (x) return x.done() ? 'done' : (k < stepNow || skipped(x.id)) ? 'skip' : ''; return k < stepNow ? (skipped('c:' + IDS[k]) ? 'skip' : 'done') : ''; };
+        // Any step can be opened, in any order. Going ahead passes over the steps in between for today; each still opens from the strip.
+        const jump = k => { for (let j = 0; j < k; j++) { const id = IDS[j], x = xOf(id);
+            if (x) { if (!x.done()) skip(x.id); }
+            else if (id === 'scene') { if (!sceneSeen) { sceneSeen = true; put(skey); touch(); this.sceneSkip = null; } }
+            else if (id === 'words') { if (!wordsSeen) { wordsSeen = true; try { if (store) store.setItem(wkey, '1'); } catch (e) {} } }
+            else if (id === 'recall') { if (RC && !RC.done) skip('c:recall'); }
+            else if (id === 'build') { if (i < order().length) skip('c:build'); }
+            else if (id === 'say') { if (!said) skip('c:say'); } }
+          unskip(IDS[k]); unskip('c:' + IDS[k]); look = null; paint(); toTop(); };
         const canLook = k => { const st = stOf(k); return (st === 'done' || st === 'skip') && !(IDS[k] === 'words' && !nw.length); };
         if (look !== null && (IDS.indexOf(look) < 0 || !canLook(IDS.indexOf(look)))) look = null;
         NAMES.forEach((t, k) => {
           const st = stOf(k), cls = 'gq-daystep' + (st === 'done' ? ' is-done' : '') + (st === 'skip' ? ' is-skip' : '') + (st === 'now' ? ' is-now' : '') + (IDS[k] === look ? ' is-look' : '');
           // Finished steps open again to look back; nothing you did is undone. A skipped step opens the same way, to do it after all.
-          if (canLook(k)) { const b = strip.createEl('button', { cls, text: t, attr: { 'aria-label': (st === 'skip' ? 'Open: ' : 'Look again: ') + t, 'aria-pressed': String(IDS[k] === look) } }); b.onclick = () => { look = IDS[k] === look ? null : IDS[k]; paint(); }; }
+          if (st === 'skip' && !xOf(IDS[k]) && skipped('c:' + IDS[k])) { const b = strip.createEl('button', { cls, text: t, attr: { 'aria-label': 'Open: ' + t } }); b.onclick = () => { unskip('c:' + IDS[k]); look = null; paint(); }; }
+          else if (canLook(k)) { const b = strip.createEl('button', { cls, text: t, attr: { 'aria-label': (st === 'skip' ? 'Open: ' : 'Look again: ') + t, 'aria-pressed': String(IDS[k] === look) } }); b.onclick = () => { look = IDS[k] === look ? null : IDS[k]; paint(); }; }
           // While looking back, the current step is the way home.
           else if (k === stepNow && look !== null) { const b = strip.createEl('button', { cls: cls + ' is-home', text: t, attr: { 'aria-label': 'Back to ' + t } }); b.onclick = () => { look = null; paint(); }; }
+          else if (k > stepNow) { const b = strip.createEl('button', { cls: cls + ' is-next', text: t, attr: { 'aria-label': 'Go to ' + t } }); b.onclick = () => jump(k); }
           else strip.createSpan({ cls, text: t, attr: { 'aria-label': t } });
         });
         // The cartoon is always one tap away, whatever step you are on.
@@ -4201,7 +4219,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
         sc.createDiv({ cls: 'gq-cv-scenetext', text: 'Just listen.' });
         const r = sc.createDiv('gq-row'), w = r.createEl('button', { text: 'Watch today\'s scene', cls: 'mod-cta' });
         w.onclick = () => this.openApp('story', '#d=' + n + '&today');
-        this.sceneSkip = () => { this.sceneSkip = null; sceneSeen = true; put(skey); paint(); };
+        this.sceneSkip = () => { this.sceneSkip = null; sceneSeen = true; put(skey); touch(); paint(); };
         return;
       }
       if (!wordsSeen && nw.length) {
@@ -4213,9 +4231,10 @@ module.exports = class GreekquentStudentLayout extends Plugin {
         go.onclick = () => { wordsSeen = true; try { if (store) store.setItem(wkey, '1'); } catch (e) {} paint(); };
         return;
       }
-      if (RC && !RC.done) { this.recallStep(wrap, RC, () => paint()); return; }
+      const bDone = i >= order().length || !!(S && skipped('c:build'));
+      if (RC && !RC.done && !(S && skipped('c:recall'))) { this.recallStep(wrap, RC, () => paint()); return; }
       // Say it: each line from its English, then the day's pattern drill. The last Next closes the step.
-      if (S && !said && i >= order().length) {
+      if (S && !said && !skipped('c:say') && bDone) {
         const after = X.find(x => x.pos !== 'pre' && xOpen(x));
         this.sayStep(wrap, { turns, n, words, key: key + '-dr', drill: S.drill, doneLabel: after ? 'Next \u203a' : 'Done for today', onDone: async () => { said = true; put(ykey); try { await onDone(); } catch (e) {} paint(); } });
         return;
@@ -4225,9 +4244,9 @@ module.exports = class GreekquentStudentLayout extends Plugin {
         if (x[0]) r.createSpan({ cls: 'gq-cbwho', text: x[0] + ': ' });
         const gl = this.lineEl(r, x[1], words); gl.addClass('gq-say'); gl.onclick = () => say(x[1]); r.createDiv({ cls: 'gq-hint', text: x[2] });
       }
-      if (S && i >= order().length) {
+      if (S && bDone) {
         const dd = wrap.createDiv('gq-cv-dayend');
-        dd.createDiv({ cls: 'gq-cv-dayendt', text: `Day ${S.day} done. Θα τα πούμε.` });
+        dd.createDiv({ cls: 'gq-cv-dayendt', text: `Day ${S.day} ${said ? 'done' : 'for today'}. Θα τα πούμε.` });
         // Optional, never a step: today's words in the Word Web, for anyone who wants more.
         if (!this.isKids && nw.length) { const ww = dd.createDiv('gq-hint gq-cv-web'), l = ww.createEl('a', { text: 'Explore today\u2019s words in the Word Web', href: '#' }); l.onclick = e => { e.preventDefault(); this.openGraph('Words/' + nw[0].word + '.md'); }; }
         if (S.weekEnd) {
@@ -4237,9 +4256,9 @@ module.exports = class GreekquentStudentLayout extends Plugin {
           if (S.wwords.length) wr.createEl('button', { text: 'Play Γιαγιά', cls: 'gq-mini' }).onclick = () => this.openApp('giagia', '#w=' + encodeURIComponent(S.wwords.join(',')));
         }
       }
-      if (i >= order().length) {
+      if (bDone) {
         const row = wrap.createDiv('gq-row');
-        if (next) { const nx = row.createEl('button', { text: S ? 'Tomorrow\'s day now ›' : 'Next part ›', cls: S ? 'gq-mini' : 'mod-cta' }); nx.onclick = next; }
+        if (next) { const nx = row.createEl('button', { text: S ? 'Tomorrow\'s day now ›' : 'Next part ›', cls: S ? 'gq-mini' : 'mod-cta' }); nx.onclick = async () => { if (S && !said) { try { await onDone(); } catch (e) {} } next(); }; }
         row.createSpan({ cls: 'gq-hint', text: last ? 'You finished the whole story. Touch a line to listen.' : S ? 'One day at a time is plenty.' : 'Touch a line to listen, then say it out loud. One or two parts a day is plenty.' });
         const pa = row.createEl('button', { text: 'Play again', cls: 'gq-mini' }); pa.onclick = () => { i = 0; again = []; save(); paint(); };
         return;
@@ -5824,14 +5843,18 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       // Two tabs: Sounds (drag each letter onto its sound) and Names (say άλφα, βήτα… and the letter fills in).
       const mode = this.lsGet('abcmode', 'sounds'); c.gqMoreX = []; c.gqMoreFn = null;
       const LETTER_SETS = this.isKids ? LETTER_SETS_K : ADULT_SETS;
-      this.addMore(c, [mode === 'names' ? 'Back to letter sounds' : 'Letter names: άλφα, βήτα\u2026', () => { this.lsSet('abcmode', mode === 'names' ? 'sounds' : 'names'); this.letterSet = 0; draw(); }]);
+      if (mode === 'names') this.addMore(c, ['Back to letter sounds', () => { this.lsSet('abcmode', 'sounds'); this.letterSet = 0; draw(); }]);
       if (mode === 'names') { this.namesPane(c, draw); return; }
       const done = this.lettersDone(), all = LETTER_SETS.length;
       let n = this.letterSet; if (!n) n = this.abcTurn('abcAt', LETTER_SETS.length, done);
       const h = c.createDiv('gq-thead'); h.createEl('strong', { text: 'Letters and sounds' });
-      h.createSpan({ cls: 'gq-hint', text: done.length >= all ? '  · all 24 letters done' : `  · set ${n} of ${all}` });
+      const sb = h.createEl('button', { cls: 'gq-setpick', text: (done.length >= all ? 'all 24 done' : `set ${n} of ${all}`) + ' \u25be', attr: { 'aria-label': 'Choose a letter set' } });
+      sb.onclick = e => { e.stopPropagation(); const m = new Menu();
+        LETTER_SETS.forEach((x, i) => { if (i + 1 !== n) m.addItem(it => it.setTitle(`Set ${i + 1}: ${x.map(y => y.l).join(' ')}` + (done.includes(i + 1) ? ' (done)' : '')).onClick(() => { this.letterSet = i + 1; draw(); })); });
+        m.addItem(it => it.setTitle('Letter names: άλφα, βήτα\u2026').onClick(() => { this.lsSet('abcmode', 'names'); this.letterSet = 0; draw(); }));
+        m.addItem(it => it.setTitle('Turn off letter practice').onClick(() => this.setAbcOff(true)));
+        m.showAtMouseEvent(e); };
       c.createDiv({ cls: 'gq-hint', text: 'Tap a letter to hear its name. Drag it onto its sound.' });
-      LETTER_SETS.forEach((x, i) => { if (i + 1 !== n) this.addMore(c, [`Set ${i + 1}: ${x.map(y => y.l).join(' ')}` + (done.includes(i + 1) ? ' (done)' : ''), () => { this.letterSet = i + 1; draw(); }]); });
       const set = LETTER_SETS[n - 1], miss = new Map(); let left = set.length, sel = null;
       const bank = c.createDiv('gq-abc-bank'), grid = c.createDiv('gq-abc-grid');
       const cards = this.shuf(set.slice()).map(x => {
@@ -5897,7 +5920,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       if (done.length >= all) { const g = r.createEl('button', { text: 'Play Γιαγιά with all the letters', cls: 'gq-mini' }); g.onclick = () => this.openApp('giagia', '#L=all'); }
     };
     // Letter practice is for the first weeks: a quiet link turns it off (the foot of Today brings it back).
-    const draw = () => { draw1(); this.addMore(c, ['Turn off letter practice', () => this.setAbcOff(true)]); };
+    const draw = () => { draw1(); if (this.lsGet('abcmode', 'sounds') === 'names') this.addMore(c, ['Turn off letter practice', () => this.setAbcOff(true)]); };
     draw();
   }
   abcOff() { return this.abcKnown() || !!this.lsGet('abcoff', 0); }
