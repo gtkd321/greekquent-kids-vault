@@ -1378,3 +1378,46 @@ button rt.gq-prt, [role="button"] rt.gq-prt { color: inherit; opacity: .75; }
 .gq-cv-srow .gq-cv-wsay { display: block; margin-top: 4px; }
 .gq-cv-web { margin-top: 8px; }
 .gq-cv-watch{display:flex;justify-content:flex-end;margin:-2px 0 6px}
+/* Search finds screens too: quiet Go to rows above the words. */
+.gq-finds { display: flex; flex-direction: column; gap: 6px; margin: 2px 0 12px; }
+button.gq-find { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; width: 100%; height: auto; min-height: 44px; padding: 9px 12px; text-align: left; white-space: normal; border-radius: 12px; border: 1px solid var(--background-modifier-border); background: var(--background-primary); box-shadow: none; }
+.gq-find-go { font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); }
+.gq-find-t { font-weight: 600; }
+.gq-find-sub { font-size: 12px; }
+/* Highlight a word on a lesson page: Add to my quiz. */
+button.gq-selpill { position: fixed; z-index: 60; width: 160px; min-height: 40px; border-radius: 999px; font-size: 14px; box-shadow: 0 6px 18px rgba(0,0,0,.22); }
+
+/* Move to another week: all weeks on one screen */
+.gq-weeks { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 10px 0 12px; }
+button.gq-week { height: 40px; min-width: 0; padding: 0; border-radius: 10px; border: 1px solid var(--background-modifier-border); background: var(--background-primary); color: var(--text-normal); font-size: 15px; font-variant-numeric: tabular-nums; box-shadow: none; }
+button.gq-week.is-cur { border-color: var(--interactive-accent); }
+button.gq-week.is-on { background: var(--interactive-accent); color: var(--text-on-accent); border-color: var(--interactive-accent); font-weight: 600; }
+.gq-week-name { min-height: 22px; font-weight: 600; margin-bottom: 10px; }
+button.gq-week-go { width: 100%; min-height: 46px; }
+
+/* Cousin spelling */
+.gq-cs-chart { display: flex; flex-direction: column; gap: 4px; margin: 8px 0 12px; }
+button.gq-cs-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; width: 100%; height: auto; min-height: 40px; padding: 6px 10px; text-align: left; white-space: normal; border-radius: 10px; border: 1px solid var(--background-modifier-border); background: var(--background-primary); box-shadow: none; }
+.gq-cs-g, .gq-cs-e { font-weight: 700; font-size: 17px; min-width: 26px; }
+.gq-cs-ar { color: var(--text-muted); }
+.gq-cs-ex { color: var(--text-muted); font-size: 14px; }
+.gq-cs-n { flex-basis: 100%; font-size: 12px; margin: 0; }
+mark.gq-cs-m { background: transparent; color: var(--interactive-accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.gq-cs-w { text-align: center; margin: 14px 0 2px; }
+.gq-cs-pr { text-align: center; color: var(--text-muted); font-size: 14px; }
+.gq-cs-opts { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+button.gq-cs-opt { flex: 1 1 28%; min-height: 52px; height: auto; font-size: 20px; font-weight: 600; border-radius: 14px; border: 1px solid var(--background-modifier-border); background: var(--background-primary); color: var(--text-normal); box-shadow: none; }
+button.gq-cs-opt.gq-cs-wide { flex-basis: 100%; font-size: 18px; }
+button.gq-cs-opt.is-right { border-color: #2e7d32; background: rgba(46,125,50,.14); opacity: 1; }
+button.gq-cs-opt.is-wrong { border-color: #c62828; background: rgba(198,40,40,.10); opacity: 1; }
+.gq-cs-rule { font-weight: 600; margin-top: 4px; }
+.gq-cs-pair { font-size: 18px; margin: 4px 0; }
+button.gq-cs-go { width: 100%; min-height: 46px; margin-top: 10px; }
+.gq-cs-bye { margin: 10px 0; color: var(--text-muted); }
+.gq-cs-slot { text-align: center; font-size: 26px; letter-spacing: .12em; min-height: 40px; margin: 10px 0 4px; font-weight: 600; }
+.gq-cs-slot.is-right { color: #2e7d32; }
+.gq-cs-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 10px 0 14px; }
+button.gq-cs-tile { width: 48px; height: 52px; padding: 0; font-size: 24px; font-weight: 600; border-radius: 12px; border: 1px solid var(--background-modifier-border); background: var(--background-primary); color: var(--text-normal); box-shadow: 0 2px 0 var(--background-modifier-border); }
+button.gq-cs-tile:disabled { visibility: hidden; }
+button.gq-cs-tile.is-no { border-color: #c62828; background: rgba(198,40,40,.10); }
+button.gq-cs-tile.is-hint { border-color: var(--interactive-accent); border-width: 2px; }

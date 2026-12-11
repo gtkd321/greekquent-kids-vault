@@ -8,7 +8,7 @@ const HIDE_RIBBON = ['graph:Open graph view', 'command-palette:Open command pale
 // Feedback goes to the teacher by text message. Change the number here if it ever changes.
 const FEEDBACK_SMS = '+18033990665';
 // © 2026 Daniel Houlis. All rights reserved. Greekquent™ and Frequent™ are trademarks of Daniel Houlis.
-const VAULT_RELEASE = '2026-12-10e';
+const VAULT_RELEASE = '2026-12-10f';
 // Weekly updates come from the teacher's GitHub repository (public, read-only for students).
 const UPDATE_BASE = 'https://raw.githubusercontent.com/gtkd321/greekquent-vault/main/';
 const MY_WORK = 'My Work/';
@@ -192,6 +192,9 @@ const hasVerb = (name, phrase) => {
   return toks.some(t => t.startsWith(s));
 };
 const isGreek = t => /[\u0370-\u03ff\u1f00-\u1fff]/.test(t);
+// Cousin spelling rules: [Greek, English spelling, short note]
+const COUSIN_RULES = [['φ', 'ph', ''], ['χ', 'ch', 'Said like k in English.'], ['θ', 'th', ''], ['ψ', 'ps', 'English keeps the p silent at the start.'], ['ξ', 'x', ''], ['υ', 'y', 'The English letter Y is this letter.'], ['κ', 'c', 'Sometimes said like s: κέντρο, center.'], ['ου', 'u', ''], ['αι', 'e', 'Older spelling: ae.'], ['οι', 'e', 'Older spelling: oe.'], ['ευ', 'eu', ''], ['αυ', 'au', ''], ['β', 'b', 'Greek says v. English kept the b.'], ['η', 'e', 'Greek says ee. English kept the e.'], ['ρ', 'rh', 'At the start of a word.']];
+const COUSIN_ALT = { 'φ': ['f', 'p'], 'χ': ['h', 'k', 'x'], 'θ': ['t', 'd'], 'ψ': ['s', 'p'], 'ξ': ['ks', 'z'], 'υ': ['u', 'i'], 'κ': ['k', 'ch'], 'ου': ['ou', 'o'], 'αι': ['ai', 'a'], 'οι': ['oi', 'o'], 'ευ': ['ev', 'ef'], 'αυ': ['av', 'af'], 'β': ['v', 'w'], 'η': ['i', 'n'], 'ρ': ['r', 'p'] };
 const fold = t => (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ς/g, 'σ').trim();
 // Gender agreement. The article and describing words take the gender of the noun they go with:
 // ο μεγάλος δρόμος, η μεγάλη πόλη, το μεγάλο σπίτι. agree(lemma, 'm' | 'f' | 'n') gives the matching form, or null if the word never changes.
@@ -1862,6 +1865,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     // Lesson pages: touch a Greek word and it says itself, as everywhere else in the app.
     this.registerMarkdownPostProcessor((el, ctx) => { if (ctx && ctx.sourcePath && (ctx.sourcePath.startsWith('Scripts/') || ctx.sourcePath.startsWith('Words/'))) el.classList.add('gq-touch'); });
     this.registerDomEvent(document, 'click', e => this.wordTouch(e));
+    this.registerDomEvent(document, 'selectionchange', () => this.selPill());
     this.registerMarkdownPostProcessor((el, ctx) => this.stackTables(el, ctx));
     this.addCommand({ id: 'more-on-page', name: 'Side panel', callback: () => this.showMore() });
     this.addCommand({ id: 'add-to-card', name: 'Add a chunk or sentence to this word', callback: () => { const f = this.app.workspace.getActiveFile(); if (!f || !f.path.startsWith('Words/')) { new Notice('Open a word note first.'); return; } new CardModal(this.app, this, f.basename).open(); } });
@@ -2386,6 +2390,61 @@ module.exports = class GreekquentStudentLayout extends Plugin {
   // "track 33" or "LT 33": the words first heard on that Language Transfer track.
   ltTrackQ(q) { const m = /^\s*(?:track|lt|language transfer)\s*(\d{1,3})\s*$/i.exec(q || ''); const n = m ? +m[1] : 0; return n >= 1 && n <= LT_MAX ? n : 0; }
   ltTrackWords(n) { return Object.keys(LT_FIRST).filter(w => LT_FIRST[w] === n); }
+  // The search finds screens too: tabs, games, tools, settings and pages, by name or by what a student would call them.
+  // [title, other words for it, what it does, kids too]. Pages (lessons, Extras) are found by their own names.
+  appFinds(q, ctx) {
+    const f = s => fold(String(s)).replace(/[^\p{L}\p{N}]+/gu, ' ').trim(), qq = f(q); if (qq.length < 3) return [];
+    const G = window.GQW, has = p => !!this.app.vault.getAbstractFileByPath(p), ap = k => () => this.openApp(k);
+    const L = [
+      ['Today', 'home start day', () => this.openToday(), 1],
+      ['Words', 'word list frequency 1500 colors', () => this.openWords()],
+      ['Class', 'lessons homework teacher', () => this.openClass()],
+      ['Alphabet chart', 'letters abc alpha beta', () => this.alphabetPop(), 1],
+      ['Topics', 'groups themes categories family food colors numbers', () => ctx && ctx.topics && ctx.topics()],
+      ['Quiz my words', 'test review practice flashcards', () => ctx && ctx.quiz && ctx.quiz()],
+      ['Build a sentence', 'builder make write sentences', () => this.popBuild()],
+      ['Word web', 'graph links map connections', () => this.openGraph()],
+      ...(this.storyBeats ? [['Move to another week', 'skip ahead advance jump start further story week behind catch up go back', () => this.startMenu(null, this.storyBeats)]] : []),
+      ['Show me something new', 'bored different change variety random surprise', () => this.somethingNew()],
+      ['Roll the die', 'dice random one more', () => this.rollDie()],
+      ['Resources', 'verb tables more extras reference', () => this.resourcesPop()],
+      ['Options', 'settings preferences phonetics pace speed turn off', () => this.optionsPop(), 1],
+      ['Sound help', 'audio voice volume mute no sound speaker hear', () => this.voiceHelp(), 1],
+      ['Take the tour', 'help how to guide tutorial', () => this.tourStart()],
+      ['Ask the class', 'question group help ask', () => this.ask()],
+      ['Send homework', 'submit teacher message', () => this.sendHomework()],
+      ['Class days', 'schedule calendar when', () => this.classDaysPop()],
+      ['Where I am in the book', 'unit textbook teach yourself', () => this.bookPop()],
+      ['\u0393\u03b9\u03b1\u03b3\u03b9\u03ac game', 'giagia yiayia grandmother game play', ap('giagia'), 1],
+      ['\u03a3\u03c4\u03b1\u03c5\u03c1\u03cc\u03bb\u03b5\u03be\u03bf', 'crossword stavrolexo game play puzzle', ap('crossword')],
+      ['\u03a4\u03b9 \u03bb\u03ad\u03bc\u03b5;', 'ti leme what do we say greetings game play', ap('hello')],
+      ['\u03a4\u03b9 \u03c8\u03ac\u03c7\u03bd\u03b5\u03b9\u03c2;', 'ti psachneis lost looking for game play', ap('lost')],
+      ['Buzzer game', 'buzz class game play', ap('buzzer')],
+      ['Cousins game', 'cognates lookalike game play', ap('cousins')],
+      ['Cousin spelling', 'cognates spelling rules letters ph ch th ps english cousins swaps', () => this.cousinSpelling()],
+      ['Watch the cartoon', 'story video scene animation movie', ap('story'), 1],
+      ['Play today\u2019s scene', 'text adventure type story game', async () => { const tb = this.todayBeat, n = tb && tb.n <= SCENE_DAYS ? tb.n : await this.storyDayNow(); this.openApp('story', '#play&d=' + n); }],
+      ['Story Lines', 'storylines read story', ap('storylines')],
+    ];
+    if (has(WATCH)) L.push(['Greek videos to watch', 'watch list video youtube films', () => this.openNote(WATCH)]);
+    if (G && G.helpExtras) for (const [t, fn] of G.helpExtras()) L.push([t, 'backup export move phone install', fn, 1]);
+    else L.push(['Update vault', 'update download new version', () => this.updateVault(false), 1]);
+    const tok = qq.split(' '), hit = s => { const h = ' ' + f(s) + ' '; return tok.every(x => h.includes(' ' + x + (/^\d+$/.test(x) ? ' ' : ''))); };
+    const out = [];
+    for (const [t, k, fn, kid] of L) { if (this.isKids && !kid) continue; if (hit(t)) out.push({ t, fn, s: f(t).startsWith(qq) ? 0 : 1 }); else if (hit(k)) out.push({ t, fn, s: 2 }); }
+    // Pages: lessons, weeks and Extras, by name. Word notes are the word list's job.
+    if (!this.isKids || this.isTeacher) for (const x of this.app.vault.getMarkdownFiles()) {
+      if (/^(Words|My Work|Teacher\/My class)\//.test(x.path) || x.path === TODAY) continue;
+      const nm = x.basename.replace(/-(student|teacher)$/, ''), ls = nm.match(/^[LIK](\d\d) (.*)$/); if (!hit(ls ? 'lesson ' + (+ls[1]) + ' ' + nm : nm)) continue;
+      out.push({ t: ls ? 'Lesson ' + (+ls[1]) + ': ' + ls[2] : nm.replace(/^\d\d /, ''), sub: x.path.split('/').slice(0, -1).join(' \u203a ') + (/-teacher$/.test(x.basename) ? ' \u00b7 teacher' : ''), fn: () => this.openNote(x.path), s: /\/(Beginner|Intermediate)\//.test(x.path) && !x.path.toLowerCase().includes('/' + (this.edition || 'beginner') + '/') ? 4 : 3 });
+    }
+    return out.sort((a, b) => a.s - b.s).slice(0, 5);
+  }
+  findRows(list, q, ctx) {
+    const hits = this.appFinds(q, ctx); if (!hits.length) return;
+    const box = list.createDiv('gq-finds');
+    for (const h of hits) { const b = box.createEl('button', { cls: 'gq-find' }); b.createSpan({ cls: 'gq-find-go', text: 'Go to' }); const tt = b.createSpan({ cls: 'gq-find-t', text: h.t }); if (/[\u0370-\u03ff]/.test(h.t)) tt.setAttr('lang', 'el'); if (h.sub) b.createSpan({ cls: 'gq-hint gq-find-sub', text: h.sub }); b.onclick = () => h.fn(); }
+  }
   findWords(q) {
     const tn = this.ltTrackQ(q);
     if (tn && this.words) { const set = new Set(this.ltTrackWords(tn)); return this.words.filter(w => set.has(w.word)); }
@@ -2896,6 +2955,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       const top = el.createDiv('gq-row gq-res-top');
       const b = (t, fn) => { const x = top.createEl('button', { text: t }); x.onclick = fn; };
       b('Alphabet', () => this.alphabetPop());
+      if (!this.isKids) b('Cousin spelling', () => this.cousinSpelling());
       if (has(EXTRAS + '02 Verb Tables.md')) b('Verb tables', () => go(EXTRAS + '02 Verb Tables.md'));
       if (has(EXTRAS + '11 Classroom Greek.md')) b('Classroom Greek', () => go(EXTRAS + '11 Classroom Greek.md'));
       b('Look up a word', () => { const o = document.querySelector('.gq-pop'); if (o) o.remove(); new LookupModal(this.app, this).open(); });
@@ -3904,13 +3964,23 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     for (const k of Object.keys(beats).map(Number).sort((a, b) => a - b)) { const b = beats[k]; if (!out.length || out[out.length - 1].week !== b.week) out.push({ week: b.week, first: k, title: b.file.basename.replace(/^FY\d+\s*/, '').replace(/ no class this week$/, '') }); }
     return out;
   }
+  // One screen, no scrolling: every week as a number. Touch one, read its name, press Start here.
   startMenu(evt, beats) {
-    const m = new Menu();
-    m.addItem(i => i.setTitle('From the very beginning').onClick(async () => { await this.setStory(0); this.refreshToday(); }));
-    for (const w of this.storyWeeks(beats)) m.addItem(i => i.setTitle(`Week ${w.week}: ${w.title}`).onClick(async () => { await this.setStory(w.first - 1); this.refreshToday(); }));
-    m.showAtMouseEvent(evt);
+    beats = beats || this.storyBeats; if (!beats) return;
+    const W = this.storyWeeks(beats), at = (this.colors().story_at || 0) + 1;
+    let cur = W[0]; for (const w of W) if (w.first <= at) cur = w;
+    this.pop('Where to start', [{ label: '', build: (el, api) => {
+      el.createDiv({ cls: 'gq-hint', text: 'Touch a week, then Start here. Your colors and your work stay as they are.' });
+      const g = el.createDiv('gq-weeks'), name = el.createDiv('gq-week-name'), go = el.createEl('button', { cls: 'mod-cta gq-week-go', text: 'Start here' });
+      let sel = cur;
+      const pick = w => { sel = w; for (const b of g.children) b.toggleClass('is-on', b.gqW === w); name.setText(`Week ${w.week}: ${w.title}` + (w === cur ? ' · you are here' : '')); };
+      for (const w of W) { const b = g.createEl('button', { cls: 'gq-week' + (w === cur ? ' is-cur' : ''), text: String(w.week), attr: { 'aria-label': `Week ${w.week}: ${w.title}` } }); b.gqW = w; b.onclick = () => pick(w); }
+      pick(cur);
+      go.onclick = async () => { go.disabled = true; await this.setStory(sel.first - 1); api.close(); this.refreshToday(); };
+    } }]);
   }
   async storyCard(box, beats, cal, isSun, col) {
+    this.storyBeats = beats;
     const days = Object.keys(beats).map(Number).sort((a, b) => a - b); if (!days.length) return;
     const at = col.story_at || 0;
     let idx = days.findIndex(k => k > at); const finished = idx < 0; if (finished) idx = days.length - 1;
@@ -3956,7 +4026,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     this.cvSteps = { n, day: idx + 1, weekEnd: n === wdays[wdays.length - 1], wwords, recall: finished ? null : await this.recallPlan(n, beats, col, T, await this.wordIndex()), drill: finished || this.isKids ? null : await this.drillPlan(n, beats).catch(() => null), extra: finished ? null : this.dayX };
     this.convoGame(card, turns, n, b.words, at >= n, pool, () => { if (this.tStory) { this.timeRec('story', (Date.now() - this.tStory) / 1000); this.tStory = 0; } this.markDone('story'); return this.setStory(Math.max(n, this.colors().story_at || 0)); }, next, finished);
     this.cardMore(card, () => [this.sceneSkip && ['Skip the scene', this.sceneSkip], ...(this.dayMore ? this.dayMore() : [])]);
-    this.addMore(card, [doneN ? 'Start somewhere else' : 'Start further in the story', e => this.startMenu(e, beats)]);
+    this.addMore(card, ['Move to another week', e => this.startMenu(e, beats)]);
     return b;
   }
   // One sentence at a time: the Greek on top, the English built underneath from word tiles (tap or drag). Then the next sentence opens.
@@ -4439,6 +4509,67 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     ];
   }
   // Show me something new: one activity outside today's steps, never the one shown last, and the ones not seen lately first.
+  // Cousin spelling: how Greek letters are spelled in English cousins (cognates), both directions.
+  cousinPairs() {
+    if (this._cp) return this._cp;
+    const out = {}; for (const r of COUSIN_RULES) out[r[0]] = [];
+    for (const w of this.words || []) { if (!w.c || !w.c.length) continue; const k = fold(w.word);
+      for (const c of w.c) { if (!/^[a-z]+$/.test(c) || c.length < 4) continue;
+        for (const [g, e] of COUSIN_RULES) { let ok = false, m; const re = new RegExp(g, 'g');
+          while ((m = re.exec(k))) { const i = m.index; if (g === 'υ' && i > 0 && 'αεο'.includes(k[i - 1])) continue; if (g === 'ρ' && i) continue;
+            const pg = i / Math.max(1, k.length - g.length); let j = -1;
+            while ((j = c.indexOf(e, j + 1)) >= 0) { if (g === 'κ' && c[j + 1] === 'h') continue; if (Math.abs(j / Math.max(1, c.length - e.length) - pg) <= 0.22) { ok = true; out[g].push({ w, c, gi: i, ei: j }); break; } }
+            if (ok) break; } } } }
+    return (this._cp = out);
+  }
+  cousinSpelling() {
+    const P = this.cousinPairs(), rules = COUSIN_RULES.filter(r => P[r[0]].length >= 3);
+    if (!rules.length) { new Notice('The word list is still loading. Try again in a moment.'); return; }
+    const pick = a => a[Math.floor(Math.random() * a.length)], mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const allW = [...new Set(rules.flatMap(r => P[r[0]].map(p => p.w)))], N = 8; let right = 0;
+    const mark = (el, s, i, n) => { el.addClass('gq-noph'); el.createSpan({ text: s.slice(0, i) }); el.createEl('mark', { cls: 'gq-cs-m', text: s.slice(i, i + n) }); el.createSpan({ text: s.slice(i + n) }); };
+    const greek = (el, w, p, g) => { const d = el.createDiv({ cls: 'gq-pop-big gq-cs-w', attr: { lang: 'el', role: 'button', tabindex: '0' } }); if (p) mark(d, w.word, p.gi, g.length); else d.setText(w.word); d.onclick = () => say(w.word); if (this.phOn() && w.pron) el.createDiv({ cls: 'gq-cs-pr', text: w.pron }); return d; };
+    const chart = { label: 'The swaps', build: (el, api) => {
+      el.createDiv({ cls: 'gq-hint', text: 'English borrowed these words and kept the old spelling. Touch a row to hear the Greek.' });
+      const b = el.createEl('button', { text: 'Try it', cls: 'mod-cta gq-cs-go' }); b.onclick = () => api.next();
+      const g = el.createDiv('gq-cs-chart');
+      for (const r of rules) { const p = P[r[0]][0], row = g.createEl('button', { cls: 'gq-cs-row' }); row.createSpan({ cls: 'gq-cs-g gq-noph', text: r[0], attr: { lang: 'el' } }); row.createSpan({ cls: 'gq-cs-ar', text: '\u2192' }); row.createSpan({ cls: 'gq-cs-e', text: r[1] });
+        const ex = row.createSpan({ cls: 'gq-cs-ex' }); mark(ex.createSpan({ attr: { lang: 'el' } }), p.w.word, p.gi, r[0].length); ex.createSpan({ text: ' \u00b7 ' }); mark(ex.createSpan(), p.c, p.ei, r[1].length); if (r[2]) row.createSpan({ cls: 'gq-hint gq-cs-n gq-noph', text: r[2] }); row.onclick = () => say(p.w.word); }
+    } };
+    const q = k => ({ label: 'Cousin spelling', build: (el, api) => {
+      const kind = k % 4; let r = pick(rules), p = pick(P[r[0]]); if (kind === 3) for (let z = 0; z < 30 && !/^[\u0370-\u03ff]{3,9}$/.test(p.w.word); z++) { r = pick(rules); p = pick(P[r[0]]); } const [g, e] = r; let opts, good, show;
+      const after = el.createDiv('gq-cs-after');
+      if (kind === 0) { el.createDiv({ cls: 'gq-hint', text: 'Greek to English. How is the marked letter spelled in the English cousin?' }); greek(el, p.w, p, g); el.createDiv({ cls: 'gq-hint', text: p.w.english });
+        good = e; opts = mix([e, ...mix([...new Set([...(COUSIN_ALT[g] || []), ...rules.map(x => x[1])])].filter(x => x !== e)).slice(0, 2)]); show = x => x; }
+      else if (kind === 1) { el.createDiv({ cls: 'gq-hint', text: 'English to Greek. Which Greek letter was the marked part?' }); mark(el.createDiv({ cls: 'gq-pop-big gq-cs-w' }), p.c, p.ei, e.length);
+        good = g; opts = mix([g, ...mix(rules.map(x => x[0]).filter(x => x !== g && !rules.some(y => y[0] === x && y[1] === e))).slice(0, 2)]); show = x => x; }
+      else if (kind === 2) { el.createDiv({ cls: 'gq-hint', text: 'Work backward. Which Greek word is inside this English word?' }); el.createDiv({ cls: 'gq-pop-big gq-cs-w', text: p.c });
+        good = p.w; opts = mix([p.w, ...mix(allW.filter(x => x !== p.w && !x.c.includes(p.c))).slice(0, 2)]); show = x => x.word; }
+      const reveal = n => {
+        after.createDiv({ cls: 'gq-cs-rule gq-noph', text: `${g} \u2192 ${e}` + (r[2] ? '. ' + r[2] : '') });
+        const l = after.createDiv('gq-cs-pair'); mark(l.createSpan({ attr: { lang: 'el' } }), p.w.word, p.gi, g.length); l.createSpan({ text: ' \u00b7 ' }); mark(l.createSpan(), p.c, p.ei, e.length);
+        after.createDiv({ cls: 'gq-hint', text: p.w.word + ' means ' + p.w.english + '.' }); say(p.w.word);
+        const nb = after.createEl('button', { text: k === N - 1 ? 'Finish' : 'Next', cls: 'mod-cta gq-cs-go' }); nb.onclick = () => api.next(); };
+      if (kind === 3) {
+        el.createDiv({ cls: 'gq-hint', text: 'Make the Greek. Touch the letters in order to spell the Greek cousin.' }); mark(el.createDiv({ cls: 'gq-pop-big gq-cs-w' }), p.c, p.ei, e.length);
+        const L = [...p.w.word], slot = el.createDiv({ cls: 'gq-cs-slot gq-noph', attr: { lang: 'el' } }), tray = el.createDiv('gq-cs-tiles gq-noph'); el.appendChild(after); let at = 0, miss = 0;
+        const draw = () => slot.setText(L.slice(0, at).join('') + '\u00b7'.repeat(L.length - at));
+        for (const ch of mix(L)) { const b = tray.createEl('button', { cls: 'gq-cs-tile', text: ch, attr: { lang: 'el' } });
+          b.onclick = () => { if (ch !== L[at]) { miss++; b.addClass('is-no'); setTimeout(() => b.removeClass('is-no'), 350); if (miss === 3) { const h = [...tray.children].find(x => !x.disabled && x.textContent === L[at]); if (h) h.addClass('is-hint'); } return; }
+            b.disabled = true; b.removeClass('is-hint'); at++; miss = Math.min(miss, 2); draw(); if (at === L.length) { if (miss < 2) right++; slot.addClass('is-right'); tray.remove(); reveal(); } }; }
+        draw(); return; }
+      const row = el.createDiv('gq-cs-opts'); el.appendChild(after); let done = false;
+      for (const o of opts) { const b = row.createEl('button', { cls: 'gq-cs-opt' + (kind === 2 ? ' gq-cs-wide' : ''), text: show(o) }); if (kind) b.setAttr('lang', 'el'); if (kind === 1) b.addClass('gq-noph');
+        b.onclick = () => { if (done) return; done = true; const ok = o === good; if (ok) right++; b.addClass(ok ? 'is-right' : 'is-wrong'); for (const x of row.children) { x.disabled = true; if (x.textContent === show(good)) x.addClass('is-right'); }
+          reveal(); };
+      }
+    } });
+    const end = { label: '', build: (el, api) => { el.createDiv({ cls: 'gq-pop-big', text: `${right} of ${N}` }); el.createDiv({ cls: 'gq-hint', text: right >= 6 ? 'You can read Greek through English now.' : 'The swaps settle in after a few rounds.' });
+      el.createDiv({ cls: 'gq-cs-bye', text: '\u0398\u03b1 \u03c4\u03b1 \u03c0\u03bf\u03cd\u03bc\u03b5.', attr: { lang: 'el' } });
+      const r = el.createDiv('gq-row gq-pillrow'); const a = r.createEl('button', { text: 'Another round', cls: 'mod-cta gq-pill' }); a.onclick = () => { api.close(); setTimeout(() => this.cousinSpelling(), 230); };
+      const d = r.createEl('button', { text: 'Done', cls: 'gq-ghost' }); d.onclick = () => api.close(); this.moAdd('did', 'cousinsp', 1); } };
+    this.pop('Cousin spelling', [chart, ...Array.from({ length: N }, (_, k) => q(k)), end]);
+  }
   somethingNew() {
     const pick = a => a[Math.floor(Math.random() * a.length)];
     const topic = pick(CONCEPTS.filter(c => c[2].length >= 9));
@@ -4448,6 +4579,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       { id: 'hello', t: '\u03a4\u03b9 \u03bb\u03ad\u03bc\u03b5;', b: 'What do we say? Pick the right thing for the moment.', go: () => this.openApp('hello') },
       { id: 'topic', t: 'Topic: ' + topic[0], b: topic[2].length + ' words that belong together, most frequent first.', go: () => this.openConcept(topic) },
       { id: 'build', t: 'Build a sentence', b: 'Start from a verb and make your own.', go: () => this.popBuild() },
+      { id: 'cousinsp', t: 'Cousin spelling', b: 'English words you know, turned back into Greek.', go: () => this.cousinSpelling() },
       { id: 'watch', t: 'Watch something Greek', b: 'Short videos, picked for your level.', go: () => this.app.workspace.openLinkText(WATCH, '', false) }];
     let seen = this.lsGet('newSeen', []); if (!Array.isArray(seen)) seen = [];
     const next = () => { let pool = A.filter(a => !seen.includes(a.id)); if (!pool.length) { seen = seen.slice(-1); pool = A.filter(a => !seen.includes(a.id)); } const a = pick(pool); seen.push(a.id); this.lsSet('newSeen', seen.slice(-A.length)); return a; };
@@ -7132,6 +7264,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       }
       if (c[st.show] && c[st.show].length) { const pool = words.filter(w => of(w) === st.show), n = Math.min(10, pool.length); const b = qz.createEl('button', { text: `Quiz me on these (${n})`, cls: 'mod-cta' }); b.onclick = () => this.quizMe(pool, words, st.show, () => this.renderWords(el)); }
       // A whole sentence (three words or more): the translation is the answer, with its words from the 1,500 under it. No word list, no close-word boxes.
+      if (st.q && !/[*_…]/.test(st.q)) this.findRows(list, st.q, { topics: () => this.conceptPop(st, el), quiz: () => { const pool = this.quizPool(words); if (pool.length) this.quizMe(pool, words, null, () => this.renderWords(el)); else new Notice('Color a few words first, then the quiz has something to ask.'); } });
       if (st.q && st.q.split(/\s+/).length >= 3 && !/[*_…]/.test(st.q) && !this.ltTrackQ(st.q)) { this.sentBox(list, st, words, draw); return; }
       const cg = st.q ? this.conceptByName(st.q) : null;
       if (cg) list.createDiv({ cls: 'gq-hint gq-topic-h', text: `Topic: ${cg[0]} \u00b7 ${cg[2].length} words, most frequent first` });
@@ -7713,6 +7846,41 @@ module.exports = class GreekquentStudentLayout extends Plugin {
   }
   // Top of a lesson page: the Beginner / Intermediate switch (Intermediate edition) and the side panel button.
   // The word under the finger on a lesson page. Sound spellings wrap each word already; without them the word is found from the touch point.
+  // Highlight a Greek word (or a few) on a lesson page: one small button under the highlight adds it to the quiz.
+  // It is saved as a look-up, so it joins Quiz my words the same way a searched word does.
+  selPill() {
+    if (this.isKids) return;
+    clearTimeout(this.selT);
+    this.selT = setTimeout(() => {
+      const old = document.querySelector('.gq-selpill');
+      let sel = null, txt = '', rect = null, host = null;
+      try { sel = window.getSelection(); if (sel && !sel.isCollapsed && sel.rangeCount) { txt = sel.toString(); const r = sel.getRangeAt(0), n = r.commonAncestorContainer; host = n.nodeType === 1 ? n : n.parentElement; const rs = r.getClientRects(); rect = rs.length ? rs[rs.length - 1] : r.getBoundingClientRect(); } } catch (e) {}
+      const toks = [...new Set(txt.split(/[^\p{L}\p{M}'\u2019]+/u).filter(x => isGreekT(x)))];
+      if (!toks.length || toks.length > 6 || !rect || !host || !host.closest('.gq-touch')) { if (old) old.remove(); return; }
+      const b = old || document.body.createEl('button', { cls: 'gq-selpill mod-cta', text: 'Add to my quiz' });
+      const below = rect.bottom + 34, top = below + 44 > window.innerHeight - 70 ? Math.max(8, rect.top - 54) : below;
+      b.style.top = top + 'px'; b.style.left = Math.max(8, Math.min(window.innerWidth - 168, rect.left + rect.width / 2 - 80)) + 'px';
+      const act = e => { e.preventDefault(); e.stopPropagation(); if (b.disabled) return; b.disabled = true; b.remove(); try { window.getSelection().removeAllRanges(); } catch (x) {} this.addToQuiz(toks); };
+      b.onpointerdown = act; b.onclick = act;
+    }, 350);
+  }
+  async addToQuiz(toks) {
+    let lem = null; try { lem = await this.lemmaFn(); } catch (e) {}
+    const words = await this.wordIndex(), add = [], have = [], bonus = [];
+    for (const raw of toks) {
+      const k = (lem && lem(raw)) || (words.find(w => fold(w.word) === fold(raw)) || {}).word, w = k && words.find(x => x.word === k);
+      if (!w) { bonus.push(raw); continue; }
+      if (add.includes(w) || have.includes(w)) continue;
+      if (this.colorOf(w.word)) have.push(w); else add.push(w);
+    }
+    for (const w of add) await this.logLookup(w.word, w);
+    if (toks.length === 1 && bonus.length) await this.logLookup(bonus[0], null, null);
+    const names = l => l.map(w => w.word).join(', ');
+    new Notice(add.length ? 'Added to your quiz: ' + names(add) + '.' + (have.length ? ' Already in your words: ' + names(have) + '.' : '')
+      : have.length ? 'Already in your words: ' + names(have) + '.'
+      : toks.length === 1 ? bonus[0] + ' is not one of the 1,500. Saved to Words I looked up.' : 'None of those are in the 1,500.', 5000);
+    return add;
+  }
   wordTouch(e) {
     const t = e.target; if (!t || !t.closest || !t.closest('.gq-touch') || t.closest('a, button, input, textarea, select, summary, .gq-say, .gq-tcard, .gq-ltop, [role="button"]')) return;
     try { const sel = window.getSelection(); if (sel && !sel.isCollapsed) return; } catch (x) {}
