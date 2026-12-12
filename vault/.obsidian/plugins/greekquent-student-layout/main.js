@@ -8,7 +8,7 @@ const HIDE_RIBBON = ['graph:Open graph view', 'command-palette:Open command pale
 // Feedback goes to the teacher by text message. Change the number here if it ever changes.
 const FEEDBACK_SMS = '+18033990665';
 // © 2026 Daniel Houlis. All rights reserved. Greekquent™ and Frequent™ are trademarks of Daniel Houlis.
-const VAULT_RELEASE = '2026-12-12a';
+const VAULT_RELEASE = '2026-12-12b';
 // Weekly updates come from the teacher's GitHub repository (public, read-only for students).
 const UPDATE_BASE = 'https://raw.githubusercontent.com/gtkd321/greekquent-vault/main/';
 const MY_WORK = 'My Work/';
@@ -1833,8 +1833,9 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       if (d && d.gq === 'novoice') { this.voiceHelp(true); return; }
       // Today's scene has played in Story Lines: the day goes on to the words, back on Today.
       if (d && d.gq === 'scene' && Number.isInteger(d.d) && !d.week) {
-        try { window.localStorage.setItem('gq-convo-' + this.app.vault.getName() + '-' + d.d + '-s', '1'); } catch (er) {}
-        const w = this.sceneWait; if (w && w.n === d.d) { this.sceneWait = null; w.go(); setTimeout(() => this.openToday(), 1500); }
+        try { window.localStorage.setItem('gq-convo-' + this.app.vault.getName() + '-' + d.d + '-sw', '1'); } catch (er) {}
+        // No jump back: the student stays with the scene, can replay it, and goes on from Today when ready.
+        const w = this.sceneWait; if (w && w.n === d.d) w.go();
         return;
       }
       if (d && d.gq === 'mo' && typeof d.w === 'string' && d.w) { this.moAdd('recall', d.w.split(',')[0].trim().replace(/^(ο|η|το|οι|τα) /, '').slice(0, 80)); return; }
@@ -4067,7 +4068,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     const put = k => { try { if (store) store.setItem(k, '1'); } catch (e) {} };
     const skey = key + '-s', ykey = key + '-say';
     let sceneSeen = !S || saved !== null || done || has(skey), said = !S || done || has(ykey);
-    if (S) this.sceneWait = { n, go: () => { put(skey); touch(); sceneSeen = true; this.sceneSkip = null; if (wrap.isConnected) paint(); } };
+    if (S) this.sceneWait = { n, go: () => { put(skey + 'w'); touch(); if (wrap.isConnected && !sceneSeen) paint(); } };
     const finish = () => { if (!S || said) onDone(); };
     const toks = s => String(s).replace(/[“”"«»]/g, '').split(/\s+/).map(w => w.replace(/^[^\p{L}\p{N}']+|[^\p{L}\p{N}']+$/gu, '')).filter(Boolean);
     const norm = w => w.toLowerCase().replace(/’/g, "'");
@@ -4216,9 +4217,11 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       if (curX) { mountX(curX, false); return; }
       if (!sceneSeen) {
         const sc = wrap.createDiv('gq-cv-scene');
-        sc.createDiv({ cls: 'gq-cv-scenetext', text: 'Just listen.' });
-        const r = sc.createDiv('gq-row'), w = r.createEl('button', { text: 'Watch today\'s scene', cls: 'mod-cta' });
+        const watched = has(skey + 'w');
+        sc.createDiv({ cls: 'gq-cv-scenetext', text: watched ? 'Watch it again, or go on.' : 'Just listen.' });
+        const r = sc.createDiv('gq-row gq-pillrow'), w = r.createEl('button', { text: watched ? 'Watch again' : 'Watch today\'s scene', cls: watched ? '' : 'mod-cta' });
         w.onclick = () => this.openApp('story', '#d=' + n + '&today');
+        if (watched) { const nx = r.createEl('button', { text: 'Next: the words \u203a', cls: 'mod-cta' }); r.prepend(nx); nx.onclick = () => { this.sceneSkip = null; sceneSeen = true; put(skey); paint(); }; }
         this.sceneSkip = () => { this.sceneSkip = null; sceneSeen = true; put(skey); touch(); paint(); };
         return;
       }
