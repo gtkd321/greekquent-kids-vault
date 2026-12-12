@@ -1439,3 +1439,11 @@ button.gq-setpick { all: unset; cursor: pointer; margin-left: 8px; padding: 6px 
 .gq-olang-row { display: flex; gap: 12px; align-items: baseline; }
 .gq-olang-l { flex: 0 0 72px; color: var(--text-muted); font-size: 13px; }
 .gq-olang-w { font-size: 16px; }
+
+/* One-time verb forms (after να and θα), on the word page */
+.gq-onetime { margin: 8px 0 4px; padding: 10px 12px; border: 1px solid var(--background-modifier-border); border-radius: 12px; }
+.gq-onetime-h { font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+.gq-onetime-g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 10px; }
+.gq-onetime-p { color: var(--text-muted); font-size: 12px; }
+.gq-onetime-f { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.gq-onetime-s { margin-top: 8px; font-size: 15px; }

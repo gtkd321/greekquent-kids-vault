@@ -8,7 +8,7 @@ const HIDE_RIBBON = ['graph:Open graph view', 'command-palette:Open command pale
 // Feedback goes to the teacher by text message. Change the number here if it ever changes.
 const FEEDBACK_SMS = '+18033990665';
 // © 2026 Daniel Houlis. All rights reserved. Greekquent™ and Frequent™ are trademarks of Daniel Houlis.
-const VAULT_RELEASE = '2026-12-12c';
+const VAULT_RELEASE = '2026-12-12d';
 // Weekly updates come from the teacher's GitHub repository (public, read-only for students).
 const UPDATE_BASE = 'https://raw.githubusercontent.com/gtkd321/greekquent-vault/main/';
 const MY_WORK = 'My Work/';
@@ -3747,6 +3747,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     const btns = COLORS.map(([k, label]) => { const b = grp.createEl('button', { text: label, cls: 'gq-c gq-' + k }); b.onclick = () => this.setColor(word, this.colorOf(word) === k ? '' : k); return [k, b]; });
     const photo = createDiv('gq-card-row'); bar.after(photo);
     const rec = { word, btns, el: bar, card, photo, star }; this.bars.add(rec); this.paintBar(rec);
+    this.loadOneTime().then(() => { if (!photo.isConnected || photo.parentElement.querySelector('.gq-onetime')) return; const eng = (/^\s*(.+?)\s*·\s*say it:/.exec(p.textContent) || [])[1] || ''; const b = this.oneTimeBox(word, eng); if (b) photo.after(b); });
     // Hear it taught: the Language Transfer track where this word first comes up. One quiet line.
     const tn = !this.isKids && LT_FIRST[word];
     if (tn) { const l = createDiv('gq-hint gq-lt-card'); photo.after(l); l.appendText('Hear it taught: '); const a = l.createEl('a', { text: `Language Transfer, track ${tn}`, href: ltTrackUrl(tn) });
@@ -3889,6 +3890,25 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     }
   }
   // Verb forms after να: the one-time form (δω) mapped to the form learners know (βλέπω). From Wiktionary data, in verbs.json.
+  // The one-time form of a verb (after να and θα): μιλάω → μιλήσω. onetime.json holds the first person; the other five follow by rule.
+  loadOneTime() { if (!this.otP) this.otP = Promise.resolve().then(() => this.app.vault.adapter.read(this.manifest.dir + '/onetime.json')).then(t => { this.oneTime = JSON.parse(t); }).catch(() => { this.oneTime = {}; }); return this.otP; }
+  oneTimeForms(a) {
+    const st = a.slice(0, -1), bare = !/[άέήίόύώ]/.test(a);
+    if (/άω$/.test(a)) { const s = a.slice(0, -2); return [a, s + 'ας', s + 'άει', s + 'άμε', s + 'άτε', s + 'άνε']; }
+    if (/ώ$/.test(a)) return [a, st + 'είς', st + 'εί', st + 'ούμε', st + 'είτε', st + 'ούν'];
+    if (bare) return [a, st + 'εις', st + 'ει', st + 'ούμε', st + 'είτε', st + 'ουν'];
+    return [a, st + 'εις', st + 'ει', st + 'ουμε', st + 'ετε', st + 'ουν'];
+  }
+  oneTimeBox(word, english) {
+    const a = (this.oneTime || {})[word]; if (!a) return null;
+    const box = createDiv('gq-onetime'); box.createDiv({ cls: 'gq-onetime-h', text: 'After να or θα' });
+    if (a === word) { box.createDiv({ cls: 'gq-onetime-s', text: 'The same as now: να ' + word }); return box; }
+    const f = this.oneTimeForms(a), g = box.createDiv({ cls: 'gq-onetime-g' });
+    ['I', 'you', 'he, she', 'we', 'you all', 'they'].forEach((p, i) => { const c = g.createDiv({ cls: 'gq-onetime-c' }); c.createDiv({ cls: 'gq-onetime-p', text: p }); c.createDiv({ cls: 'gq-onetime-f', text: f[i], attr: { lang: 'el' } }); });
+    const m = /^I (?!am\b)([a-z' -]+)/.exec(english || '');
+    box.createDiv({ cls: 'gq-onetime-s', text: 'Μπορούμε να ' + f[3] + ';' + (m ? '  (Can we ' + m[1].trim() + '?)' : '') });
+    return box;
+  }
   loadCousins4() { if (!this.c4P) this.c4P = Promise.resolve().then(() => this.app.vault.adapter.read(this.manifest.dir + '/cousins4.json')).then(t => { this.cousins4 = JSON.parse(t); }).catch(() => { this.cousins4 = {}; }); return this.c4P; }
   loadVerbs() { if (!this.verbsP) this.verbsP = Promise.resolve().then(() => this.app.vault.adapter.read(this.manifest.dir + '/verbs.json')).then(t => { this.verbMap = JSON.parse(t); }).catch(() => { this.verbMap = {}; }); return this.verbsP; }
   easyVerbs(s) { const M = this.verbMap || {}; return s.replace(/(^|\s)να (\S+?)([.,;!?…]?)(?=\s|$)/g, (all, a, w, p) => M[w] ? `${a}να ${M[w]}${p}` : all); }
