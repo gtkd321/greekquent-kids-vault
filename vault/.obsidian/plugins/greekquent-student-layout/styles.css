@@ -1447,3 +1447,21 @@ button.gq-setpick { all: unset; cursor: pointer; margin-left: 8px; padding: 6px 
 .gq-onetime-p { color: var(--text-muted); font-size: 12px; }
 .gq-onetime-f { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
 .gq-onetime-s { margin-top: 8px; font-size: 15px; }
+
+/* Κρεμάλα (Hangman) */
+.gq-hm-olives { display: flex; gap: 8px; justify-content: center; margin: 4px 0 12px; }
+.gq-hm-olive { width: 16px; height: 20px; border-radius: 50%; background: #6b7f3a; transition: opacity .25s, transform .25s; }
+.gq-hm-olive.is-gone { opacity: .15; transform: translateY(6px); }
+.gq-hm-slot { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 6px 0 12px; }
+.gq-hm-ch { width: 26px; height: 38px; border-bottom: 2px solid var(--text-normal); font-size: 26px; line-height: 36px; text-align: center; font-weight: 600; }
+.gq-hm-line { text-align: center; font-size: 20px; min-height: 2.6em; margin-bottom: 8px; }
+.gq-hm-keys { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.gq-hm-key { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 52px; padding: 2px 0; line-height: 1.1; }
+.gq-hm-kl { font-size: 17px; font-weight: 600; }
+.gq-hm-kn { font-size: 10px; color: var(--text-muted); }
+.gq-hm-key.is-hit { background: #2e8b57; color: #fff; opacity: 1; }
+.gq-hm-key.is-hit .gq-hm-kn { color: #fff; }
+.gq-hm-key.is-miss { opacity: .3; }
+.gq-hm-mine { display: flex; gap: 8px; justify-content: center; margin-top: 14px; }
+.gq-hm-mine input { flex: 1; min-width: 0; font-size: 16px; }
+.gq-hm-after { text-align: center; }
