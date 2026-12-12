@@ -1433,3 +1433,9 @@ button.gq-setpick { all: unset; cursor: pointer; margin-left: 8px; padding: 6px 
 .gq-daynew.has-back { display: flex; justify-content: space-between; align-items: center; flex-direction: row-reverse; }
 .gq-daysteps button.gq-daystep.is-next { border-bottom-color: var(--background-modifier-border) !important; color: var(--text-faint); }
 .gq-daynew.has-back .gq-quiet-link { display: inline-block; margin-top: 0; background: transparent !important; border: 0 !important; box-shadow: none !important; text-decoration: none; padding: 8px 12px; min-height: 40px; font-size: 14px; }
+
+/* Cousins in other languages, on the word page */
+.gq-olang { margin: 8px 0 4px; padding: 10px 12px; border: 1px solid var(--background-modifier-border); border-radius: 12px; display: grid; gap: 6px; }
+.gq-olang-row { display: flex; gap: 12px; align-items: baseline; }
+.gq-olang-l { flex: 0 0 72px; color: var(--text-muted); font-size: 13px; }
+.gq-olang-w { font-size: 16px; }

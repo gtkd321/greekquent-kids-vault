@@ -35,6 +35,9 @@ html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: '
 .en[hidden] { display: none; }
 .bigplay { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); width: 76px; height: 76px; border-radius: 50%; border: 0; background: rgba(31,95,168,.92); color: #fff; font-size: 30px; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
 .bigplay[hidden] { display: none; }
+.bigplay.dim { opacity: .3; font-size: 22px; }
+.bar { display: block; width: 100%; margin: 8px 0 2px; height: 28px; accent-color: #1f5fa8; touch-action: none; }
+.bar[hidden] { display: none; }
 .controls { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 .controls button { min-height: 44px; padding: 0 16px; border-radius: 12px; font: inherit; font-weight: 600; cursor: pointer; }
 .primary { background: var(--blue); color: #fff; border: 0; }
@@ -112,6 +115,7 @@ html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: '
     </div>
     <button class="bigplay" id="bigplay" aria-label="Play">▶</button>
   </section>
+  <input type="range" id="bar" class="bar" min="0" max="0" step="1" value="0" aria-label="Move through the scene" hidden>
   <div class="controls">
     <button id="play" class="primary">Play</button>
     <button id="slow" class="ghost" aria-pressed="false">Slower</button>
@@ -394,24 +398,48 @@ window.GQ_STORY={"weeks":[{"n":1,"title":"What's in your bag","days":[1,2,3,4,5,
   // Opened from the vault's Today: when the scene (or the week) has played, tell the vault so the day goes on.
   const HASH = (window.GQ_HASH || location.hash) || '', TODAY = /[#&]today\b/.test(HASH), WEEK = /[#&]week\b/.test(HASH);
   function tell(m) { try { if (window.parent !== window) window.parent.postMessage(m, '*'); } catch (e) {} }
-  async function play(n) {
-    stop(); const my = run;
-    $('bigplay').hidden = true; $('hint').textContent = 'Listen and watch.';
-    const ok = await playLine(n, my);
-    if (ok && my === run) { $('hint').textContent = TODAY ? 'Tap ↻ to watch again. Go back to Today when you are ready.' : 'Your turn: say the lines out loud. Tap Play to hear them again.'; $('bigplay').textContent = '↻'; $('bigplay').hidden = false; tell({ gq: 'scene', d: n }); }
+  // One list of every line to be played (a day, or a whole week), so the scene can pause, go on, and jump.
+  let seq = [], at = 0, playing = false, paused = false, drag = false, ended = false;
+  function setSeq(days) { seq = []; days.forEach((n) => { const l = getLine(n); if (l) l.chunks.forEach((c, i) => seq.push({ n, i })); }); at = 0; paused = false; ended = false; const b = $('bar'); b.max = Math.max(0, seq.length - 1); b.value = 0; b.hidden = seq.length < 2; }
+  function big(t, dim) { const b = $('bigplay'); b.textContent = t; b.hidden = false; b.classList.toggle('dim', !!dim); b.setAttribute('aria-label', t === '❚❚' ? 'Pause' : t === '↻' ? 'Watch again' : 'Play'); }
+  // Put the stage where it stands just before line k: reset the day, then run the earlier lines' moves without sound.
+  function stageAt(k) {
+    const { n, i } = seq[k], line = getLine(n); cur = n; markDay(); prep(line);
+    for (let j = 0; j < i; j++) { const c = line.chunks[j]; try { if (c.start) c.start(); Object.values(c.cues || {}).forEach((f) => f()); if (c.end) c.end(); } catch (e) {} }
+    return line;
   }
-  async function playWeek() {
-    const days = weekOf(cur).days;
-    stop(); const my = run; $('bigplay').hidden = true; $('hint').textContent = 'The whole week, Monday to Saturday.';
-    for (const n of days) { if (!(await playLine(n, my))) return; await wait(900); }
-    if (my === run) { $('hint').textContent = 'Sunday: tell the whole story in your own words.'; $('bigplay').textContent = '↻'; $('bigplay').hidden = false; tell({ gq: 'scene', d: cur, week: true }); }
+  async function runSeq(from) {
+    if (!seq.length) return;
+    stop(); const my = run; from = Math.max(0, Math.min(seq.length - 1, from | 0));
+    playing = true; paused = false; ended = false; big('❚❚', true); $('hint').textContent = seq[0].n !== seq[seq.length - 1].n ? 'The whole week, Monday to Saturday.' : 'Listen and watch.';
+    let line = stageAt(from); await wait(350);
+    for (let k = from; k < seq.length; k++) {
+      if (my !== run) return;
+      const { n, i } = seq[k];
+      if (k > from && i === 0) { await wait(900); if (my !== run) return; line = stageAt(k); await wait(350); if (my !== run) return; }
+      at = k; if (!drag) $('bar').value = k;
+      const ch = line.chunks[i];
+      if (ch.start) ch.start();
+      await say(line, ch, my);
+      if (my !== run) return;
+      if (ch.end) ch.end();
+      await wait(slow ? 700 : 450);
+    }
+    if (my !== run) return;
+    playing = false; ended = true; at = 0; big('↻');
+    const week = seq[0].n !== seq[seq.length - 1].n;
+    $('hint').textContent = week ? 'Sunday: tell the whole story in your own words.' : TODAY ? 'Tap ↻ to watch again. Go back to Today when you are ready.' : 'Your turn: say the lines out loud. Tap Play to hear them again.';
+    tell(week ? { gq: 'scene', d: cur, week: true } : { gq: 'scene', d: cur });
   }
+  function pause() { stop(); playing = false; paused = true; big('▶'); $('hint').textContent = 'Paused. Tap ▶ to go on.'; }
+  function play(n) { setSeq([n]); return runSeq(0); }
+  function playWeek() { setSeq(weekOf(cur).days); return runSeq(0); }
   function show(n) {
     if (!getLine(n)) n = 1;
     const w = weekOf(n); if (w.n !== curWeek || !$('days').children.length) setWeek(w.n, true);
     stop(); cur = n; markDay(); const line = getLine(n); prep(line);
     const first = line.chunks[0]; subtitle(line, first).spans.forEach((sp) => sp.classList.add('on'));
-    $('bigplay').textContent = '▶'; $('bigplay').hidden = false;
+    playing = false; setSeq(WEEK ? w.days : [n]); big('▶');
     $('hint').textContent = WEEK ? 'The whole week as one scene. Tap Play.' : TODAY ? "Today's scene. Tap Play and just listen." : "Watch, then say the lines with the characters. Gold words are today's words.";
     window.GQDay = n; if (window.onGQDay) window.onGQDay(n);
   }
@@ -428,11 +456,13 @@ window.GQ_STORY={"weeks":[{"n":1,"title":"What's in your bag","days":[1,2,3,4,5,
   STORY.weeks.filter((w) => w.days.length).forEach((w) => { const o = document.createElement('option'); o.value = w.n; o.textContent = `Week ${w.n} · ${w.title}`; $('wk').appendChild(o); });
   $('wk').onchange = () => setWeek(+$('wk').value);
   $('play').onclick = () => play(cur);
-  $('bigplay').onclick = () => (WEEK ? playWeek() : play(cur));
+  $('bigplay').onclick = () => (playing ? pause() : paused ? runSeq(at) : runSeq(0));
+  $('bar').oninput = () => { drag = true; };
+  $('bar').onchange = () => { drag = false; runSeq(+$('bar').value); };
   $('week').onclick = playWeek;
   $('slow').onclick = () => { slow = !slow; $('slow').setAttribute('aria-pressed', slow); };
   $('enbtn').onclick = () => { showEn = !showEn; $('enbtn').setAttribute('aria-pressed', showEn); $('en').hidden = !showEn; };
-  window.GQStop = stop;
+  window.GQStop = () => { const was = playing; stop(); if (was) { playing = false; paused = true; big('▶'); } };
   window.GQ_getLine = getLine; window.GQ_weekOf = weekOf;
   const start = window.GQ_START || {}; const m = (window.GQ_HASH || location.hash).match(/d=(\d+)/);
   show(+(start.d || (m && m[1]) || 1));

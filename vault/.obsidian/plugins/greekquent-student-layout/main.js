@@ -8,7 +8,7 @@ const HIDE_RIBBON = ['graph:Open graph view', 'command-palette:Open command pale
 // Feedback goes to the teacher by text message. Change the number here if it ever changes.
 const FEEDBACK_SMS = '+18033990665';
 // © 2026 Daniel Houlis. All rights reserved. Greekquent™ and Frequent™ are trademarks of Daniel Houlis.
-const VAULT_RELEASE = '2026-12-12b';
+const VAULT_RELEASE = '2026-12-12c';
 // Weekly updates come from the teacher's GitHub repository (public, read-only for students).
 const UPDATE_BASE = 'https://raw.githubusercontent.com/gtkd321/greekquent-vault/main/';
 const MY_WORK = 'My Work/';
@@ -3735,6 +3735,12 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     const hear = bar.createEl('button', { text: 'Hear it', attr: { 'aria-label': 'Say the word' } }); hear.onclick = () => say(word);
     const web = bar.createEl('button', { text: 'Word web', attr: { 'aria-label': 'See the words that go with it' } }); web.onclick = () => this.openGraph(ctx.sourcePath);
     const mo = bar.createEl('button', { text: 'More ›', attr: { 'aria-label': 'More on this word: build with it, games, scripts' } }); mo.onclick = () => this.showMore();
+    // Cousins of this word in Spanish, French, Italian and German: one button, closed until asked for.
+    if (!this.isKids) this.loadCousins4().then(() => { const c = (this.cousins4 || {})[word]; if (!c || !bar.isConnected) return;
+      const ob = createEl('button', { text: 'Other languages', cls: 'gq-olang-btn', attr: { 'aria-label': 'Show cousins of this word in other languages', 'aria-expanded': 'false' } }); mo.before(ob);
+      ob.onclick = () => { let box = bar.parentElement.querySelector('.gq-olang'); if (box) { box.remove(); ob.setAttribute('aria-expanded', 'false'); return; }
+        box = createDiv('gq-olang'); ['Spanish', 'French', 'Italian', 'German'].forEach((n, i) => { if (!c[i]) return; const r = box.createDiv({ cls: 'gq-olang-row' }); r.createSpan({ cls: 'gq-olang-l', text: n }); r.createSpan({ cls: 'gq-olang-w', text: c[i] }); });
+        bar.after(box); ob.setAttribute('aria-expanded', 'true'); }; });
     const card = this.isKids ? null : bar.createEl('button', { text: 'On paper', cls: 'gq-card-btn', attr: { 'aria-label': 'I made a paper card for this word' } }); card && (card.onclick = () => this.setCard(word, !this.cards().includes(word)));
     // The colors get their own row, so the three choices read as one question.
     const grp = bar.createDiv({ cls: 'gq-colors', attr: { role: 'group', 'aria-label': 'How well do you know it?' } });
@@ -3883,6 +3889,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     }
   }
   // Verb forms after να: the one-time form (δω) mapped to the form learners know (βλέπω). From Wiktionary data, in verbs.json.
+  loadCousins4() { if (!this.c4P) this.c4P = Promise.resolve().then(() => this.app.vault.adapter.read(this.manifest.dir + '/cousins4.json')).then(t => { this.cousins4 = JSON.parse(t); }).catch(() => { this.cousins4 = {}; }); return this.c4P; }
   loadVerbs() { if (!this.verbsP) this.verbsP = Promise.resolve().then(() => this.app.vault.adapter.read(this.manifest.dir + '/verbs.json')).then(t => { this.verbMap = JSON.parse(t); }).catch(() => { this.verbMap = {}; }); return this.verbsP; }
   easyVerbs(s) { const M = this.verbMap || {}; return s.replace(/(^|\s)να (\S+?)([.,;!?…]?)(?=\s|$)/g, (all, a, w, p) => M[w] ? `${a}να ${M[w]}${p}` : all); }
   gamesNote() { return this.isKids ? 'Games.md' : GAMES; }
