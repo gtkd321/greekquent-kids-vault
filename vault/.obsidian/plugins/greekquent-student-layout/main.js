@@ -8,7 +8,7 @@ const HIDE_RIBBON = ['graph:Open graph view', 'command-palette:Open command pale
 // Feedback goes to the teacher by text message. Change the number here if it ever changes.
 const FEEDBACK_SMS = '+18033990665';
 // © 2026 Daniel Houlis. All rights reserved. Greekquent™ and Frequent™ are trademarks of Daniel Houlis.
-const VAULT_RELEASE = '2026-12-12f';
+const VAULT_RELEASE = '2026-12-12g';
 // Weekly updates come from the teacher's GitHub repository (public, read-only for students).
 const UPDATE_BASE = 'https://raw.githubusercontent.com/gtkd321/greekquent-vault/main/';
 const MY_WORK = 'My Work/';
@@ -885,9 +885,11 @@ class AppView extends ItemView {
     const c = this.contentEl; c.empty(); c.addClass('gq-appview');
     const a = APPS[this.which] || APPS.story;
     let html = '';
+    // The cartoon always opens on the student's own day, however it was opened; never back at week 1, day 1.
+    let hash0 = this.hash || ''; if (a.file === 'storylines.html' && !/d=\d/.test(hash0)) { try { hash0 += (hash0 ? '&' : '#') + 'd=' + (await this.plugin.storyDayNow()); } catch (e) {} }
     try { html = await this.app.vault.adapter.read(this.plugin.manifest.dir + '/apps/' + a.file); }
     catch (e) { c.createDiv({ cls: 'gq-hint', text: 'This one is still on its way. Tap More, then Update vault.' }); this.shown = ''; return; }
-    html = html.replace('<!--GQ_START-->', '<script>window.GQ_HASH=' + JSON.stringify(this.hash) + ';(' + gqFrameVoice.toString() + ')();</script>');
+    html = html.replace('<!--GQ_START-->', '<script>window.GQ_HASH=' + JSON.stringify(hash0) + ';(' + gqFrameVoice.toString() + ')();</script>');
     const f = c.createEl('iframe', { cls: 'gq-appframe', attr: { title: a.title, allow: 'microphone; autoplay' } });
     f.srcdoc = html;
   }
@@ -4016,6 +4018,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
   }
   async storyCard(box, beats, cal, isSun, col) {
     this.storyBeats = beats;
+    const dayX0 = this.dayX; // this render's own steps: another render starting meanwhile must not take them or clear them
     const days = Object.keys(beats).map(Number).sort((a, b) => a - b); if (!days.length) return;
     let at = col.story_at || 0;
     // The story moves with the calendar: the day shown on an earlier date is behind you, finished or not. One step per visit, so time away skips nothing.
@@ -4063,7 +4066,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     // The day in four steps: the scene, the words, build it, say it. The last day of a week also plays the whole week.
     const wwords = [...new Set(wdays.flatMap(k => (beats[k].words || []).map(w => w.word)).filter(Boolean))];
     this.recallOn = !finished;
-    this.cvSteps = { n, day: idx + 1, weekEnd: n === wdays[wdays.length - 1], wwords, recall: finished ? null : await this.recallPlan(n, beats, col, T, await this.wordIndex()), drill: finished || this.isKids ? null : await this.drillPlan(n, beats).catch(() => null), extra: finished ? null : this.dayX };
+    this.cvSteps = { n, day: idx + 1, weekEnd: n === wdays[wdays.length - 1], wwords, recall: finished ? null : await this.recallPlan(n, beats, col, T, await this.wordIndex()), drill: finished || this.isKids ? null : await this.drillPlan(n, beats).catch(() => null), extra: finished ? null : dayX0 };
     this.convoGame(card, turns, n, b.words, at >= n, pool, () => { if (this.tStory) { this.timeRec('story', (Date.now() - this.tStory) / 1000); this.tStory = 0; } this.markDone('story'); return this.setStory(Math.max(n, this.colors().story_at || 0)); }, next, finished);
     this.cardMore(card, () => [this.sceneSkip && ['Skip the scene', this.sceneSkip], ...(this.dayMore ? this.dayMore() : [])]);
     this.addMore(card, ['Move to another week', e => this.startMenu(e, beats)]);
@@ -4090,6 +4093,8 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     // Extra steps on days they apply: the listening, book or class step and letters before the scene, the video after Say it.
     // Each is the same piece that used to be a card of its own, so what it stores has not changed.
     const X = S && Array.isArray(S.extra) ? S.extra : [], xOf = id => X.find(x => x.id === id);
+    // Letters taken in as a track stay inside the story card: they open from their tab and never come back as a card in front.
+    for (const x of X) if (x.id === 'abc' && x.el) x.el.gqStepOnly = true;
     for (const x of X) { x.el.removeClass('gq-tcard'); x.el.addClass('gq-daysub'); x.done = () => this.doneToday(x.id); }
     const dayKey = ymd(new Date());
     const skipped = id => { const v = this.lsGet('dayskip', null); return !!(v && v.d === dayKey && Array.isArray(v.ids) && v.ids.includes(id)); };
@@ -5529,6 +5534,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
           this.dayX = X;
         }
         if (cal) await this.storyCard(box, beats, cal, fdd >= 0 && fdow === 0, col);
+        // Letters taken in as a track stay inside the story card: they open from their tab and never come back as a card in front.
         // What comes back is the Recall step inside the story card. Once the story is finished, it is a card of its own.
         if (!this.recallOn) await this.comebackCard(box, beats, col, cal);
         if (abcDue && !this.abcEl) { this.lettersCard(box); this.abcEl = box.lastElementChild; }
