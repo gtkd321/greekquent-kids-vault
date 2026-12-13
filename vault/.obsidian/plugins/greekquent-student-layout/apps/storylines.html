@@ -31,6 +31,10 @@ html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: '
 .gr span { opacity: .5; transition: opacity .18s, color .18s; }
 .gr span.on { opacity: 1; }
 .gr span.key { color: #ffd27a; }
+.gr span { cursor: pointer; }
+.gr span.touched { text-decoration: underline; text-underline-offset: 5px; }
+.gloss { margin-top: 8px; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.12); font-size: 16px; display: inline-block; }
+.gloss[hidden] { display: none; }
 .en { color: #cfc6b8; font-size: 15px; margin-top: 4px; min-height: 20px; }
 .en[hidden] { display: none; }
 .bigplay { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); width: 76px; height: 76px; border-radius: 50%; border: 0; background: rgba(31,95,168,.92); color: #fff; font-size: 30px; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
@@ -112,6 +116,7 @@ html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: '
       <div class="who" id="who"></div>
       <div class="gr" id="gr" lang="el"></div>
       <div class="en" id="en"></div>
+      <div class="gloss" id="gloss" hidden></div>
     </div>
     <button class="bigplay" id="bigplay" aria-label="Play">▶</button>
   </section>
@@ -342,8 +347,8 @@ window.GQ_STORY={"weeks":[{"n":1,"title":"What's in your bag","days":[1,2,3,4,5,
     $('who').textContent = who(ch); $('who').style.color = p.color === undefined ? '#fff' : (ch.who.startsWith('x:') ? '#f7c08a' : p.color);
     const keys = new Set(line.keys.flatMap((k) => k.split(' ')).map(norm));
     const words = ch.gr.split(' ');
-    $('gr').innerHTML = '';
-    const spans = words.map((w) => { const s = document.createElement('span'); s.textContent = w + ' '; if (keys.has(norm(w))) s.className = 'key'; $('gr').appendChild(s); return s; });
+    $('gr').innerHTML = ''; $('gloss').hidden = true; glossFor = '';
+    const spans = words.map((w) => { const s = document.createElement('span'); s.textContent = w + ' '; if (keys.has(norm(w))) s.className = 'key'; s.onclick = () => touchWord(s, w); $('gr').appendChild(s); return s; });
     $('en').textContent = ch.en; $('en').hidden = !showEn;
     return { words, spans };
   }
@@ -398,6 +403,17 @@ window.GQ_STORY={"weeks":[{"n":1,"title":"What's in your bag","days":[1,2,3,4,5,
   // Opened from the vault's Today: when the scene (or the week) has played, tell the vault so the day goes on.
   const HASH = (window.GQ_HASH || location.hash) || '', TODAY = /[#&]today\b/.test(HASH), WEEK = /[#&]week\b/.test(HASH);
   function tell(m) { try { if (window.parent !== window) window.parent.postMessage(m, '*'); } catch (e) {} }
+  // Touch a word in the line: the scene pauses, the word is said, and its meaning shows under the line.
+  let glossFor = '';
+  function touchWord(sp, w) {
+    const word = w.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, ''); if (!word) return;
+    if (playing) pause();
+    document.querySelectorAll('#gr span.touched').forEach((x) => x.classList.remove('touched')); sp.classList.add('touched', 'on');
+    glossFor = word; $('gloss').textContent = word; $('gloss').hidden = false;
+    if (voice && window.speechSynthesis) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(fixTTS(word)); u.voice = voice; u.lang = voice.lang; u.rate = 0.8; speechSynthesis.speak(u); } catch (e) {} }
+    tell({ gq: 'gloss', w: word });
+  }
+  window.addEventListener('message', (e) => { const d = e.data; if (d && d.gq === 'glossed' && d.w === glossFor) $('gloss').textContent = d.en ? d.w + '  ·  ' + d.en : d.w; });
   // One list of every line to be played (a day, or a whole week), so the scene can pause, go on, and jump.
   let seq = [], at = 0, playing = false, paused = false, drag = false, ended = false;
   function setSeq(days) { seq = []; days.forEach((n) => { const l = getLine(n); if (l) l.chunks.forEach((c, i) => seq.push({ n, i })); }); at = 0; paused = false; ended = false; const b = $('bar'); b.max = Math.max(0, seq.length - 1); b.value = 0; b.hidden = seq.length < 2; }

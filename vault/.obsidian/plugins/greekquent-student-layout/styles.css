@@ -1465,3 +1465,17 @@ button.gq-setpick { all: unset; cursor: pointer; margin-left: 8px; padding: 6px 
 .gq-hm-mine { display: flex; gap: 8px; justify-content: center; margin-top: 14px; }
 .gq-hm-mine input { flex: 1; min-width: 0; font-size: 16px; }
 .gq-hm-after { text-align: center; }
+
+/* Today as tracks: the steps in a column on the left, each with a line of the last 14 days */
+.gq-tracks { position: relative; padding-left: 82px; }
+.gq-tracks > .gq-daysteps.is-col { position: absolute; left: 0; top: 0; width: 72px; display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.gq-daysteps.is-col .gq-daystep, .gq-daysteps.is-col button.gq-daystep { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 72px; min-height: 44px; height: auto; padding: 6px 6px 5px !important; text-align: left; font-size: 13px; line-height: 1.2; white-space: nowrap; overflow: hidden; border: 0 !important; border-left: 3px solid var(--background-modifier-border) !important; border-radius: 0 8px 8px 0 !important; background: transparent !important; box-shadow: none !important; color: var(--text-muted); }
+.gq-daysteps.is-col .gq-daystep::before { content: none !important; }
+.gq-daysteps.is-col .gq-daystep.is-done { color: #1a9850; border-left-color: #1a9850 !important; }
+.gq-daysteps.is-col .gq-daystep.is-now, .gq-daysteps.is-col .gq-daystep.is-look { color: var(--text-normal); font-weight: 600; border-left-color: var(--interactive-accent) !important; background: var(--background-modifier-hover) !important; }
+.gq-daysteps.is-col .gq-daystep.is-home { border-left-color: var(--interactive-accent) !important; }
+.gq-trk-n { display: block; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.gq-trk-l { display: block; width: 56px; height: 13px; }
+.gq-trk-l path { fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linejoin: round; opacity: .8; }
+.gq-tracks .gq-cv-watch { display: none; }
+.gq-tracks ruby.gq-pr { white-space: nowrap; }
