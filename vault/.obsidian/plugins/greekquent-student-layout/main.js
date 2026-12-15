@@ -8,7 +8,7 @@ const HIDE_RIBBON = ['graph:Open graph view', 'command-palette:Open command pale
 // Feedback goes to the teacher by text message. Change the number here if it ever changes.
 const FEEDBACK_SMS = '+18033990665';
 // © 2026 Daniel Houlis. All rights reserved. Greekquent™ and Frequent™ are trademarks of Daniel Houlis.
-const VAULT_RELEASE = '2026-12-12g';
+const VAULT_RELEASE = '2026-12-15a';
 // Weekly updates come from the teacher's GitHub repository (public, read-only for students).
 const UPDATE_BASE = 'https://raw.githubusercontent.com/gtkd321/greekquent-vault/main/';
 const MY_WORK = 'My Work/';
@@ -2769,8 +2769,21 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     const md = this.moData().days, mo = this.moScore(md), w7 = new Date(); w7.setDate(w7.getDate() - 7);
     this.moAdd('did', 'homework', 3); this.moFlush();
     const nums = this.statsLine();
-    const use = this.useLine();
-    window.open(smsLink(`Greekquent homework (${f.basename}):\n${body}\n\nΦόρα ${mo} (${mo - this.moScore(md, w7) >= 0 ? '+' : ''}${mo - this.moScore(md, w7)} this week)${nums ? '\nNumbers: ' + nums : ''}${use ? '\n' + use : ''}`));
+    const use = this.useLine(), wl = await this.wordsLine();
+    window.open(smsLink(`Greekquent homework (${f.basename}):\n${body}\n\nΦόρα ${mo} (${mo - this.moScore(md, w7) >= 0 ? '+' : ''}${mo - this.moScore(md, w7)} this week)${nums ? '\nNumbers: ' + nums : ''}${use ? '\n' + use : ''}${wl ? '\n' + wl : ''}`));
+  }
+  // The student's colors as frequency ranks, short enough for a text: "My words: G1-40,42 Y41 R60". Goes with homework; the teacher's My class reads it.
+  async wordsLine() {
+    if (this.isKids) return ''; const col = this.colors(), by = new Map((await this.wordIndex()).map(w => [w.word, w.rank])), out = [];
+    for (const [L, k] of [['G', 'green'], ['Y', 'yellow'], ['R', 'red']]) { const r = [...new Set(col[k].map(w => by.get(w)).filter(Boolean))].sort((a, b) => a - b), seg = [];
+      for (let i = 0; i < r.length; i++) { let j = i; while (j + 1 < r.length && r[j + 1] === r[j] + 1) j++; seg.push(j > i ? r[i] + '-' + r[j] : String(r[i])); i = j; }
+      if (seg.length) out.push(L + seg.join(',')); }
+    return out.length ? 'My words: ' + out.join(' ') : '';
+  }
+  wordsParse(t) {
+    const m = String(t || '').match(/My words: ((?:[GYR][\d,\-]+ ?)+)/); if (!m) return null; const o = { G: [], Y: [], R: [] };
+    for (const part of m[1].trim().split(/\s+/)) for (const seg of part.slice(1).split(',')) { const x = seg.split('-').map(Number), a = x[0], b = x.length > 1 ? x[1] : a; if (!(a > 0) || !(b >= a) || b > 5000) continue; for (let i = a; i <= b; i++) o[part[0]].push(i); }
+    return o.G.length + o.Y.length + o.R.length ? { o, code: m[1].trim() } : null;
   }
   async sha(buf) { const h = await crypto.subtle.digest('SHA-256', buf); return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join(''); }
   // Fallback for devices where the key box is awkward: a note "My Work/Teacher key.md" holding the key is moved into settings and deleted.
@@ -6270,12 +6283,13 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     for (const ln of String(t || '').split('\n')) {
       const h = ln.match(/^## (.+)$/); if (h) { cur = { name: h[1].trim(), notes: [] }; out.push(cur); continue; }
       const gm = cur && ln.match(/^class: (kid|beginner|intermediate)$/); if (gm) { cur.group = gm[1]; continue; }
+      const wm = cur && ln.match(/^words: (\d{4}-\d{2}-\d{2}) (.+)$/); if (wm) { cur.words = { d: wm[1], code: wm[2].trim() }; continue; }
       const n = cur && ln.match(/^- (\d{4}-\d{2}-\d{2}): (.*)$/); if (n) cur.notes.push({ d: n[1], t: n[2] });
     }
     return out;
   }
   async classSave(list) {
-    const body = list.map(s => `## ${s.name}\n` + (s.group ? `class: ${s.group}\n` : '') + s.notes.map(n => `- ${n.d}: ${n.t}`).join('\n')).join('\n\n');
+    const body = list.map(s => `## ${s.name}\n` + (s.group ? `class: ${s.group}\n` : '') + (s.words ? `words: ${s.words.d} ${s.words.code}\n` : '') + s.notes.map(n => `- ${n.d}: ${n.t}`).join('\n')).join('\n\n');
     await this.noteWrite(CLASS_FILE, '# My class\n\nYour students and your notes on each one. This note stays on this device. Save a copy of my work includes it.\n\n' + body + '\n');
   }
   planParse(t) {
@@ -6296,11 +6310,17 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     // A teacher with more than one class sees the students under each class. With one class, it is one plain list.
     const tg = this.teach(), multi = tg.length > 1 || list.some(s => s.group && tg.length && !tg.includes(s.group));
     const sets = !multi ? [['', list]] : [...TEACH.map(x => x[0]).filter(k => tg.includes(k) || list.some(s => s.group === k)).map(k => [k, list.filter(s => s.group === k)]), ['none', list.filter(s => !s.group)]];
+    // One tab per student. The open tab shows that student's notes and their frequency list.
+    const flat = sets.flatMap(x => x[1]), selS = flat.find(x => x.name === this.classOpen) || flat[0] || null;
+    if (flat.length) { const tabs = box.createDiv({ cls: 'gq-class-tabs', attr: { role: 'tablist', 'aria-label': 'My students' } });
+      for (const [gk, ss] of sets) { if (multi && ss.length) tabs.createSpan({ cls: 'gq-class-tg', text: gk === 'none' ? 'No class yet' : TEACH_NAME[gk] });
+        for (const s of ss) { const b = tabs.createEl('button', { text: s.name, cls: 'gq-class-tab' + (s === selS ? ' is-on' : ''), attr: { role: 'tab', 'aria-selected': String(s === selS) } }); b.onclick = () => { this.classOpen = s.name; this.classPage(el); }; } } }
+    const byRank = new Map((await this.wordIndex()).map(w => [w.rank, w]));
     for (const [gk, ss] of sets) {
-     if (multi && (gk !== 'none' || ss.length)) { box.createDiv({ cls: 'gq-class-g', text: gk === 'none' ? 'No class yet' : `${TEACH_NAME[gk]} \u00b7 ${ss.length}` }); if (!ss.length) box.createDiv({ cls: 'gq-hint', text: 'No students in this class yet.' }); }
+     if (false) { box.createDiv({ cls: 'gq-class-g', text: gk === 'none' ? 'No class yet' : `${TEACH_NAME[gk]} \u00b7 ${ss.length}` }); if (!ss.length) box.createDiv({ cls: 'gq-hint', text: 'No students in this class yet.' }); }
      for (const s of ss) {
-      const d = box.createEl('details', { cls: 'gq-class-s' }); if (this.classOpen === s.name) d.open = true;
-      d.addEventListener('toggle', () => { if (d.open) this.classOpen = s.name; else if (this.classOpen === s.name) this.classOpen = ''; });
+      if (s !== selS) continue;
+      const d = box.createEl('details', { cls: 'gq-class-s' }); d.open = true;
       const sm = d.createEl('summary'); sm.createEl('strong', { text: s.name });
       const last = s.notes.map(n => n.d).sort().pop();
       sm.createSpan({ cls: 'gq-hint', text: s.notes.length ? ` \u00b7 ${s.notes.length} ${s.notes.length === 1 ? 'note' : 'notes'} \u00b7 last ${last === today ? 'today' : last}` : ' \u00b7 no notes yet' });
@@ -6313,6 +6333,17 @@ module.exports = class GreekquentStudentLayout extends Plugin {
         const x = r.createEl('button', { text: '\u00d7', cls: 'gq-class-x', attr: { 'aria-label': 'Remove this note' } });
         x.onclick = () => { if (x.dataset.sure) { s.notes.splice(i, 1); save(); } else { x.dataset.sure = '1'; x.setText('Remove?'); setTimeout(() => { if (x.isConnected) { delete x.dataset.sure; x.setText('\u00d7'); } }, 3000); } };
       });
+      { // Their frequency list: only what their own practice and quizzes colored. It arrives with the homework they send.
+        const fl = d.createDiv('gq-class-fl'); fl.createDiv({ cls: 'gq-class-flh', text: 'Frequency list' });
+        const P = s.words ? this.wordsParse('My words: ' + s.words.code) : null;
+        if (P) { const o = P.o; fl.createDiv({ cls: 'gq-hint', text: `From their homework of ${s.words.d === today ? 'today' : s.words.d} \u00b7 green ${o.G.length} \u00b7 yellow ${o.Y.length} \u00b7 red ${o.R.length}` });
+          const rows = [...o.R.map(r => [r, 'red']), ...o.Y.map(r => [r, 'yellow']), ...o.G.map(r => [r, 'green'])].filter(x => byRank.get(x[0])).sort((a, b) => a[0] - b[0]);
+          const lst = fl.createDiv('gq-class-fll'); for (const [r, c] of rows) { const w = byRank.get(r), b = lst.createEl('button', { cls: 'gq-class-flw', attr: { 'aria-label': `${w.word}, ${c}` } }); b.createSpan({ cls: 'gq-class-flr', text: String(r) }); b.createSpan({ cls: 'gq-dot gq-' + c }); b.createSpan({ cls: 'gq-class-flg', text: w.word }); b.createSpan({ cls: 'gq-hint', text: w.english }); b.onclick = () => this.openNote(w.path); } }
+        else fl.createDiv({ cls: 'gq-hint', text: `Nothing from ${s.name} yet. Their colors come with the homework they send.` });
+        const pt = fl.createEl('textarea', { attr: { rows: '2', placeholder: `Paste ${s.name}\u2019s whole homework text`, 'aria-label': `Paste ${s.name}\u2019s homework text` } });
+        const pr = fl.createDiv('gq-row'), pb = pr.createEl('button', { text: P ? 'Update the list' : 'Show the list', cls: 'gq-mini' }), pm = fl.createDiv('gq-hint');
+        pb.onclick = () => { const p = this.wordsParse(pt.value); if (!p) { pm.setText(pt.value.trim() ? 'No "My words" line in that text. It comes with homework sent from release 2026-12-15a on.' : 'Paste their homework text first.'); return; } s.words = { d: today, code: p.code }; this.classOpen = s.name; save(); };
+      }
       if (multi) {
         const mv = d.createDiv('gq-row gq-class-move'); mv.createSpan({ cls: 'gq-hint', text: 'Class:' });
         for (const k of TEACH.map(x => x[0]).filter(k => tg.includes(k) || s.group === k)) { const b = mv.createEl('button', { text: TEACH_NAME[k], cls: 'gq-teach-chip gq-mini' + (s.group === k ? ' is-on' : ''), attr: { 'aria-pressed': s.group === k ? 'true' : 'false' } }); b.onclick = () => { if (s.group === k) return; s.group = k; this.classOpen = s.name; save(); }; }
