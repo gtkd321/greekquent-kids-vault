@@ -8,7 +8,7 @@ const HIDE_RIBBON = ['graph:Open graph view', 'command-palette:Open command pale
 // Feedback goes to the teacher by text message. Change the number here if it ever changes.
 const FEEDBACK_SMS = '+18033990665';
 // © 2026 Daniel Houlis. All rights reserved. Greekquent™ and Frequent™ are trademarks of Daniel Houlis.
-const VAULT_RELEASE = '2026-12-15a';
+const VAULT_RELEASE = '2026-12-15b';
 // Weekly updates come from the teacher's GitHub repository (public, read-only for students).
 const UPDATE_BASE = 'https://raw.githubusercontent.com/gtkd321/greekquent-vault/main/';
 const MY_WORK = 'My Work/';
@@ -6022,7 +6022,13 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       if (done.length >= all) { const g = r.createEl('button', { text: 'Play Γιαγιά with all the letters', cls: 'gq-mini' }); g.onclick = () => this.openApp('giagia', '#L=all'); }
     };
     // Letter practice is for the first weeks: a quiet link turns it off (the foot of Today brings it back).
-    const draw = () => { draw1(); if (this.lsGet('abcmode', 'sounds') === 'names') this.addMore(c, ['Turn off letter practice', () => this.setAbcOff(true)]); };
+    // Students who started before the question existed (or skipped the start) are asked once, here. Yes: no letter practice and plain Greek, as in Options.
+    const askOnce = () => { if (this.isKids || this.lsGet('abcAsk', 0) || this.abcKnown()) return;
+      const q = createDiv('gq-abc-ask'); q.createSpan({ text: 'Do you read Greek letters?' }); const r = q.createDiv('gq-row');
+      r.createEl('button', { text: 'Yes', cls: 'gq-mini' }).onclick = async () => { this.lsSet('abcAsk', 1); try { const f = await this.progressFile(); await this.app.fileManager.processFrontMatter(f, fm => { fm.knows_abc = true; fm.phonetics = false; }); } catch (e) {} this.phNow = false; try { this.applyPh(); } catch (e) {} setTimeout(() => this.refreshToday(), 400); };
+      r.createEl('button', { text: 'Not yet', cls: 'gq-mini' }).onclick = () => { this.lsSet('abcAsk', 1); q.remove(); };
+      c.prepend(q); };
+    const draw = () => { draw1(); askOnce(); if (this.lsGet('abcmode', 'sounds') === 'names') this.addMore(c, ['Turn off letter practice', () => this.setAbcOff(true)]); };
     draw();
   }
   abcOff() { return this.abcKnown() || !!this.lsGet('abcoff', 0); }
@@ -6882,12 +6888,20 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     const sub = c.createDiv({ cls: 'gq-hint', text: 'Hear it, then guess what it means. No wrong answers yet.' });
     const area = c.createDiv('gq-open-area'), dots = c.createDiv({ cls: 'gq-open-dots', attr: { 'aria-hidden': 'true' } });
     R.forEach(() => dots.createSpan('gq-open-dot'));
+    // One question, one tap, only when the guesses did not already show it: someone can read the letters and still not know the words.
+    const askRead = () => new Promise(res => { area.empty(); sub.setText('');
+      area.createDiv({ cls: 'gq-pop-big', text: 'Do you read Greek letters?' });
+      const col = area.createDiv('gq-open-opts');
+      col.createEl('button', { cls: 'gq-open-opt gq-open-yn', text: 'Yes' }).onclick = () => res(true);
+      col.createEl('button', { cls: 'gq-open-opt gq-open-yn', text: 'Not yet' }).onclick = () => res(false); });
     const finish = async () => {
-      const start = sc.read === 2 ? 'read' : (sc.ear === 2 || (sc.ear && sc.read)) ? 'some' : 'new';
+      let start = sc.read === 2 ? 'read' : (sc.ear === 2 || (sc.ear && sc.read)) ? 'some' : 'new', reads = start === 'read';
+      if (!reads) { reads = await askRead(); if (reads && start === 'new') start = 'some'; }
+      this.lsSet('abcAsk', 1);
       area.empty(); sub.setText(''); area.createDiv({ cls: 'gq-pop-big', text: 'Μπράβο.', attr: { lang: 'el' } });
-      area.createDiv({ cls: 'gq-hint', text: start === 'new' ? 'You start by ear. Next: a short listening lesson.' : start === 'some' ? 'You know some already. Next: today\u2019s story.' : 'You read Greek. Next: today\u2019s story.' });
+      area.createDiv({ cls: 'gq-hint', text: start === 'new' ? 'You start by ear. Next: a short listening lesson.' : start === 'read' ? 'You read Greek. Next: today\u2019s story.' : reads ? 'You read the letters. Next: today\u2019s story.' : 'You know some already. Next: today\u2019s story.' });
       try { const f = await this.progressFile(); await this.app.fileManager.processFrontMatter(f, fm => { fm.setup_day = ymd(new Date()); fm.start_check = `ear ${sc.ear}/2, read ${sc.read}/2`; }); } catch (e) {}
-      setTimeout(() => this.setupSave({ start, pace: 'casual', abc: start === 'read' }), 1400);
+      setTimeout(() => this.setupSave({ start, pace: 'casual', abc: reads }), 1400);
     };
     const round = i => {
       area.empty(); [...dots.children].forEach((d, k) => d.toggleClass('is-on', k <= i)); if (i >= R.length) return finish();

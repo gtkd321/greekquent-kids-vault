@@ -1492,3 +1492,8 @@ button.gq-class-flw { display: flex; align-items: center; gap: 6px; width: 100%;
 button.gq-class-flw:last-child { border-bottom: 0; }
 .gq-class-flr { min-width: 2.6em; color: var(--text-faint); font-size: 12px; font-variant-numeric: tabular-nums; }
 .gq-class-flg { font-weight: 600; }
+
+/* One question: do you read Greek letters? (2026-12-15b) */
+.gq-open-yn { font-size: 18px; min-height: 56px; }
+.gq-abc-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; margin-bottom: 10px; border: 1px solid var(--background-modifier-border); border-radius: 12px; font-size: 14px; }
+.gq-abc-ask .gq-row { margin: 0; gap: 6px; }
