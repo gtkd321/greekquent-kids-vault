@@ -1497,3 +1497,5 @@ button.gq-class-flw:last-child { border-bottom: 0; }
 .gq-open-yn { font-size: 18px; min-height: 56px; }
 .gq-abc-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; margin-bottom: 10px; border: 1px solid var(--background-modifier-border); border-radius: 12px; font-size: 14px; }
 .gq-abc-ask .gq-row { margin: 0; gap: 6px; }
+/* Κρεμάλα: the cartoon's picture of the word, when it has one. */
+.gq-hm-pic { display: block; width: 96px; height: 96px; margin: 4px auto 8px; }
