@@ -1,5 +1,5 @@
 {
-"release": "2026-12-15c",
+"release": "2026-12-15d",
 "files": {
 ".obsidian/app.json": {
 "sha256": "f99c0a40bb98a4cf0f067ab50a14dc1cbfe91f78ee44047941cf16595c885443",
@@ -58,11 +58,11 @@
 "size": 95503
 },
 ".obsidian/plugins/greekquent-student-layout/main.js": {
-"sha256": "41858b1e6d00ebc3e39e4674f3383f9a85e97678685a6796c15986c677cdb60e",
-"size": 862885
+"sha256": "80ad5ce094380e51398de1f82931b594550ffd88cee8c6fde6fd4c4ab4d3f99a",
+"size": 864407
 },
 ".obsidian/plugins/greekquent-student-layout/manifest.json": {
-"sha256": "a22a71df94e11105f92c9ef8ad262e54bb5907ac1a446c3b875a5c1d808e170c",
+"sha256": "520ce501eb52445dc9c2b89f9961a4e08bdcda9b4d02d333435d07fd4bdb3ae5",
 "size": 374
 },
 ".obsidian/plugins/greekquent-student-layout/onetime.json": {

@@ -8,7 +8,7 @@ const HIDE_RIBBON = ['graph:Open graph view', 'command-palette:Open command pale
 // Feedback goes to the teacher by text message. Change the number here if it ever changes.
 const FEEDBACK_SMS = '+18033990665';
 // © 2026 Daniel Houlis. All rights reserved. Greekquent™ and Frequent™ are trademarks of Daniel Houlis.
-const VAULT_RELEASE = '2026-12-15c';
+const VAULT_RELEASE = '2026-12-15d';
 // Weekly updates come from the teacher's GitHub repository (public, read-only for students).
 const UPDATE_BASE = 'https://raw.githubusercontent.com/gtkd321/greekquent-vault/main/';
 const MY_WORK = 'My Work/';
@@ -519,6 +519,9 @@ const LETTER_SETS = [0, 1, 2, 3].map(i => LETTERS.slice(i * 6, i * 6 + 6)), LETT
 // The sessions: each set of letters lets them read the most words heard in tracks 1 to 30 (matched against the transcripts).
 const LT_BRIDGE = [[["η", "α", "ν", "θ", "μ", "αι", "ε", "σ"], ["να", "θα", "σε", "με", "ναι", "αν", "μας", "μάθημα"]], [["ρ", "ω", "π", "ο", "κ"], ["και", "από", "κάνω", "ακόμα", "πώς", "ώρα", "μέρα", "σήμερα"]], [["λ", "τ", "ι", "φ"], ["τι", "αλλά", "θέλω", "τώρα", "καλά", "κάτι", "καλός", "φίλος"]], [["γ", "ει", "δ", "χ"], ["είμαι", "εγώ", "δεν", "για", "έχω", "όχι", "εδώ", "εμείς"]], [["υ", "β", "ου", "ψ"], ["μου", "που", "εσύ", "σου", "υπάρχω", "πού", "βλέπω", "απόψε"]], [["ευ", "ξ", "αυ", "ντ", "ζ", "μπ"], ["αυτός", "μπορώ", "ξέρω", "ευχαριστώ", "άντρας", "αρχίζω", "αύριο", "δουλεύω"]]];
 const LT_URL = 'https://www.languagetransfer.org/greek', LT_EARS = 30, LT_MAX = 120;
+// Language Transfer in front (ears first, the reading bridge, the after-class listening step) is planned as a launch feature for the next school year.
+// Until then it stays in the background: an optional Listen track on Today that nobody is sent into. Set to true to bring the front path back; nothing was removed.
+const LT_FRONT = false;
 // Letter pairs the single-letter list doesn't have: what they sound like.
 const LT_PAIR = { αι: ['e', 'like egg'], ει: ['ee', 'like see'], ου: ['oo', 'like food'], ευ: ['ev or ef', 'like ever, or left'], αυ: ['av or af', 'like have, or after'], ντ: ['d', 'like door'], μπ: ['b', 'like boat'] };
 // Where Language Transfer explains what a Beginner lesson uses: lesson → [first track, last track, what].
@@ -4215,7 +4218,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
         const coreNow = !sceneSeen ? 'scene' : !wordsSeen && nw.length ? 'words' : RC && !RC.done && !skipped('c:recall') ? 'recall' : i < order().length && !skipped('c:build') ? 'build' : !said && !skipped('c:say') ? 'say' : '';
         // A step before the scene waits only until the scene is started; one after Say it waits only once the story is done.
         // Letters are a track of their own: always there to open, never put in front by the app.
-        const xNow = (!sceneSeen && pre.find(x => x.id !== 'abc' && xOpen(x))) || (!coreNow && post.find(xOpen)) || null;
+        const xNow = (!sceneSeen && pre.find(x => x.id !== 'abc' && x.id !== 'lt' && xOpen(x))) || (!coreNow && post.find(xOpen)) || null;
         const nowId = xNow ? xNow.id : coreNow; curX = xNow;
         const stepNow = nowId ? IDS.indexOf(nowId) : IDS.length;
         // Tracks: the steps stand in a column on the left, each with its own line of the last two weeks.
@@ -4249,7 +4252,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
           trkPrev = cur; if (changed) { const cut = ymd(new Date(Date.now() - 70 * 864e5)); for (const id in T) for (const d in T[id]) if (d < cut) delete T[id][d]; this.lsSet('trk', T); }
           const days = Array.from({ length: 14 }, (_, j) => ymd(new Date(Date.now() - (13 - j) * 864e5)));
           [...strip.children].forEach((el, k) => { const id = IDS[k], t = NAMES[k], on = days.map(d => !!(T[id] && T[id][d])), cnt = on.filter(Boolean).length;
-            el.empty(); el.createSpan({ cls: 'gq-trk-n', text: t }); if (id === 'abc') el.style.order = '9';
+            el.empty(); el.createSpan({ cls: 'gq-trk-n', text: t }); if (id === 'abc') el.style.order = '9'; if (id === 'lt') el.style.order = '8';
             let p = 'M0 11'; on.forEach((v, j) => { const x = j * 4; p += v ? ` L${x} 11 L${x + 1.5} 2 L${x + 3} 11` : ''; }); p += ' L56 11';
             const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('viewBox', '0 0 56 13'); sv.setAttribute('class', 'gq-trk-l'); sv.setAttribute('aria-hidden', 'true');
             const pa = document.createElementNS('http://www.w3.org/2000/svg', 'path'); pa.setAttribute('d', p); sv.appendChild(pa); el.appendChild(sv);
@@ -5541,6 +5544,9 @@ module.exports = class GreekquentStudentLayout extends Plugin {
           const X = [];
           if (this.cycEl) X.push({ id: 'cyc', name: { class: 'Class', book: 'Book', both: 'Prep' }[this.cyc.kind] || 'Listen', pos: 'pre', el: this.cycEl, auto: this.cyc.kind === 'class' ? 700 : 0 });
           if (abcDue) { this.lettersCard(hold); this.abcEl = hold.lastElementChild; X.push({ id: 'abc', name: 'Letters', pos: 'pre', el: this.abcEl, auto: 0 }); }
+          // By ear, as a track of its own: there to open, never put in front.
+          if (!LT_FRONT && col.lt && col.lt_track < LT_MAX) { const lc = hold.createDiv('gq-tcard gq-lt gq-lt-track'); lc.gqStepOnly = true; const lh = lc.createDiv('gq-thead'); lh.createEl('strong', { text: 'Listen' }); lh.createSpan({ cls: 'gq-hint', text: `  \u00b7 Language Transfer \u00b7 track ${col.lt_track + 1}` });
+            lc.createDiv({ cls: 'gq-hint', text: 'Optional. A free audio course, by ear. Pause when asked and answer out loud.' }); this.ltTrackRow(lc, col, true); X.push({ id: 'lt', name: 'Listen', pos: 'pre', el: lc, auto: 0 }); }
           const wv = await this.watchStep(hold, col, wk); // The video closes the day. If today's story is already done (the card shows tomorrow's day early), it comes first instead of hiding behind it.
           if (wv) X.push({ id: 'watch', name: 'Watch', pos: this.doneToday('story') ? 'pre' : 'post', el: wv, auto: 1600 });
           else { const pv = this.playStep(hold); if (pv) X.push({ id: 'play', name: 'Play', pos: this.doneToday('story') ? 'pre' : 'post', el: pv, auto: 0 }); }
@@ -6610,6 +6616,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     const topic = tu && tu !== sec[1] ? { unit: tu, read: BOOK_PLAN.filter(x => x[1] === tu).every(x => read.includes(x[0])) } : null;
     const u = bk === 'none' ? { beg: '', comp: '' } : bk === 'beg' ? { beg: u0.beg, comp: '' } : bk === 'comp' ? { beg: '', comp: u0.comp } : u0;
     if (!u.beg && !u.comp) kind = 'lt';
+    if (!LT_FRONT) { if (kind === 'both') kind = 'book'; if (kind === 'lt') return null; }
     const label = kind === 'lt' ? 'Language Transfer, one or two tracks' : kind === 'book' ? `The book: ${u.beg ? 'Beginners\u2019 Greek ' + u.beg : 'Complete Greek ' + u.comp}` : 'Language Transfer, then the book';
     return { kind, next, prev, units: u, sec: u.beg ? sec : null, topic: u.beg ? topic : null, hasBook: !!(u.beg || u.comp), label, min: kind === 'both' ? 25 : 15, days, inClass };
   }
@@ -6700,6 +6707,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
   // ears: tracks 1 to 30, nothing to read. read: the six sessions (one a day). with: the audio alongside the story. '' = off.
   ltStage(col) {
     col = col || this.colors(); if (this.isKids || !col.lt) return '';
+    if (!LT_FRONT) return col.lt_track < LT_MAX ? 'with' : '';
     if (col.lt_read !== null && col.lt_read < LT_BRIDGE.length) return col.lt_track < LT_EARS && !col.lt_go ? 'ears' : 'read';
     return col.lt_track < LT_MAX ? 'with' : '';
   }
@@ -6905,7 +6913,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       if (!reads) { reads = await askRead(); if (reads && start === 'new') start = 'some'; }
       this.lsSet('abcAsk', 1);
       area.empty(); sub.setText(''); area.createDiv({ cls: 'gq-pop-big', text: 'Μπράβο.', attr: { lang: 'el' } });
-      area.createDiv({ cls: 'gq-hint', text: start === 'new' ? 'You start by ear. Next: a short listening lesson.' : start === 'read' ? 'You read Greek. Next: today\u2019s story.' : reads ? 'You read the letters. Next: today\u2019s story.' : 'You know some already. Next: today\u2019s story.' });
+      area.createDiv({ cls: 'gq-hint', text: start === 'new' && LT_FRONT ? 'You start by ear. Next: a short listening lesson.' : start === 'new' ? 'You start from the beginning. Next: today\u2019s story.' : start === 'read' ? 'You read Greek. Next: today\u2019s story.' : reads ? 'You read the letters. Next: today\u2019s story.' : 'You know some already. Next: today\u2019s story.' });
       try { const f = await this.progressFile(); await this.app.fileManager.processFrontMatter(f, fm => { fm.setup_day = ymd(new Date()); fm.start_check = `ear ${sc.ear}/2, read ${sc.read}/2`; }); } catch (e) {}
       setTimeout(() => this.setupSave({ start, pace: 'casual', abc: reads }), 1400);
     };
@@ -6943,16 +6951,16 @@ module.exports = class GreekquentStudentLayout extends Plugin {
         el.createDiv({ cls: 'gq-tsub', text: 'Your setup' });
         const ul = el.createEl('ul', { cls: 'gq-setup-sum' });
         const nw = ans.start === 'new';
-        if (nw) ul.createEl('li', { text: 'Ears first: Language Transfer, a free audio course, one or two tracks a day. After track 30 you learn the letters with words you already know.' });
+        if (nw && LT_FRONT) ul.createEl('li', { text: 'Ears first: Language Transfer, a free audio course, one or two tracks a day. After track 30 you learn the letters with words you already know.' });
         ul.createEl('li', { text: ans.pace === 'fiay' ? (nw ? 'Fluent in a Year: day one is the day you start reading, so you never start behind.' : 'Fluent in a Year: today is day one. One story day each day, and Today shows if you fall behind.') : 'Casual: one short story part a day, at your own pace.' });
-        if (ans.days) ul.createEl('li', { text: ans.days.length ? `Class on ${ans.days.map(d => DAY_LONG[d]).join(' and ')}: Language Transfer right after class, then the book reading before the next one.` : 'No class: Language Transfer early in the week, then the book reading.' });
-        if (!nw) ul.createEl('li', { text: ans.abc ? 'You read the alphabet: plain Greek letters, no letter practice.' : 'Learning the alphabet: letter practice, and the sound of each word under it.' });
+        if (ans.days) ul.createEl('li', { text: ans.days.length ? `Class on ${ans.days.map(d => DAY_LONG[d]).join(' and ')}: ` + (LT_FRONT ? 'Language Transfer right after class, then the book reading before the next one.' : 'the book reading before the next one.') : LT_FRONT ? 'No class: Language Transfer early in the week, then the book reading.' : 'No class: the book reading each week.' });
+        if (!nw || !LT_FRONT) ul.createEl('li', { text: ans.abc ? 'You read the alphabet: plain Greek letters, no letter practice.' : 'Learning the alphabet: letter practice, and the sound of each word under it.' });
         el.createDiv({ cls: 'gq-hint', text: 'Change it later in Class, under Settings and help, then Options.' });
         const r = el.createDiv('gq-row'); const go = r.createEl('button', { text: 'Start', cls: 'mod-cta' });
         go.onclick = async () => { await save(); api.close(); }; };
       // Where they start, then how far. New to Greek starts by ear (Language Transfer); nobody is asked about letters twice.
       q('Where are you starting?', '', [
-        ['New to Greek', 'Start by ear with a free audio course. Reading comes after, with words you already know.', 'new'],
+        ['New to Greek', LT_FRONT ? 'Start by ear with a free audio course. Reading comes after, with words you already know.' : 'Start with the first story. The app teaches the letters as you go.', 'new'],
         ['I know some Greek', 'Not the letters yet. The app teaches them as you go.', 'some'],
         ['I can read Greek', 'Just the Greek, no letter practice.', 'read']
       ], v0 => { ans.start = v0; ans.abc = v0 === 'read';
@@ -6968,8 +6976,8 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     const f = await this.progressFile();
     await this.app.fileManager.processFrontMatter(f, fm => { fm.setup_done = true; fm.pace = ans.pace; if (ans.days) fm.class_days = ans.days.length ? ans.days : 'none'; if (ans.books) fm.class_books = ans.books; fm.knows_abc = !!ans.abc; fm.phonetics = !ans.abc;
       // New to Greek: ears first. Fluent in a Year waits for the first reading day (lt_fiay), so the pace doesn't start out behind.
-      if (ans.start === 'new') { fm.lt = true; if (!(parseInt(fm.lt_track, 10) > 0)) fm.lt_track = 0; if (fm.lt_read === undefined) fm.lt_read = 0; }
-      if (fiay && ans.start === 'new' && !(parseInt(fm.lt_read, 10) >= LT_BRIDGE.length)) { fm.lt_fiay = true; delete fm.fiay; delete fm.fiay_from; }
+      if (ans.start === 'new' && LT_FRONT) { fm.lt = true; if (!(parseInt(fm.lt_track, 10) > 0)) fm.lt_track = 0; if (fm.lt_read === undefined) fm.lt_read = 0; }
+      if (fiay && LT_FRONT && ans.start === 'new' && !(parseInt(fm.lt_read, 10) >= LT_BRIDGE.length)) { fm.lt_fiay = true; delete fm.fiay; delete fm.fiay_from; }
       else if (fiay) { fm.fiay = true; fm.fiay_from = day; delete fm.lt_fiay; } else { delete fm.fiay; delete fm.fiay_from; delete fm.lt_fiay; } });
     this.stackPick = null; setTimeout(() => this.refreshToday(), 300);
   }
