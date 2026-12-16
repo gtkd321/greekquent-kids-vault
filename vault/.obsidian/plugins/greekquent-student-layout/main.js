@@ -8,7 +8,7 @@ const HIDE_RIBBON = ['graph:Open graph view', 'command-palette:Open command pale
 // Feedback goes to the teacher by text message. Change the number here if it ever changes.
 const FEEDBACK_SMS = '+18033990665';
 // © 2026 Daniel Houlis. All rights reserved. Greekquent™ and Frequent™ are trademarks of Daniel Houlis.
-const VAULT_RELEASE = '2026-12-15b';
+const VAULT_RELEASE = '2026-12-15c';
 // Weekly updates come from the teacher's GitHub repository (public, read-only for students).
 const UPDATE_BASE = 'https://raw.githubusercontent.com/gtkd321/greekquent-vault/main/';
 const MY_WORK = 'My Work/';
@@ -6078,12 +6078,18 @@ module.exports = class GreekquentStudentLayout extends Plugin {
   }
   // ---------- First days, New to Greek: Build what you heard. Hear a short piece, put its sounds in order. ----------
   // Only pieces made of words from the first Language Transfer tracks; each tile says itself. Meanings show only for dictionary forms, so θέλεις never reads as "I want".
-  hearDue(col) { const h = this.lsGet('hear', []); return this.ltStage(col) === 'ears' && !this.doneToday('hear') && h.length < 3; }
+  // It moves with the calendar, done or not: a different puzzle each day it is shown, on three days at most, and only in the first week. It never sits in front of Today for good.
+  hearDue(col) {
+    const h = this.lsGet('hear', []), sh = this.lsGet('hearShown', []), t = ymd(new Date()), sd = String(this.progFm().setup_day || '');
+    const old = /^\d{4}-\d{2}-\d{2}$/.test(sd) && sd < ymd(new Date(Date.now() - 6 * 864e5));
+    return this.ltStage(col) === 'ears' && !this.doneToday('hear') && h.length < 3 && !old && (sh.includes(t) || sh.length < 3);
+  }
   async hearCard(box, col) {
     const top = Math.max(8, (col.lt_track || 0) + 4), early = new Set(Object.keys(LT_FIRST).filter(w => LT_FIRST[w] <= top));
     const bank = (await this.chunkBank()).filter(c => c.n >= 2 && c.n <= 4 && c.words.every(w => early.has(w)));
     if (bank.length < 2) return;
-    const day = this.lsGet('hear', []).length, hsh = x => { let h = 7 + day * 131; for (const ch of x) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+    { const sh = this.lsGet('hearShown', []), t = ymd(new Date()); if (!sh.includes(t)) this.lsSet('hearShown', [...sh, t].slice(-5)); }
+    const day = this.lsGet('hear', []).length + this.lsGet('hearShown', []).length * 3, hsh = x => { let h = 7 + day * 131; for (const ch of x) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
     const rounds = bank.slice().sort((a, b) => a.n - b.n || hsh(a.gr) - hsh(b.gr)).filter((c, i, a) => a.findIndex(x => x.words[0] === c.words[0]) === i).slice(0, 12).sort((a, b) => hsh(a.gr) - hsh(b.gr)).slice(0, 3).sort((a, b) => a.n - b.n);
     const gm = await this.glossMap();
     const c = box.createDiv('gq-tcard gq-hear'), h = c.createDiv('gq-thead');
