@@ -8,7 +8,7 @@ const HIDE_RIBBON = ['graph:Open graph view', 'command-palette:Open command pale
 // Feedback goes to the teacher by text message. Change the number here if it ever changes.
 const FEEDBACK_SMS = '+18033990665';
 // © 2026 Daniel Houlis. All rights reserved. Greekquent™ and Frequent™ are trademarks of Daniel Houlis.
-const VAULT_RELEASE = '2026-12-15b';
+const VAULT_RELEASE = '2026-12-15c';
 // Weekly updates come from the teacher's GitHub repository (public, read-only for students).
 const UPDATE_BASE = 'https://raw.githubusercontent.com/gtkd321/greekquent-vault/main/';
 const MY_WORK = 'My Work/';
@@ -1705,6 +1705,16 @@ function pairLine(v, st, fem) {
   const en = cap1(`${ew} ${really ? 'really ' : ''}${enVerb(pred, p, st.neg)}${a && !really ? ' ' + a[1] : ''}`) + '.';
   return { gr, en, pron, gw, it, a, p, vf };
 }
+// The few words the cartoon draws (apps/storylines.html props), as [viewBox, svg]. Κρεμάλα shows one when the word is out. Same drawings, no new pictures.
+const CARTOON_PICS = {
+  'τσάντα': ['58 142 50 48', '<rect x="64" y="160" width="38" height="24" rx="6" fill="#c9783c"/><path d="M72 160 Q83 148 94 160" stroke="#c9783c" stroke-width="4" fill="none"/>'],
+  'τετράδιο': ['60 122 32 38', '<rect x="66" y="128" width="20" height="26" rx="2" fill="#f4d35e" stroke="#b08a20"/>'],
+  'στυλό': ['80 122 29 36', '<rect x="92" y="126" width="5" height="28" rx="2" fill="#1f5fa8"/>'],
+  'νερό': ['120 154 28 32', '<rect x="128" y="158" width="12" height="24" rx="4" fill="#8fd0f0" stroke="#3a90c0"/>'],
+  'βιβλίο': ['140 160 32 32', '<rect x="144" y="170" width="24" height="12" rx="2" fill="#b5523b"/>'],
+  'κλειδί': ['54 164 32 24', '<circle cx="64" cy="176" r="5" fill="none" stroke="#d9a43a" stroke-width="3"/><rect x="68" y="174.5" width="14" height="3" fill="#d9a43a"/>'],
+  'κινητό': ['-6 -4 26 32', '<rect x="0" y="0" width="14" height="24" rx="3" fill="#222"/><rect x="2" y="3" width="10" height="16" fill="#6fc3ff"/>'],
+};
 function checkPrompt(gr, en) {
   return CHECK_PROMPT.replace('{sentence}', gr.trim()).replace('{meant}', en && en.trim() ? ' (I meant: ' + en.trim().replace(/\s*\(word by word, roughly\)/, '') + ')' : '');
 }
@@ -1960,10 +1970,16 @@ module.exports = class GreekquentStudentLayout extends Plugin {
   // Today's new words as a way in to Word web and Build a sentence (the Build step and the Fluent in a Year card).
   // A verb builds the most, so it goes first. No verb today: a word that pairs with a verb brings that verb in
   // (σπίτι opens πάω with σπίτι picked). Little words like και open their own ready-made chunks.
-  async wordPlay(el, nw) {
+  // Then one word from three story days back and one from seven, if there are any: they come round again here (spaced, not crammed).
+  async wordPlay(el, nw, n) {
     const r = el.createDiv('gq-row gq-cv-play');
-    const ws = (nw || []).map(w => w.word).filter(w => w && this.app.vault.getAbstractFileByPath('Words/' + w + '.md'));
+    const has = w => w && !/[\s,]/.test(w) && this.app.vault.getAbstractFileByPath('Words/' + w + '.md');
+    const ws = (nw || []).map(w => w.word).filter(has);
     if (!ws.length) { r.remove(); return; }
+    const old = new Map();
+    if (n > 3 && !this.isKids) { const B = await this.beatIndex().catch(() => ({})), RK = { red: 0, yellow: 1, '': 2, green: 3 };
+      for (const k of [3, 7]) { const b = B[n - k]; if (!b) continue; const c = (b.words || []).map(x => x.word).filter(w => has(w) && !ws.includes(w));
+        c.sort((x, y) => (RK[this.colorOf(x) || ''] ?? 2) - (RK[this.colorOf(y) || ''] ?? 2)); if (c[0]) { ws.push(c[0]); old.set(c[0], k); } } }
     const d = await this.pairData();
     // Everyday verbs first (want, like, have, go…), then the rest most common first.
     const EASY = ['θέλω', 'μου αρέσει', 'έχω', 'πάω', 'είμαι', 'κάνω', 'μπορώ', 'τρώω', 'πίνω', 'ξέρω', 'βλέπω', 'λέω', 'αγαπάω', 'ψάχνω', 'περιμένω'];
@@ -1974,14 +1990,14 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       if (d.v[w]) return { w, rank: -2 };
       let fed = null; for (const l of ((d.x[w] && d.x[w].l) || [])) { if (!d.v[l[0]]) continue; const rk = dayV.includes(l[0]) ? -1 : vr.get(l[0]); if (!fed || rk < fed.rk) fed = { l, rk }; }
       return { w, fed: fed && fed.l, rank: fed ? fed.rk : 9999 };
-    }).sort((x, y) => x.rank - y.rank);
+    }).sort((x, y) => (old.has(x.w) - old.has(y.w)) || x.rank - y.rank);
     // After the first one, the next word is offered: played words are remembered for today's set, on this phone only.
     const key = ws.join('|'); if (!this.playDone || this.playDone.key !== key) this.playDone = { key, set: new Set() };
     const done = this.playDone.set;
     const paint = () => {
       r.empty();
       const left = plan.filter(p => !done.has(p.w)), p = left[0] || plan[0], more = done.size > 0;
-      r.createSpan({ cls: 'gq-hint', text: !left.length ? 'Played with all of them. Again with ' : more ? 'Now play with ' : 'Play with ' }); r.createSpan({ cls: 'gq-cv-playw', text: p.w, attr: { lang: 'el' } });
+      r.createSpan({ cls: 'gq-hint', text: !left.length ? 'Played with all of them. Again with ' : old.has(p.w) ? `From ${old.get(p.w)} days ago: ` : more ? 'Now play with ' : 'Play with ' }); r.createSpan({ cls: 'gq-cv-playw', text: p.w, attr: { lang: 'el' } });
       const played = () => { done.add(p.w); setTimeout(paint, 300); };
       r.createEl('button', { text: 'Word web', cls: 'gq-mini' }).onclick = () => { played(); this.openGraph('Words/' + p.w + '.md'); };
       const [fv, fk, fi] = p.fed || [];
@@ -4275,7 +4291,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
             for (const x of turns) { const r = lv.createDiv('gq-cv-done'); if (x[0]) r.createSpan({ cls: 'gq-cbwho', text: x[0] + ': ' }); const gl = this.lineEl(r, x[1], words); gl.addClass('gq-say'); gl.onclick = () => say(x[1]); r.createDiv({ cls: 'gq-hint', text: x[2] }); if (look === 'say') this.sayIt(r.createDiv('gq-cv-lsay'), x[1], 'day:' + n + ':re'); }
           }
           if (look === 'say' && S.drill) for (const r of S.drill.rounds) { const d = lv.createDiv('gq-cv-done'); const gl = d.createDiv({ cls: 'gq-line gq-say', text: r.gr, attr: { lang: 'el' } }); gl.onclick = () => say(r.gr); d.createDiv({ cls: 'gq-hint', text: r.en }); }
-          if (look === 'build') this.wordPlay(lv, nw);
+          if (look === 'build') this.wordPlay(lv, nw, n);
           return;
         }
       }
@@ -4390,7 +4406,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       };
       this.sayIt(row, x[1], 'said:π:' + n + ':' + ti, 'Say the line · +2', autofill);
       const fb = cur.createDiv('gq-hint gq-cv-fb');
-      if (S) this.wordPlay(wrap, nw);
+      if (S) this.wordPlay(wrap, nw, n);
       const en = this.lineEl(cur, x[1], words); en.addClass('gq-cv-en'); en.addClass('gq-say'); en.onclick = () => say(x[1]); en.style.display = 'none';
       show.onclick = () => { showed = true; en.style.display = ''; show.remove(); };
       chk.onclick = () => {
@@ -4675,6 +4691,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       const keys = el.createDiv('gq-hm-keys gq-noph'), after = el.createDiv('gq-hm-after');
       const draw = () => { slot.empty(); L.forEach((ch, i) => slot.createSpan({ cls: 'gq-hm-ch' + (got.has(F[i]) || over ? ' is-on' : ''), text: got.has(F[i]) || over ? ch : '' })); [...ol.children].forEach((o, i) => o.toggleClass('is-gone', i >= MAX - miss)); };
       const end = won => { over = true; draw(); keys.remove(); line.setText(won ? '\u039c\u03c0\u03c1\u03ac\u03b2\u03bf! \u0397 \u03bb\u03ad\u03be\u03b7 \u03b5\u03af\u03bd\u03b1\u03b9 ' + w.word + '.' : '\u0397 \u03bb\u03ad\u03be\u03b7 \u03b5\u03af\u03bd\u03b1\u03b9 ' + w.word + '.'); say(w.word);
+        const pic = CARTOON_PICS[w.word]; if (pic) { const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('viewBox', pic[0]); sv.setAttribute('class', 'gq-hm-pic'); sv.setAttribute('aria-hidden', 'true'); sv.innerHTML = pic[1]; after.appendChild(sv); }
         if (w.english) after.createDiv({ cls: 'gq-hint', text: w.english });
         const r = after.createDiv('gq-row gq-pillrow'); const a = r.createEl('button', { text: '\u0386\u03bb\u03bb\u03b7 \u03bb\u03ad\u03be\u03b7', cls: 'mod-cta gq-pill', attr: { lang: 'el', 'aria-label': 'Another word' } }); a.onclick = () => { api.close(); setTimeout(() => this.hangman(), 230); };
         const d = r.createEl('button', { text: 'Done', cls: 'gq-ghost' }); d.onclick = () => api.close(); };
@@ -5063,9 +5080,14 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       // A green the student marked by hand is first checked the gentle way (recognized); its later check is built.
       const c = this.colorOf(it.word), rv0 = this.progFm().word_review, n0 = parseInt(String((rv0 && rv0[it.word]) || '0'), 10) || 0;
       const kind = c === 'yellow' || (c === 'green' && n0 > 0) ? 'build' : (R.at % 2 ? 'listen' : 'meaning');
+      // A miss: the word starts again at one day (earn), and comes back once more at the end of today's Recall, a few minutes on.
+      // That second try is practice only: it does not move the color again.
+      const again = R.items.findIndex(x => !x.line && x.word === it.word) < R.at;
       this.askWord(q, it, R.all, kind, async (ok, note) => {
-        this.moAdd(ok ? 'recall' : 'try', it.word); R.at++; save();
-        const r = await this.earn(it.word, ok, '', true);
+        this.moAdd(ok ? 'recall' : 'try', it.word); R.at++;
+        if (!ok && !again && !this.isKids && R.items.filter(x => !x.line && x.word === it.word).length < 2) { const li = R.items.findIndex(x => x.line); if (li >= R.at) R.items.splice(li, 0, it); else R.items.push(it); }
+        save();
+        const r = again ? {} : await this.earn(it.word, ok, '', true);
         const f = q.createDiv({ cls: 'gq-quiz-fb ' + (ok ? 'is-ok' : 'is-miss') }); f.appendText(ok ? 'Right. ' : 'Not yet. '); f.createSpan({ text: it.word, attr: { lang: 'el' } }); f.appendText(' · ' + it.english + (note ? '.' + note : ''));
         if (r.note) q.createDiv({ cls: 'gq-hint gq-quiz-note', text: r.note });
         if (canHear && !this.quietNow && (!ok || kind === 'build')) say(it.word);
