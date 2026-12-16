@@ -8,7 +8,7 @@ const HIDE_RIBBON = ['graph:Open graph view', 'command-palette:Open command pale
 // Feedback goes to the teacher by text message. Change the number here if it ever changes.
 const FEEDBACK_SMS = '+18033990665';
 // © 2026 Daniel Houlis. All rights reserved. Greekquent™ and Frequent™ are trademarks of Daniel Houlis.
-const VAULT_RELEASE = '2026-12-15d';
+const VAULT_RELEASE = '2026-12-16c';
 // Weekly updates come from the teacher's GitHub repository (public, read-only for students).
 const UPDATE_BASE = 'https://raw.githubusercontent.com/gtkd321/greekquent-vault/main/';
 const MY_WORK = 'My Work/';
@@ -29,6 +29,11 @@ const VIDEO_MAX_S = 45;
 // {sentence} is the Greek; {meant} becomes " (I meant: ...)" when the screen has the English, and is left out when it doesn't.
 const CHECK_PROMPT = "You are my Greek tutor. I'm a beginner. Check this Greek sentence: «{sentence}»{meant}. Don't correct it for me and don't rewrite it. If it's right, say so in one short line and ask me one follow-up question in simple Greek. If something is wrong, tell me only which word has the problem and give one short hint, then ask me to try again. Give me up to 3 tries; after the third, show the correct sentence. Keep every reply under 3 lines and end each one with a question so we keep going.";
 const CHECK_CHATS = [['ChatGPT', q => 'https://chatgpt.com/?q=' + encodeURIComponent(q)], ['Gemini', () => 'https://gemini.google.com/app'], ['Claude', q => 'https://claude.ai/new?q=' + encodeURIComponent(q)]];
+// The in-app tutor. Empty = off: Check my sentence hands the student to a free AI chat, as before.
+// When set to the relay's address (tools/ask-relay in the student repo), the tutor answers inside the web app, and the hand-off stays as the fallback.
+// Only the sentence, its English and this one chat are sent. No names, nothing saved.
+const ASK_URL = '';
+const ASK_TRIES = 8;
 const VIDEO_MAX_MB = 48;   // GroupMe takes videos up to about 50 MB
 const NAME_KEY = 'greekquent-first-name';
 const LOOKUPS = MY_WORK + 'Words I looked up.md';
@@ -1725,6 +1730,26 @@ async function copyText(t) {
   try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
   try { const ta = document.body.createEl('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; } catch (e) { return false; }
 }
+// The tutor inside the app: the student's sentence, the tutor's short hint, a box to try again. Any failure falls back to the hand-off.
+function askChat(box, gr, en, handoff) {
+  box.addClass('gq-ask'); const log = box.createDiv({ cls: 'gq-ask-log', attr: { 'aria-live': 'polite' } }), turns = [];
+  const say = (who, t) => { const d = log.createDiv({ cls: 'gq-ask-' + who, text: t }); if (who === 'me') d.setAttr('lang', 'el'); d.scrollIntoView({ block: 'nearest' }); return d; };
+  const form = box.createDiv('gq-row gq-ask-form'), inp = form.createEl('input', { cls: 'gq-input', attr: { type: 'text', lang: 'el', placeholder: 'Try again in Greek', 'aria-label': 'Try again in Greek', autocapitalize: 'off', autocomplete: 'off' } }), send = form.createEl('button', { text: 'Send', cls: 'gq-mini mod-cta' });
+  box.createDiv({ cls: 'gq-hint', text: 'An AI tutor. It gives hints, and it can be wrong.' });
+  const lock = v => { inp.disabled = send.disabled = v; };
+  const ask = async () => {
+    lock(true); const wait = say('tutor', '\u2026');
+    try { const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 20000);
+      const r = await fetch(ASK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sentence: gr, meant: en, turns }), signal: ctl.signal }); clearTimeout(tm);
+      const j = r.ok ? await r.json() : null; if (!j || !j.text) throw new Error(r.status === 429 ? 'busy' : 'down');
+      wait.setText(j.text); turns.push({ role: 'tutor', text: j.text });
+      if (turns.length >= ASK_TRIES * 2 - 1) { form.remove(); say('tutor', 'Make a new sentence to go on.'); } else { lock(false); }
+    } catch (e) { if (box.isConnected) handoff(e && e.message === 'busy' ? 'The tutor is busy right now.' : 'The tutor is not answering.'); }
+  };
+  const go = () => { const t = inp.value.trim(); if (!t || inp.disabled) return; inp.value = ''; say('me', t); turns.push({ role: 'me', text: t }); ask(); };
+  send.onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
+  say('me', gr); ask();
+}
 // One button, "Check my sentence": copies the prompt, then shows the three free chats. get() returns [greek, english].
 // Not in the kids vault: children don't use AI chats here.
 function checkButton(row, get) {
@@ -1733,9 +1758,15 @@ function checkButton(row, get) {
   let box = null;
   b.onclick = async () => {
     const [gr, en] = get(); if (!gr || !gr.trim()) { new Notice('Make a sentence first.'); return; }
-    const q = checkPrompt(gr, en), ok = await copyText(q);
+    const q = checkPrompt(gr, en);
     if (box) box.remove();
-    box = createDiv('gq-checkbox'); row.after(box); const r = box.createDiv('gq-row');
+    box = createDiv('gq-checkbox'); row.after(box);
+    const handoff = async (why) => { box.empty(); const ok = await copyText(q), r = box.createDiv('gq-row');
+      for (const [name, url] of CHECK_CHATS) { const c = r.createEl('button', { text: name, cls: 'gq-mini' + (name === 'ChatGPT' ? ' mod-cta' : '') }); c.onclick = () => window.open(url(q), '_blank'); }
+      box.createDiv({ cls: 'gq-hint', text: (why ? why + ' ' : '') + (ok ? 'Copied. Pick a free AI chat. If your sentence is not filled in, paste it.' : 'Pick a free AI chat and paste this:') });
+      if (!ok) box.createEl('textarea', { cls: 'gq-input', attr: { rows: '3', readonly: '' } }).value = q; };
+    if (ASK_URL && window.GQW) { askChat(box, gr, (en || '').replace(/\s*\(word by word, roughly\)/, ''), handoff); return; }
+    const ok = await copyText(q), r = box.createDiv('gq-row');
     for (const [name, url] of CHECK_CHATS) { const c = r.createEl('button', { text: name, cls: 'gq-mini' + (name === 'ChatGPT' ? ' mod-cta' : '') }); c.onclick = () => window.open(url(q), '_blank'); }
     box.createDiv({ cls: 'gq-hint', text: ok ? 'Copied. Pick a free AI chat. If your sentence is not filled in, paste it.' : 'Pick a free AI chat and paste this:' });
     if (!ok) box.createEl('textarea', { cls: 'gq-input', attr: { rows: '3', readonly: '' } }).value = q;
@@ -1886,6 +1917,13 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     // Lesson pages: touch a Greek word and it says itself, as everywhere else in the app.
     this.registerMarkdownPostProcessor((el, ctx) => { if (ctx && ctx.sourcePath && (ctx.sourcePath.startsWith('Scripts/') || ctx.sourcePath.startsWith('Words/'))) el.classList.add('gq-touch'); });
     this.registerDomEvent(document, 'click', e => this.wordTouch(e));
+    // A new day while the app is open or asleep in the background: the story moves when the phone comes back, not only after a reload.
+    this.dayStamp = ymd(new Date());
+    const dayCheck = () => { const t = ymd(new Date()); if (t === this.dayStamp) return; this.dayStamp = t; if (this.todayEls && this.todayEls.size) { try { this.refreshToday(); } catch (e) {} } };
+    this.registerDomEvent(document, 'visibilitychange', () => { if (!document.hidden) dayCheck(); });
+    this.registerDomEvent(window, 'focus', dayCheck);
+    this.registerDomEvent(window, 'pageshow', dayCheck);
+    this.registerInterval(window.setInterval(dayCheck, 60000));
     this.registerDomEvent(document, 'selectionchange', () => this.selPill());
     this.registerMarkdownPostProcessor((el, ctx) => this.stackTables(el, ctx));
     this.addCommand({ id: 'more-on-page', name: 'Side panel', callback: () => this.showMore() });
@@ -2776,20 +2814,69 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     const v = this.app.workspace.getActiveViewOfType(MarkdownView);
     if (v && v.file === f && v.getMode() !== 'source') { const st = v.leaf.getViewState(); st.state = { ...st.state, mode: 'source', source: false }; v.leaf.setViewState(st); }
   }
-  async sendHomework() {
+  // What is ready to send, with no note to open first: what they wrote in My Work, or else this week's built sentences.
+  async hwBody() {
+    const f = this.app.vault.getAbstractFileByPath(MY_WORK + 'Homework.md');
+    if (f) {
+      const txt = (await this.app.vault.read(f)).replace(/^---[\s\S]*?---\n/, '');
+      const parts = txt.split(/\n(?=## )/), body = (parts.length > 1 ? parts[parts.length - 1] : txt).trim();
+      if (body && !/^## [^\n]*$/.test(body)) return { text: body.slice(0, 3000), kind: 'note' };
+    }
+    let pt = ''; try { pt = await this.app.vault.adapter.read(PAIRS_NOTE); } catch (e) { return null; }
+    const cut = ymd(new Date(Date.now() - 6 * 864e5)), out = [];
+    for (const sec of pt.split(/\n(?=## )/)) {
+      const m = sec.match(/^## (\d{4}-\d{2}-\d{2})/); if (!m || m[1] < cut) continue;
+      for (const line of sec.split('\n')) { if (!line.startsWith('- ')) continue;
+        const x = line.slice(2).replace(/ · .*$/, '').replace(/^Own: /, '').trim(); if (x) out.push('- ' + x); }
+    }
+    return out.length ? { text: out.join('\n').slice(0, 3000), kind: 'sentences' } : null;
+  }
+  hwSent() { this.lsSet('hwSent', ymd(new Date())); this.moAdd('did', 'homework', 3); this.moFlush(); this.refreshToday(); }
+  // One tap from Today: read it, copy it, or text it. Copying is the way that works on a computer and on any phone.
+  hwSheet(p) {
+    const plug = this, m = new Modal(this.app);
+    m.titleEl.setText('Homework');
+    m.contentEl.createDiv({ cls: 'gq-hint', text: p.kind === 'note' ? 'What you wrote in My Work.' : 'This week\u2019s sentences, from Build a sentence.' });
+    const t = m.contentEl.createEl('textarea', { attr: { rows: '9' } }); t.value = p.text; t.style.width = '100%';
+    const row = m.contentEl.createDiv(); row.style.marginTop = '8px';
+    const cp = row.createEl('button', { text: 'Copy', cls: 'mod-cta' });
+    cp.onclick = async () => {
+      let ok = false; try { await navigator.clipboard.writeText(p.text); ok = true; } catch (e) {}
+      if (!ok) { t.focus(); t.select(); try { ok = document.execCommand('copy'); } catch (e) {} }
+      plug.hwSent(); m.close();
+      new Notice(ok ? 'Copied. Paste it to Daniel in a message.' : 'Select the text and copy it, then paste it to Daniel.');
+    };
+    const sm = row.createEl('button', { text: 'Text it' }); sm.style.marginLeft = '6px';
+    sm.onclick = () => { plug.hwSent(); m.close(); plug.sendHomework(p.text); };
+    m.open();
+  }
+  async hwCard(box) {
+    let p = null; try { p = await this.hwBody(); } catch (e) {}
+    if (!p) return;
+    if (this.lsGet('hwSent', null) === ymd(new Date())) return;
+    const c = box.createDiv('gq-tcard gq-hw');
+    const r = c.createDiv('gq-thead'); r.createEl('strong', { text: 'Homework' }); r.createSpan({ cls: 'gq-hint', text: '  \u00b7 ready to send' });
+    c.createDiv({ cls: 'gq-hint', text: p.kind === 'note' ? 'What you wrote in My Work.' : 'This week\u2019s sentences, from Build a sentence.' });
+    const b = c.createEl('button', { text: 'Send to Daniel', cls: 'gq-mini' }); b.onclick = () => this.hwSheet(p);
+  }
+  async sendHomework(bodyIn) {
+    let f = null, body = '';
+    if (bodyIn) body = String(bodyIn).slice(0, 3000);
+    else {
     const a = this.app.workspace.getActiveFile();
-    const f = a && a.path.startsWith(MY_WORK) ? a : this.app.vault.getAbstractFileByPath(MY_WORK + 'Homework.md');
+    f = a && a.path.startsWith(MY_WORK) ? a : this.app.vault.getAbstractFileByPath(MY_WORK + 'Homework.md');
     if (!f) { new Notice('No homework note found in My Work.'); return; }
     let txt = (await this.app.vault.read(f)).replace(/^---[\s\S]*?---\n/, '');
-    const parts = txt.split(/\n(?=## )/); let body = parts.length > 1 ? parts[parts.length - 1] : txt;
+    const parts = txt.split(/\n(?=## )/); body = parts.length > 1 ? parts[parts.length - 1] : txt;
     body = body.trim();
     if (!body || /^## [^\n]*$/.test(body)) { new Notice('Write your homework under the newest heading first.'); return; }
     if (body.length > 3000) { body = body.slice(0, 3000); new Notice('Homework is long, so only the first 3,000 characters were added. Send the rest in a second text.'); }
+    }
     const md = this.moData().days, mo = this.moScore(md), w7 = new Date(); w7.setDate(w7.getDate() - 7);
     this.moAdd('did', 'homework', 3); this.moFlush();
     const nums = this.statsLine();
     const use = this.useLine(), wl = await this.wordsLine();
-    window.open(smsLink(`Greekquent homework (${f.basename}):\n${body}\n\nΦόρα ${mo} (${mo - this.moScore(md, w7) >= 0 ? '+' : ''}${mo - this.moScore(md, w7)} this week)${nums ? '\nNumbers: ' + nums : ''}${use ? '\n' + use : ''}${wl ? '\n' + wl : ''}`));
+    window.open(smsLink(`Greekquent homework (${f ? f.basename : 'this week'}):\n${body}\n\nΦόρα ${mo} (${mo - this.moScore(md, w7) >= 0 ? '+' : ''}${mo - this.moScore(md, w7)} this week)${nums ? '\nNumbers: ' + nums : ''}${use ? '\n' + use : ''}${wl ? '\n' + wl : ''}`));
   }
   // The student's colors as frequency ranks, short enough for a text: "My words: G1-40,42 Y41 R60". Goes with homework; the teacher's My class reads it.
   async wordsLine() {
@@ -5581,6 +5668,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
         if (abcDue && !this.abcEl) { this.lettersCard(box); this.abcEl = box.lastElementChild; }
         }
         if (!this.tabOn('class')) await this.classCard(box, wkCal, week);
+        if (!this.isKids) await this.hwCard(box);
       } else box.createDiv({ cls: 'gq-tcard gq-hint', text: 'The year is finished. Keep reviewing your red and yellow words below.' });
       // Anything the story day did not take in (no story today, or the story is finished) goes back to being its own card.
       if (hold) for (const c of [...hold.children]) if (c.hasClass('gq-tcard') && !c.gqStepOnly) box.appendChild(c);

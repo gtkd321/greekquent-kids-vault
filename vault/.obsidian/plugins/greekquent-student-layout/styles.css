@@ -1361,6 +1361,15 @@ button rt.gq-prt, [role="button"] rt.gq-prt { color: inherit; opacity: .75; }
 .gq-checkbox .gq-row { gap: 6px; margin: 4px 0; }
 .gq-checkbox textarea { width: 100%; font-size: 12px; }
 
+/* The tutor inside the app: a short quiet exchange under the buttons. */
+.gq-ask-log { display: flex; flex-direction: column; gap: 6px; margin: 6px 0; max-height: 40vh; overflow-y: auto; }
+.gq-ask-me, .gq-ask-tutor { padding: 8px 12px; border-radius: 14px; font-size: 15px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 92%; }
+.gq-ask-me { align-self: flex-end; background: var(--interactive-accent); color: var(--text-on-accent); }
+.gq-ask-tutor { align-self: flex-start; background: var(--background-secondary); color: var(--text-normal); }
+.gq-ask-form { flex-wrap: nowrap; align-items: center; }
+.gq-ask-form .gq-input { flex: 1 1 auto; min-width: 0; font-size: 16px; }
+.gq-ask-form button { flex: 0 0 auto; min-height: 44px; }
+
 /* Show me something new: one quiet line under the day. */
 .gq-daynew { display: flex; justify-content: center; margin-top: 10px; }
 .gq-daynew-b { background: none; border: 0; box-shadow: none; color: var(--text-muted); font-size: 14px; padding: 8px 12px; min-height: 40px; }
