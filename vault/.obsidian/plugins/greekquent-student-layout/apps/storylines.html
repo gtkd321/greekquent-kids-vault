@@ -261,9 +261,11 @@ window.GQ_STORY={"weeks":[{"n":1,"title":"What's in your bag","days":[1,2,3,4,5,
 
   // ---------- story data (week 1) ----------
   const LINES = [
-    { day: 1, label: 'Mon', keys: ['εσύ', 'κι', 'και', 'εγώ', 'σε', 'ένα'], base: {}, chunks: [
-      { who: 'maria', gr: 'Εσύ κι εγώ είμαστε σε ένα μάθημα.', en: 'You and I are in a class.',
-        cues: { 'εσύ': () => S.glow('nikos'), 'εγώ': () => S.glow('maria'), 'μάθημα': () => { S.glow(null); S.board('Μάθημα 1'); } } } ] },
+    { day: 1, label: 'Mon', keys: ['είμαι', 'είσαι', 'σε', 'ένα'], base: {}, chunks: [
+      { who: 'maria', gr: 'Είμαι σε ένα μάθημα.', en: 'I am in a class.',
+        cues: { 'είμαι': () => S.glow('maria'), 'μάθημα': () => { S.glow(null); S.board('Μάθημα 1'); } } },
+      { who: 'maria', gr: 'Είσαι σε ένα μάθημα;', en: 'Are you in a class?',
+        cues: { 'είσαι': () => S.glow('nikos'), 'μάθημα': () => S.glow(null) } } ] },
     { day: 2, label: 'Tue', keys: ['τι', 'έχεις', 'έχω', 'σου', 'όχι', 'ναι'], base: { board: 'Μάθημα 1', phone: [262, 150] }, chunks: [
       { who: 'maria', gr: 'Τι έχεις;', en: 'What do you have?' },
       { who: 'nikos', gr: 'Έχω το κινητό σου.', en: 'I have your phone.', cues: { 'κινητό': () => { S.phoneAt(262, 128); } } },
@@ -492,11 +494,10 @@ window.GQ_STORY={"weeks":[{"n":1,"title":"What's in your bag","days":[1,2,3,4,5,
   const $ = (id) => document.getElementById(id);
   // Each step: what you see, the clue (HELP), accepted answers, what happens next.
   const DAYS = [
-    { title: 'DAY 1 · THE CLASSROOM', look: 'A classroom. Chalk dust. A boy at the next desk turns around and points at you.', steps: [
-      { see: 'He points at you. Point back at him and say "you".', help: 'you (one person) = εσύ', ans: ['εσύ'], ok: 'He grins and points at himself.' },
-      { see: 'Now point at yourself. Say "I".', help: 'I = εγώ', ans: ['εγώ'], ok: 'You both laugh.' },
-      { see: 'The teacher writes ΜΑΘΗΜΑ 1 on the board.\nFinish the line: Εσύ κι εγώ είμαστε ___ ένα μάθημα. (in)', help: 'in, at, to = σε', ans: ['σε'], ok: 'line' } ],
-      line: 'Εσύ κι εγώ είμαστε σε ένα μάθημα.' },
+    { title: 'DAY 1 · THE CLASSROOM', look: 'A classroom. Chalk dust. A boy at the next desk turns around and looks at you.', steps: [
+      { see: 'The teacher writes ΜΑΘΗΜΑ 1 on the board.\nPoint at yourself and finish the line: Είμαι ___ ένα μάθημα. (in)', help: 'in, at, to = σε', ans: ['σε'], ok: 'The boy nods.' },
+      { see: 'Now he points at you. Ask him: ___ σε ένα μάθημα; (are you)', help: 'you are = είσαι', ans: ['είσαι'], ok: 'line' } ],
+      line: 'Είμαι σε ένα μάθημα.\nΕίσαι σε ένα μάθημα;' },
     { title: 'DAY 2 · SOMETHING BEHIND HIS BACK', look: 'The boy is hiding something behind his back. He is smiling too much.', steps: [
       { see: 'Ask him: "What?" (What do you have?)', help: 'what = τι', ans: ['τι'], ok: 'He says: Έχω το κινητό σου.' },
       { see: 'Έχω το κινητό ___. Whose phone is it? (yours)', help: 'your = σου', ans: ['σου'], ok: 'It is YOUR phone.' },
