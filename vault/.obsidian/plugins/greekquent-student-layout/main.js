@@ -2058,6 +2058,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
   }
   async openApp(which, hash) {
     if (which !== 'story') this.tourHit('game');
+    { const T = { giagia: 'Γιαγιά', buzzer: 'Buzzer game', cousins: 'Cousins game', hello: 'Τι λέμε;', lost: 'Τι ψάχνεις;', story: 'Cartoon', storylines: 'Story Lines', crossword: 'Crossword' }; this.noteRecent('a', which, T[which] || (APPS[which] && APPS[which].title)); }
     const ws = this.app.workspace, leaf = this.mainLeaf(false);
     const names = { giagia: 'the Γιαγιά game', buzzer: 'the buzzer game', cousins: 'the cousins game', hello: 'Τι λέμε;', lost: 'Τι ψάχνεις;', story: 'the story cartoon', storylines: 'Story Lines', crossword: 'the crossword' };
     // The crossword uses the words the student has met: story days so far plus any colored word.
@@ -3125,10 +3126,15 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     this.paintBars();
     new Notice(on ? `Starred ${word}. Find it under ★ Starred on Words.` : `${word} is no longer starred.`);
   }
+  // Recently viewed: word cards, pages and screens, newest first. Kept on this device only (nothing in the vault, nothing to erase).
+  recents() { try { const a = JSON.parse(window.localStorage.getItem('gq-recent') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  noteRecent(t, k, l) { if (!k || !l) return; try { const a = this.recents().filter(x => !(x.t === t && x.k === k)); a.unshift({ t, k, l }); window.localStorage.setItem('gq-recent', JSON.stringify(a.slice(0, 12))); } catch (e) {} }
+  openRecent(x) { if (x.t === 'n') return this.openNote(x.k); if (x.t === 'a') return this.openApp(x.k); if (x.t === 'g') return this.openGraph(x.k); if (x.k === 'words') return this.openWords(); if (x.k === 'class') return this.openClass(); return this.openToday(); }
   async openNote(path) {
     let f = this.app.vault.getAbstractFileByPath(path);
     if (!f) { const name = path.split('/').pop().replace(/\.md$/, ''); f = this.app.vault.getMarkdownFiles().find(x => x.basename === name); if (f) path = f.path; }
     if (!f) { new Notice(`${path.replace(/\.md$/, '')} is not in this vault yet. Tap Update vault.`); return; }
+    this.noteRecent(path === TODAY ? 'z' : 'n', path === TODAY ? 'today' : path, path === TODAY ? 'Today' : f.basename);
     const ws = this.app.workspace;
     let leaf = ws.getLeavesOfType('markdown').find(l => l.view.file && l.view.file.path === path);
     if (!leaf) { const a = ws.getMostRecentLeaf && ws.getMostRecentLeaf(ws.rootSplit); leaf = a && a.view && a.view.getViewType() === 'empty' ? a : this.mainLeaf(true); await leaf.openFile(f, { state: { mode: 'preview' } }); }
@@ -7456,7 +7462,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     else if (leaf.view && leaf.view.onOpen) await leaf.view.onOpen();
     ws.revealLeaf(leaf); ws.setActiveLeaf && ws.setActiveLeaf(leaf, { focus: true });
   }
-  async openWords() { await this.tabReveal('words'); await this.openTab(WORDSV); }
+  async openWords() { this.noteRecent('t', 'words', 'Words'); await this.tabReveal('words'); await this.openTab(WORDSV); }
   // ---------- Class mode, behind the scenes: the first visit to Class keeps the screen awake ----------
   // No switch and nothing to turn off: it lasts until the app is closed, on this device only.
   classOn() { return !!this.classAuto; }
@@ -7506,7 +7512,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       }
     } })));
   }
-  async openClass() { await this.tabReveal('class'); await this.openTab(CLASSV); }
+  async openClass() { this.noteRecent('t', 'class', 'Class'); await this.tabReveal('class'); await this.openTab(CLASSV); }
   // ---------- Words: find a word, then the list like a spreadsheet you color in ----------
   async renderWords(el) {
     const st = this.wv = this.wv || { q: this.wvQ0 || '', show: (() => { const c = this.colors(); return c.green.length + c.yellow.length + c.red.length + this.stars().length + (this.lookRecent || []).length ? 'mine' : 'all'; })(), block: 0, cover: false };
