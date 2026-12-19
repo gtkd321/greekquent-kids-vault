@@ -1509,3 +1509,11 @@ button.gq-class-flw:last-child { border-bottom: 0; }
 /* Κρεμάλα: the cartoon's picture of the word, when it has one. */
 .gq-hm-pic { display: block; width: 96px; height: 96px; margin: 4px auto 8px; }
 
+
+.gq-time-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+.gq-time-row input[type=text] { flex: 1 1 160px; min-width: 0; min-height: 40px; }
+.gq-time-row input[type=number] { width: 96px; min-height: 40px; }
+.gq-time-row input[type=date] { min-height: 40px; }
+.gq-time-live { flex: 1 1 100%; font-weight: 600; }
+.gq-time-sum { margin: 8px 0; font-weight: 600; }
+.gq-time-hand summary { cursor: pointer; color: var(--text-muted); min-height: 32px; }

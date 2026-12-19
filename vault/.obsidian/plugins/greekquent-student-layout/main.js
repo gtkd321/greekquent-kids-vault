@@ -8,7 +8,7 @@ const HIDE_RIBBON = ['graph:Open graph view', 'command-palette:Open command pale
 // Feedback goes to the teacher by text message. Change the number here if it ever changes.
 const FEEDBACK_SMS = '+18033990665';
 // © 2026 Daniel Houlis. All rights reserved. Greekquent™ and Frequent™ are trademarks of Daniel Houlis.
-const VAULT_RELEASE = '2026-12-19b';
+const VAULT_RELEASE = '2026-12-19c';
 // Weekly updates come from the teacher's GitHub repository (public, read-only for students).
 const UPDATE_BASE = 'https://raw.githubusercontent.com/gtkd321/greekquent-vault/main/';
 const MY_WORK = 'My Work/';
@@ -574,7 +574,7 @@ const DESSERT_FILE = 'My Work/My dessert words.md';
 // Momentum (φόρα): points for practice that builds memory, fading by 1/7 each day.
 // Spaced recall and colors that stick count most; repeats on the same day count nothing; at most MO_CAP points a day.
 const MO_FILE = MY_WORK + 'My momentum.md';
-const CLASS_FILE = MY_WORK + 'My class.md', PLAN_FILE = MY_WORK + 'My plans.md';
+const CLASS_FILE = MY_WORK + 'My class.md', PLAN_FILE = MY_WORK + 'My plans.md', TIME_FILE = MY_WORK + 'Time card.md';
 const MO_CAP = 40, MO_KEEP = 6 / 7;
 const CARD_DIR = MY_WORK + 'Card photos/';
 const HELLO_SONG = [
@@ -6438,6 +6438,52 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     const body = Object.keys(all).sort().filter(k => all[k].trim()).map(k => `## ${k}\n` + all[k].trim().split('\n').map(l => /^#/.test(l) ? ' ' + l : l).join('\n')).join('\n\n');
     await this.noteWrite(PLAN_FILE, '# My plans\n\nYour own plan for each lesson, written on its run sheet. This note stays on this device. Save a copy of my work includes it.\n\n' + body + '\n');
   }
+  // Time card (teacher): the hours taught. A plain note in My Work, one line per class, so Save a copy carries it and updates never touch it.
+  // Line: "- 2026-12-19 14:05-15:10 · 65 min · label" (clocked) or "- 2026-12-19 · 45 min · label" (added by hand).
+  timeParse(t) {
+    const out = []; for (const ln of String(t || '').split('\n')) { const m = ln.match(/^- (\d{4}-\d{2}-\d{2})(?: (\d{2}:\d{2})-(\d{2}:\d{2}))? \u00b7 (\d+) min(?: \u00b7 (.*))?$/); if (m) out.push({ d: m[1], a: m[2] || '', b: m[3] || '', m: +m[4], l: (m[5] || '').trim() }); }
+    return out;
+  }
+  async timeSave(list) {
+    const body = list.map(x => `- ${x.d}${x.a ? ` ${x.a}-${x.b}` : ''} \u00b7 ${x.m} min${x.l ? ' \u00b7 ' + x.l : ''}`).join('\n');
+    await this.noteWrite(TIME_FILE, '# Time card\n\nThe hours you taught. This note stays on this device. Save a copy of my work includes it.\n\n' + body + '\n');
+  }
+  timeFmt(m) { const h = Math.floor(m / 60), r = m % 60; return h ? `${h} h${r ? ' ' + r + ' min' : ''}` : `${r} min`; }
+  async timeCard(box) {
+    const list = this.timeParse(await this.noteRead(TIME_FILE)), today = ymd(new Date());
+    box.createDiv({ cls: 'gq-class-h', text: 'Time card' }); const card = box.createDiv('gq-time');
+    const hm = d => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    const redo = () => { const el = box.parentElement; if (el) this.classPage(el); };
+    const add = async x => { list.push(x); list.sort((a, b) => (a.d + a.a).localeCompare(b.d + b.a)); await this.timeSave(list); redo(); };
+    const run = this.lsGet('clock', null), msg = card.createDiv('gq-hint'), row = card.createDiv('gq-row gq-time-row');
+    if (run && run.t) {
+      const st = new Date(run.t), live = row.createSpan({ cls: 'gq-time-live' }), tick = () => { if (!live.isConnected) { clearInterval(iv); return; } live.setText(`In class since ${hm(st)} \u00b7 ${this.timeFmt(Math.max(0, Math.round((Date.now() - run.t) / 60000)))}${run.l ? ' \u00b7 ' + run.l : ''}`); }; const iv = setInterval(tick, 30000); tick();
+      const out = row.createEl('button', { text: 'Clock out', cls: 'mod-cta' });
+      out.onclick = async () => { const now = new Date(), mins = Math.max(1, Math.round((now.getTime() - run.t) / 60000)); this.lsSet('clock', null);
+        if (mins > 600) { this.timeHand = { d: ymd(st), l: run.l || '' }; msg.setText('That clock ran over 10 hours, so it was not saved. Add the real time by hand below.'); redo(); return; }
+        await add({ d: ymd(st), a: hm(st), b: hm(now), m: mins, l: run.l || '' }); };
+      const cx = row.createEl('button', { text: 'Cancel', cls: 'gq-ghost' }); cx.onclick = () => { this.lsSet('clock', null); redo(); };
+    } else {
+      const lab = row.createEl('input', { type: 'text', attr: { placeholder: 'Class or student (optional)', 'aria-label': 'Class or student for this time', autocomplete: 'off' } }); lab.value = this.classOpen || '';
+      const inb = row.createEl('button', { text: 'Clock in', cls: 'mod-cta' }); inb.onclick = () => { this.lsSet('clock', { t: Date.now(), l: lab.value.replace(/[\n\u00b7]/g, ' ').replace(/\s+/g, ' ').trim() }); redo(); };
+    }
+    // Forgot to clock? Add the time by hand.
+    const hd = card.createEl('details', { cls: 'gq-time-hand' }); hd.createEl('summary', { text: 'Add time by hand' }); if (this.timeHand) hd.open = true;
+    const hr = hd.createDiv('gq-row gq-time-row'), dt = hr.createEl('input', { type: 'date', attr: { 'aria-label': 'Date' } }); dt.value = (this.timeHand && this.timeHand.d) || today;
+    const mn = hr.createEl('input', { type: 'number', attr: { min: '1', max: '600', placeholder: 'Minutes', inputmode: 'numeric', 'aria-label': 'Minutes taught' } });
+    const hl = hr.createEl('input', { type: 'text', attr: { placeholder: 'Class or student (optional)', 'aria-label': 'Class or student', autocomplete: 'off' } }); hl.value = (this.timeHand && this.timeHand.l) || '';
+    const hb = hr.createEl('button', { text: 'Add', cls: 'gq-mini' }); hb.onclick = async () => { const m = Math.round(+mn.value); if (!(m >= 1 && m <= 600) || !dt.value) { msg.setText('Pick a date and the minutes, 1 to 600.'); return; } this.timeHand = null; await add({ d: dt.value, a: '', b: '', m, l: hl.value.replace(/[\n\u00b7]/g, ' ').replace(/\s+/g, ' ').trim() }); };
+    // Totals: this week (Monday on) and this month.
+    const n = new Date(), mon = new Date(n.getFullYear(), n.getMonth(), n.getDate() - ((n.getDay() + 6) % 7)), wk = ymd(mon), mo = today.slice(0, 7);
+    const sum = f => list.filter(f).reduce((t, x) => t + x.m, 0);
+    card.createDiv({ cls: 'gq-time-sum', text: `This week ${this.timeFmt(sum(x => x.d >= wk))} \u00b7 This month ${this.timeFmt(sum(x => x.d.startsWith(mo)))} \u00b7 All ${this.timeFmt(sum(() => true))}` });
+    const ul = card.createDiv('gq-class-notes'); list.map((x, i) => [x, i]).sort((a, b) => (b[0].d + b[0].a).localeCompare(a[0].d + a[0].a) || b[1] - a[1]).slice(0, 12).forEach(([x, i]) => {
+      const r = ul.createDiv('gq-class-note'); r.createSpan({ cls: 'gq-class-d', text: x.d === today ? 'Today' : x.d }); r.createSpan({ cls: 'gq-class-t', text: `${this.timeFmt(x.m)}${x.a ? ` (${x.a}-${x.b})` : ''}${x.l ? ' \u00b7 ' + x.l : ''}` });
+      const rm = r.createEl('button', { text: '\u00d7', cls: 'gq-class-x', attr: { 'aria-label': 'Remove this time' } });
+      rm.onclick = async () => { if (rm.dataset.sure) { list.splice(i, 1); await this.timeSave(list); redo(); } else { rm.dataset.sure = '1'; rm.setText('Remove?'); setTimeout(() => { if (rm.isConnected) { delete rm.dataset.sure; rm.setText('\u00d7'); } }, 3000); } };
+    });
+    if (list.length > 12) card.createDiv({ cls: 'gq-hint', text: `Showing the last 12 of ${list.length}. Everything is in My Work, Time card.` });
+  }
   async classPage(el) {
     el.empty(); const box = el.createDiv('gq-class'), list = this.classParse(await this.noteRead(CLASS_FILE)), today = ymd(new Date());
     const save = async () => { await this.classSave(list); this.classPage(el); };
@@ -6494,6 +6540,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     const ab = f.createEl('button', { text: 'Add student', cls: list.length ? 'gq-mini' : 'mod-cta' }), msg = box.createDiv('gq-hint');
     const addS = () => { const n = nm.value.replace(/[#\n]/g, ' ').replace(/\s+/g, ' ').trim(); if (!n) { nm.focus(); return; } if (list.some(x => x.name.toLowerCase() === n.toLowerCase())) { msg.setText(`${n} is already on the list.`); return; } list.push({ name: n, notes: [], group: sel ? sel.value : (tg[0] || '') }); list.sort((a, b) => a.name.localeCompare(b.name)); this.classOpen = n; save(); };
     ab.onclick = addS; nm.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addS(); } });
+    await this.timeCard(box);
     // The plans written on the run sheets, gathered in one list.
     const plans = this.planParse(await this.noteRead(PLAN_FILE)), keys = Object.keys(plans).sort();
     box.createDiv({ cls: 'gq-class-h', text: 'My plans' });
