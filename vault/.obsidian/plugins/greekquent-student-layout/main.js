@@ -8,7 +8,7 @@ const HIDE_RIBBON = ['graph:Open graph view', 'command-palette:Open command pale
 // Feedback goes to the teacher by text message. Change the number here if it ever changes.
 const FEEDBACK_SMS = '+18033990665';
 // © 2026 Daniel Houlis. All rights reserved. Greekquent™ and Frequent™ are trademarks of Daniel Houlis.
-const VAULT_RELEASE = '2026-12-19a';
+const VAULT_RELEASE = '2026-12-19b';
 // Weekly updates come from the teacher's GitHub repository (public, read-only for students).
 const UPDATE_BASE = 'https://raw.githubusercontent.com/gtkd321/greekquent-vault/main/';
 const MY_WORK = 'My Work/';
@@ -2575,7 +2575,9 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       try {
         const r = await requestUrl({ url: `https://api.mymemory.translated.net/get?langpair=${sl}|${tl}&q=${encodeURIComponent(q)}`, throw: false });
         const text = r.status === 200 && r.json && r.json.responseData && r.json.responseData.translatedText;
-        if (text) out = { q, text: String(text).trim(), fromGreek, greek: fromGreek ? q : String(text).trim(), say: '', alts: [] };
+        // MyMemory answers with a warning sentence when its free daily limit is used up. That is not a translation: never show it.
+        const good = text && /^(200|)$/.test(String(r.json.responseStatus || '')) && !/MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID|PLEASE SELECT|YOU USED ALL/i.test(String(text)) && (fromGreek ? /[A-Za-z]/.test(String(text)) : isGreek(String(text))) && fold(String(text)) !== fold(q);
+        if (good) out = { q, text: String(text).trim(), fromGreek, greek: fromGreek ? q : String(text).trim(), say: '', alts: [] };
       } catch (e) {}
     }
     if (out) this.trCache.set(q, out);
@@ -2606,7 +2608,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       let tr = await this.translate(gl ? gl.greek : qq); if (st.q !== qq || !bx.isConnected) return;
       if (!tr && gl) tr = { q: gl.greek, text: '', fromGreek: true, greek: gl.greek, say: '', alts: [] };
       bx.empty();
-      if (!tr) { bx.createDiv({ cls: 'gq-hint', text: 'Could not translate right now (are you online?).' }); return; }
+      if (!tr) { bx.createDiv({ cls: 'gq-hint', text: 'Could not translate right now (are you online, or is the free translator busy?).' }); return; }
       this.wvTr = { q: qq, tr, inList: null };
       if (gl) bx.createDiv({ cls: 'gq-hint', text: 'Read as Greek from your letters:' });
       const gr = tr.greek, g = bx.createDiv({ cls: 'gq-sent-gr', attr: { lang: 'el' } });
@@ -2646,7 +2648,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
   // A translation for a word that is not in the 1,500, drawn into box. Used by Look up and by the Words search.
   bonusShow(box, q, tr, save, onCard) {
     if (!tr) {
-      box.createDiv({ cls: 'gq-hit-sub', text: 'Could not translate right now (are you online?). It is saved to Words I looked up, and the Greek is added the next time you are online.' });
+      box.createDiv({ cls: 'gq-hit-sub', text: 'Could not translate right now (are you online, or is the free translator busy?). It is saved to Words I looked up, and the Greek is added the next time you are online.' });
       if (save) this.logLookup(q, null, null);
       return;
     }
