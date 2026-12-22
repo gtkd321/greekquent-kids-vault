@@ -1517,3 +1517,6 @@ button.gq-class-flw:last-child { border-bottom: 0; }
 .gq-time-live { flex: 1 1 100%; font-weight: 600; }
 .gq-time-sum { margin: 8px 0; font-weight: 600; }
 .gq-time-hand summary { cursor: pointer; color: var(--text-muted); min-height: 32px; }
+
+.gq-words-more .gq-looked { flex: 1 1 100%; width: 100%; }
+.gq-looked-row { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; height: auto; padding: 6px 12px; margin-bottom: 6px; white-space: normal; text-align: left; }

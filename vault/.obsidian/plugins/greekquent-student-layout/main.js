@@ -8,7 +8,7 @@ const HIDE_RIBBON = ['graph:Open graph view', 'command-palette:Open command pale
 // Feedback goes to the teacher by text message. Change the number here if it ever changes.
 const FEEDBACK_SMS = '+18033990665';
 // © 2026 Daniel Houlis. All rights reserved. Greekquent™ and Frequent™ are trademarks of Daniel Houlis.
-const VAULT_RELEASE = '2026-12-19c';
+const VAULT_RELEASE = '2026-12-22a';
 // Weekly updates come from the teacher's GitHub repository (public, read-only for students).
 const UPDATE_BASE = 'https://raw.githubusercontent.com/gtkd321/greekquent-vault/main/';
 const MY_WORK = 'My Work/';
@@ -2690,6 +2690,18 @@ module.exports = class GreekquentStudentLayout extends Plugin {
     if (w && !(this.lookRecent = this.lookRecent || []).includes(w.word)) this.lookRecent.unshift(w.word);
   }
   // Words from the 1,500 looked up in the last 30 days. They join Quiz my words, so a looked-up word starts to climb red, yellow, green.
+  // Looked-up words from outside the 1,500, newest first, read back from the note so My words can list them.
+  async bonusWords() {
+    let t = ''; try { t = await this.app.vault.adapter.read(LOOKUPS); } catch (e) { return []; }
+    const out = new Map();
+    for (const ln of t.split('\n').reverse()) {
+      const m = /^- (.+?) → bonus word: (.+)$/.exec(ln.trim()); if (!m) continue;
+      const q = m[1].trim(), p = m[2].split(' · ').map(x => x.trim()).filter(x => x && !/^say it:/.test(x));
+      const gr = p[0], en = isGreek(q) ? p[1] || '' : q; if (!gr || !isGreek(gr)) continue;
+      const k = fold(gr); if (!out.has(k)) out.set(k, { gr, en });
+    }
+    return [...out.values()].slice(0, 100);
+  }
   async loadLooks() { try { this.lookRecent = [...new Set(await this.recentWords(LOOKUPS, 30))]; } catch (e) { this.lookRecent = []; } return this.lookRecent; }
   async fillBlankLookups() {
     // Older look-ups saved only the English. Add the Greek to those lines; nothing else in the note changes.
@@ -7564,7 +7576,8 @@ module.exports = class GreekquentStudentLayout extends Plugin {
   async openClass() { this.noteRecent('t', 'class', 'Class'); await this.tabReveal('class'); await this.openTab(CLASSV); }
   // ---------- Words: find a word, then the list like a spreadsheet you color in ----------
   async renderWords(el) {
-    const st = this.wv = this.wv || { q: this.wvQ0 || '', show: (() => { const c = this.colors(); return c.green.length + c.yellow.length + c.red.length + this.stars().length + (this.lookRecent || []).length ? 'mine' : 'all'; })(), block: 0, cover: false };
+    const bonus = await this.bonusWords();
+    const st = this.wv = this.wv || { q: this.wvQ0 || '', show: (() => { const c = this.colors(); return c.green.length + c.yellow.length + c.red.length + this.stars().length + (this.lookRecent || []).length + bonus.length ? 'mine' : 'all'; })(), block: 0, cover: false };
     el.empty(); el.addClass('gq-words'); const box = el.createDiv('gq-words-in');
     const words = await this.wordIndex(); const total = words.length, BL = 100;
     const head = box.createDiv('gq-words-head');
@@ -7581,7 +7594,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       bar.empty(); for (const [k, n] of [['green', g], ['yellow', y], ['red', r]]) if (n) bar.createDiv({ cls: 'gq-' + k, attr: { style: `width:${(100 * n / total).toFixed(2)}%` } });
     };
     const chip = (k, label) => { const b = filt.createEl('button', { text: label, cls: 'gq-mini' + (st.show === k ? ' is-on' : '') }); b.onclick = () => { st.show = k; st.block = 0; this.renderWords(el); }; };
-    { const c = this.colors(); if (c.green.length + c.yellow.length + c.red.length + this.stars().length + (this.lookRecent || []).length || st.show === 'mine') chip('mine', 'Mine'); }
+    { const c = this.colors(); if (c.green.length + c.yellow.length + c.red.length + this.stars().length + (this.lookRecent || []).length + bonus.length || st.show === 'mine') chip('mine', 'Mine'); }
     chip('all', 'All'); chip('none', 'No color'); chip('red', 'Red'); chip('yellow', 'Yellow'); chip('green', 'Green');
     if (this.stars().length || st.show === 'star') chip('star', '★ Starred');
     { const tb = filt.createEl('button', { text: 'Topics', cls: 'gq-mini gq-topics-btn' + (st.q && this.conceptByName(st.q) ? ' is-on' : '') }); tb.onclick = () => this.conceptPop(st, el); }
@@ -7613,7 +7626,7 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       else if (st.show !== 'all') rows = rows.filter(w => (of(w) || 'none') === st.show);
       const pages = Math.max(1, Math.ceil(rows.length / BL)); if (st.block >= pages) st.block = 0;
       const page = rows.slice(st.block * BL, st.block * BL + BL);
-      if (!page.length && close.length) { /* a Greek sentence: the close words are the answer */ } else if (!page.length && !st.q) list.createDiv({ cls: 'gq-hint', text: st.show === 'star' ? 'No starred words yet. Open a word card and tap ☆ Star.' : 'No words here yet.' });
+      if (!page.length && close.length) { /* a Greek sentence: the close words are the answer */ } else if (!page.length && !st.q && !(st.show === 'mine' && bonus.length)) list.createDiv({ cls: 'gq-hint', text: st.show === 'star' ? 'No starred words yet. Open a word card and tap ☆ Star.' : 'No words here yet.' });
       else if (!page.length && /[*_…]/.test(st.q)) list.createDiv({ cls: 'gq-hint', text: 'No word in the 1,500 has those letters. * stands for any missing letters.' });
       // Not in the 1,500 (or only a loose match): translate right here, under the search. Saved to Words I looked up when the student moves on.
       if (st.q && !this.ltTrackQ(st.q) && !/[*_…]/.test(st.q) && !close.length && !cg && rows.length) { const tb2 = list.createDiv('gq-row gq-words-bonus').createEl('button', { text: `Not the one? Translate ${st.q}`, cls: 'gq-mini' }); tb2.onclick = () => { st.forceTr = st.q; draw(); }; }
@@ -7625,12 +7638,18 @@ module.exports = class GreekquentStudentLayout extends Plugin {
           const tr = await this.translate(qq); if (st.q !== qq || !bx.isConnected) return;
           bx.empty(); if (rows.length) bx.createDiv({ cls: 'gq-hit-sub', text: 'Outside the 1,500:' });
           const inList = this.bonusShow(bx, qq, tr, false, w => this.openCard(w));
-          this.wvTr = { q: qq, tr, inList };
+          const got = this.wvTr = { q: qq, tr, inList };
+          if (tr) setTimeout(() => { if (!got.saved && this.wvTr === got && st.q === qq && bx.isConnected) { got.saved = true; this.logLookup(qq, inList || null, inList ? null : tr); } }, 3000);
           if (rows.length && page.length) bx.createDiv({ cls: 'gq-hit-sub', text: 'In the 1,500:' });
         }, 500);
       }
       if (!page.length && (close.length || st.q)) return;
+      if (st.show === 'mine' && !st.q && bonus.length) {
+        const bw = more.createDiv('gq-looked'); bw.createDiv({ cls: 'gq-hit-sub', text: 'Looked up, outside the 1,500. Tap to hear.' });
+        for (const x of bonus) { const b = bw.createEl('button', { cls: 'gq-looked-row' }); b.createSpan({ text: x.gr, attr: { lang: 'el' } }); b.createSpan({ cls: 'gq-hint', text: x.en }); b.onclick = () => say(x.gr); }
+      }
       if (st.cover && page.length) list.createDiv({ cls: 'gq-hint', text: 'Say the English out loud, then tap to check. Had it or Not yet counts like any recall.' });
+      if (!page.length && st.show === 'mine' && bonus.length) return;
       const tb = list.createEl('table', { cls: 'gq-sheet' });
       const hr = tb.createEl('thead').createEl('tr'); for (const h of ['#', 'Greek', 'English', 'Color']) hr.createEl('th', { text: h });
       const body = tb.createEl('tbody');
@@ -7657,7 +7676,13 @@ module.exports = class GreekquentStudentLayout extends Plugin {
       // The colors the student marked by hand before colors were earned: their own list, one tap away.
       if (st.show === 'mine' && !st.q && this.app.vault.getAbstractFileByPath(KEPT)) { const ka = more.createEl('a', { text: 'My colors, as I marked them', href: '#', cls: 'gq-hint gq-kept' }); ka.onclick = e => { e.preventDefault(); this.openNote(KEPT); }; }
     };
-    let tm = 0; q.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { st.q = q.value.trim(); st.block = 0; draw(); }, 200); };
+    let tm = 0; q.oninput = () => {
+      clearTimeout(tm);
+      // Clearing the box keeps the word that was on screen, and shows it under Mine.
+      const v = this.wvTr;
+      if (!q.value.trim() && v && !v.saved && v.tr) { v.saved = true; this.wvTr = null; this.logLookup(v.q, v.inList || null, v.inList ? null : v.tr).then(() => { st.q = ''; st.block = 0; st.show = 'mine'; this.renderWords(el); }); return; }
+      tm = setTimeout(() => { st.q = q.value.trim(); st.block = 0; draw(); }, 200);
+    };
     // The translation on screen when the student presses Enter or leaves the box is the one they meant, so it is saved (half-typed words are not).
     const keep = () => { const v = this.wvTr; if (!v || v.saved || v.q !== q.value.trim()) return; v.saved = true; this.logLookup(v.q, v.inList || null, v.tr && !v.inList ? v.tr : null); };
     q.addEventListener('blur', keep); q.addEventListener('keydown', e => { if (e.key === 'Enter') keep(); });
